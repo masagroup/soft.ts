@@ -79,6 +79,15 @@ function appendLoaded(eList: EList<EObject>, value: any) {
     }
 }
 
+// inserts a decoded value in a many-valued feature without the duplicate scan, as appendLoaded
+function insertLoaded(eList: EList<EObject>, index: number, value: any) {
+    if ("insertUnique" in eList && typeof eList.insertUnique === "function") {
+        eList.insertUnique(index, value)
+    } else {
+        eList.insert(index, value)
+    }
+}
+
 enum LoadFeatureKind {
     Single,
     Many,
@@ -1102,7 +1111,9 @@ export class XMLDecoder implements EDecoder {
                         eList.moveTo(index, position)
                     }
                 } else if (kind == LoadFeatureKind.ManyAdd) {
-                    appendLoaded(eList, value)
+                    // a forward reference, resolved after the references before it in its list: it
+                    // takes its position in the list, as EMF's XMLHelperImpl.setValue inserts it
+                    insertLoaded(eList, Math.min(position, eList.size()), value)
                 } else {
                     eList.move(position, value)
                 }

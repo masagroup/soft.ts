@@ -54,6 +54,13 @@ export abstract class AbstractEList<E> implements EList<E> {
         return true
     }
 
+    // insertUnique inserts e at index without the scan for a duplicate that insert does, for a
+    // caller that knows e is not there yet, as addUnique
+    insertUnique(index: number, e: E): void {
+        if (index < 0 || index > this.size()) throw new RangeError("Index out of bounds: index=" + index + " size=" + this.size())
+        this.doInsert(index, e)
+    }
+
     insert(index: number, e: E): boolean {
         if (index < 0 || index > this.size()) throw new RangeError("Index out of bounds: index=" + index + " size=" + this.size())
         if (this._isUnique && this.contains(e)) return false
