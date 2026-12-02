@@ -140,7 +140,7 @@ describe("XMLEncoder ExtendedMetaData kinds", () => {
         expect(encoded).toContain(' ref="other.xml#//first"')
         expect(encoded).toContain(' refs="other.xml#//first other.xml#//second"')
         expect(encoded).not.toContain("href=")
-        expect((reloaded.eGetResolve(m.ref, false) as EObjectInternal).eProxyURI().toString()).toBe("other.xml#//first")
+        expect((reloaded.eGetResolve(m.ref, false) as EObjectInternal).eProxyURI()!.toString()).toBe("other.xml#//first")
         expect((reloaded.eGetResolve(m.refs, false) as EList<EObject>).size()).toBe(2)
     })
 

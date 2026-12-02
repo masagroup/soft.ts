@@ -24,7 +24,7 @@ import {
 } from "./internal.js"
 
 export class EModelElementImpl extends EObjectImpl implements EModelElement {
-    protected _eAnnotations: EList<EAnnotation>
+    protected _eAnnotations: EList<EAnnotation> | null
 
     constructor() {
         super()
@@ -112,7 +112,7 @@ export class EModelElementImpl extends EObjectImpl implements EModelElement {
     eIsSetFromID(featureID: number): boolean {
         switch (featureID) {
             case EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS: {
-                return this._eAnnotations && !this._eAnnotations.isEmpty()
+                return this._eAnnotations != null && !this._eAnnotations.isEmpty()
             }
             default: {
                 return super.eIsSetFromID(featureID)

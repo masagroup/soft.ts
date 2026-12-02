@@ -62,14 +62,14 @@ class FeatureData {
     factory: EFactory
     dataType: EDataType
     name: string
-    featureKind: BinaryFeatureKind
+    featureKind: BinaryFeatureKind | null
     isTransient: boolean
 }
 
 export class BinaryEncoder implements EEncoder {
     private _resource: EResource
-    private _baseURI: URI
-    private _objectRoot: EObject
+    private _baseURI: URI | null | undefined
+    private _objectRoot: EObject | null
     private _objectToID: Map<EObject, number> = new Map<EObject, number>()
     private _classDataMap: Map<EClass, ClassData> = new Map<EClass, ClassData>()
     private _packageDataMap: Map<EPackage, PackageData> = new Map<EPackage, PackageData>()
@@ -141,11 +141,11 @@ export class BinaryEncoder implements EEncoder {
         }
     }
 
-    private encodeEObject(eObject: EObject, check: CheckType) {
+    private encodeEObject(eObject: EObject | null, check: CheckType) {
         if (eObject == null) {
             this.encodeNumber(-1)
         } else if (this._objectToID.has(eObject)) {
-            this.encodeNumber(this._objectToID.get(eObject))
+            this.encodeNumber(this._objectToID.get(eObject)!)
         } else {
             const eObjectInternal = eObject as EObjectInternal
 
@@ -253,7 +253,7 @@ export class BinaryEncoder implements EEncoder {
         return eClassData
     }
 
-    private encodeURI(uri: URI) {
+    private encodeURI(uri: URI | null) {
         if (uri == null) {
             this.encodeNumber(-1)
         } else {
@@ -261,13 +261,13 @@ export class BinaryEncoder implements EEncoder {
         }
     }
 
-    private encodeURIWithFragment(uri: URI, fragment: string) {
+    private encodeURIWithFragment(uri: URI | null, fragment: string) {
         if (uri == null) {
             this.encodeNumber(-1)
         } else {
             const uriStr = uri.toString()
             if (this._uriToIDMap.has(uriStr)) {
-                this.encodeNumber(this._uriToIDMap.get(uriStr))
+                this.encodeNumber(this._uriToIDMap.get(uriStr)!)
             } else {
                 const id = this._uriToIDMap.size
                 this._uriToIDMap.set(uriStr, id)
@@ -338,7 +338,7 @@ export class BinaryEncoder implements EEncoder {
                 case BinaryFeatureKind.bfkEnum: {
                     const literalStr = featureData.factory.convertToString(featureData.dataType, value)
                     if (this._enumLiteralToIDMap.has(literalStr)) {
-                        const enumID = this._enumLiteralToIDMap.get(literalStr)
+                        const enumID = this._enumLiteralToIDMap.get(literalStr)!
                         this.encodeNumber(enumID)
                     } else {
                         const enumID = this._enumLiteralToIDMap.size
@@ -389,7 +389,8 @@ export class BinaryEncoder implements EEncoder {
 
     private newClassData(eClass: EClass): ClassData {
         const eFeatures = eClass.getEAllStructuralFeatures()
-        const ePackageData = this.encodePackage(eClass.getEPackage())
+        // the class of an encoded object belongs to a package
+        const ePackageData = this.encodePackage(eClass.getEPackage()!)
         const eClassData = new ClassData(this.newClassID(ePackageData), ePackageData.id)
         ePackageData.classData[eClassData.id] = eClassData
         for (const eFeature of eFeatures) {
@@ -410,7 +411,8 @@ export class BinaryEncoder implements EEncoder {
             const eDataType = eAttribute.getEAttributeType()
             eFeatureData.isTransient = eAttribute.isTransient()
             eFeatureData.dataType = eDataType
-            eFeatureData.factory = eDataType.getEPackage().getEFactoryInstance()
+            // a data type belongs to a package
+            eFeatureData.factory = eDataType.getEPackage()!.getEFactoryInstance()
         }
         // if we have a xmlns prefix map or schema location map, consider it as non transient to ensure
         // information is kept between binary encoder and xml encoder

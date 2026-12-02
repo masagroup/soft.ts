@@ -124,8 +124,8 @@ export class EClassExt extends EClassImpl implements EClassSubClasses {
     // classes in progress. The super types loops below skip a null value.
     private _building = 0
     private _eAllStructuralFeaturesArray: EStructuralFeature[] = []
-    private _nameToFeatureMap: Map<string, EStructuralFeature>
-    private _operationToOverrideMap: Map<EOperation, EOperation>
+    private _nameToFeatureMap: Map<string, EStructuralFeature> | null
+    private _operationToOverrideMap: Map<EOperation, EOperation> | null
     private _adapter: ESuperAdapter
     private _subClasses: EClassExt[] = []
 
@@ -153,14 +153,15 @@ export class EClassExt extends EClassImpl implements EClassSubClasses {
         return this.features().length
     }
 
-    getEStructuralFeature(featureID: number): EStructuralFeature {
+    getEStructuralFeature(featureID: number): EStructuralFeature | null {
         const features = this.features()
         return featureID >= 0 && featureID < features.length ? features[featureID] : null
     }
 
-    getEStructuralFeatureFromName(featureName: string): EStructuralFeature {
+    // getEStructuralFeatureFromName returns undefined for a name of no feature (EClass declares null)
+    getEStructuralFeatureFromName(featureName: string): EStructuralFeature | null {
         this.initNameToFeatureMap()
-        return this._nameToFeatureMap.get(featureName)
+        return this._nameToFeatureMap!.get(featureName) as EStructuralFeature | null
     }
 
     getFeatureID(feature: EStructuralFeature): number {
@@ -178,7 +179,7 @@ export class EClassExt extends EClassImpl implements EClassSubClasses {
         return this.getEAllOperations().size()
     }
 
-    getEOperation(operationID: number): EOperation {
+    getEOperation(operationID: number): EOperation | null {
         return operationID >= 0 && operationID < this.getEAllOperations().size() ? this.getEAllOperations().get(operationID) : null
     }
 
@@ -192,9 +193,10 @@ export class EClassExt extends EClassImpl implements EClassSubClasses {
         return -1
     }
 
-    getOverride(operation: EOperation): EOperation {
+    // getOverride returns undefined for an operation without override (EClass declares null)
+    getOverride(operation: EOperation): EOperation | null {
         this.initOperationToOverrideMap()
-        return this._operationToOverrideMap.get(operation)
+        return this._operationToOverrideMap!.get(operation) as EOperation | null
     }
 
     protected initEAttributes(): void {
@@ -220,9 +222,10 @@ export class EClassExt extends EClassImpl implements EClassSubClasses {
         if (this._nameToFeatureMap != null) {
             return
         }
-        this._nameToFeatureMap = new Map<string, EStructuralFeature>()
+        const nameToFeatureMap = new Map<string, EStructuralFeature>()
+        this._nameToFeatureMap = nameToFeatureMap
         for (const eFeature of this.getEAllStructuralFeatures()) {
-            this._nameToFeatureMap.set(eFeature.getName(), eFeature)
+            nameToFeatureMap.set(eFeature.getName(), eFeature)
         }
     }
 
@@ -233,13 +236,14 @@ export class EClassExt extends EClassImpl implements EClassSubClasses {
             return
         }
         const size = this.getEAllOperations().size()
-        this._operationToOverrideMap = new Map<EOperation, EOperation>()
+        const operationToOverrideMap = new Map<EOperation, EOperation>()
+        this._operationToOverrideMap = operationToOverrideMap
         for (let i = 0; i < size; i++) {
             for (let j = size - 1; j > i; j--) {
                 const oi = this.getEAllOperations().get(i)
                 const oj = this.getEAllOperations().get(j)
                 if (oj.isOverrideOf(oi)) {
-                    this._operationToOverrideMap.set(oi, oj)
+                    operationToOverrideMap.set(oi, oj)
                 }
             }
         }
@@ -256,7 +260,8 @@ export class EClassExt extends EClassImpl implements EClassSubClasses {
         // inherited ones included, so that eContents / eCrossReferences visit inherited references
         const containments: EStructuralFeature[] = []
         const crossreferences: EStructuralFeature[] = []
-        for (const eFeature of this._eAllStructuralFeatures) {
+        // built by initEAllStructuralFeatures, unless the class is among its own super types
+        for (const eFeature of this._eAllStructuralFeatures!) {
             if (isEReference(eFeature)) {
                 if (eFeature.isContainment()) {
                     if (!eFeature.isDerived()) {
@@ -282,7 +287,7 @@ export class EClassExt extends EClassImpl implements EClassSubClasses {
         try {
             const attributes: EAttribute[] = []
             const allAttributes: EAttribute[] = []
-            let eIDAttribute: EAttribute = null
+            let eIDAttribute: EAttribute | null = null
             for (const eSuperType of this.getESuperTypes()) {
                 for (const eAttribute of eSuperType.getEAllAttributes() ?? []) {
                     allAttributes.push(eAttribute)
@@ -484,7 +489,7 @@ export class EClassExt extends EClassImpl implements EClassSubClasses {
     // already by this modification: a class inheriting from the modified one through several super
     // types (a diamond) or through a cycle of super types is invalidated once, and the recursion
     // ends. A lattice of diamonds no longer costs a number of visits exponential in its depth.
-    private setModifiedFrom(featureID: number, visited: Set<EClassExt>): void {
+    private setModifiedFrom(featureID: number, visited: Set<EClassExt> | null): void {
         if (visited) {
             if (visited.has(this)) {
                 return

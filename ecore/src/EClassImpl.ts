@@ -30,21 +30,21 @@ import {
 } from "./internal.js"
 
 export class EClassImpl extends EClassifierExt implements EClass {
-    protected _eAllAttributes: EList<EAttribute>
-    protected _eAllContainments: EList<EReference>
-    protected _eAllCrossReferences: EList<EReference>
-    protected _eAllOperations: EList<EOperation>
-    protected _eAllReferences: EList<EReference>
-    protected _eAllStructuralFeatures: EList<EStructuralFeature>
-    protected _eAllSuperTypes: EList<EClass>
-    protected _eAttributes: EList<EAttribute>
-    protected _eContainmentFeatures: EList<EStructuralFeature>
-    protected _eCrossReferenceFeatures: EList<EStructuralFeature>
+    protected _eAllAttributes: EList<EAttribute> | null
+    protected _eAllContainments: EList<EReference> | null
+    protected _eAllCrossReferences: EList<EReference> | null
+    protected _eAllOperations: EList<EOperation> | null
+    protected _eAllReferences: EList<EReference> | null
+    protected _eAllStructuralFeatures: EList<EStructuralFeature> | null
+    protected _eAllSuperTypes: EList<EClass> | null
+    protected _eAttributes: EList<EAttribute> | null
+    protected _eContainmentFeatures: EList<EStructuralFeature> | null
+    protected _eCrossReferenceFeatures: EList<EStructuralFeature> | null
     protected _eIDAttribute: EAttribute | null
-    protected _eOperations: EList<EOperation>
-    protected _eReferences: EList<EReference>
-    protected _eStructuralFeatures: EList<EStructuralFeature>
-    protected _eSuperTypes: EList<EClass>
+    protected _eOperations: EList<EOperation> | null
+    protected _eReferences: EList<EReference> | null
+    protected _eStructuralFeatures: EList<EStructuralFeature> | null
+    protected _eSuperTypes: EList<EClass> | null
     protected _isAbstract: boolean
     protected _isInterface: boolean
 
@@ -76,7 +76,7 @@ export class EClassImpl extends EClassifierExt implements EClass {
     // get the value of eAllAttributes
     getEAllAttributes(): EList<EAttribute> {
         this.initEAllAttributes()
-        return this._eAllAttributes
+        return this._eAllAttributes!
     }
 
     // set the value of eAllAttributes
@@ -89,7 +89,7 @@ export class EClassImpl extends EClassifierExt implements EClass {
     // get the value of eAllContainments
     getEAllContainments(): EList<EReference> {
         this.initEAllContainments()
-        return this._eAllContainments
+        return this._eAllContainments!
     }
 
     // set the value of eAllContainments
@@ -102,7 +102,7 @@ export class EClassImpl extends EClassifierExt implements EClass {
     // get the value of eAllCrossReferences
     getEAllCrossReferences(): EList<EReference> {
         this.initEAllCrossReferences()
-        return this._eAllCrossReferences
+        return this._eAllCrossReferences!
     }
 
     // set the value of eAllCrossReferences
@@ -115,7 +115,7 @@ export class EClassImpl extends EClassifierExt implements EClass {
     // get the value of eAllOperations
     getEAllOperations(): EList<EOperation> {
         this.initEAllOperations()
-        return this._eAllOperations
+        return this._eAllOperations!
     }
 
     // set the value of eAllOperations
@@ -128,7 +128,7 @@ export class EClassImpl extends EClassifierExt implements EClass {
     // get the value of eAllReferences
     getEAllReferences(): EList<EReference> {
         this.initEAllReferences()
-        return this._eAllReferences
+        return this._eAllReferences!
     }
 
     // set the value of eAllReferences
@@ -141,7 +141,7 @@ export class EClassImpl extends EClassifierExt implements EClass {
     // get the value of eAllStructuralFeatures
     getEAllStructuralFeatures(): EList<EStructuralFeature> {
         this.initEAllStructuralFeatures()
-        return this._eAllStructuralFeatures
+        return this._eAllStructuralFeatures!
     }
 
     // set the value of eAllStructuralFeatures
@@ -154,7 +154,7 @@ export class EClassImpl extends EClassifierExt implements EClass {
     // get the value of eAllSuperTypes
     getEAllSuperTypes(): EList<EClass> {
         this.initEAllSuperTypes()
-        return this._eAllSuperTypes
+        return this._eAllSuperTypes!
     }
 
     // set the value of eAllSuperTypes
@@ -167,7 +167,7 @@ export class EClassImpl extends EClassifierExt implements EClass {
     // get the value of eAttributes
     getEAttributes(): EList<EAttribute> {
         this.initEAttributes()
-        return this._eAttributes
+        return this._eAttributes!
     }
 
     // set the value of eAttributes
@@ -180,7 +180,7 @@ export class EClassImpl extends EClassifierExt implements EClass {
     // get the value of eContainmentFeatures
     getEContainmentFeatures(): EList<EStructuralFeature> {
         this.initEContainmentFeatures()
-        return this._eContainmentFeatures
+        return this._eContainmentFeatures!
     }
 
     // set the value of eContainmentFeatures
@@ -193,7 +193,7 @@ export class EClassImpl extends EClassifierExt implements EClass {
     // get the value of eCrossReferenceFeatures
     getECrossReferenceFeatures(): EList<EStructuralFeature> {
         this.initECrossReferenceFeatures()
-        return this._eCrossReferenceFeatures
+        return this._eCrossReferenceFeatures!
     }
 
     // set the value of eCrossReferenceFeatures
@@ -232,7 +232,7 @@ export class EClassImpl extends EClassifierExt implements EClass {
     // get the value of eReferences
     getEReferences(): EList<EReference> {
         this.initEReferences()
-        return this._eReferences
+        return this._eReferences!
     }
 
     // set the value of eReferences
@@ -638,49 +638,49 @@ export class EClassImpl extends EClassifierExt implements EClass {
                 return this._isAbstract != false
             }
             case EcoreConstants.ECLASS__EALL_ATTRIBUTES: {
-                return this._eAllAttributes && !this._eAllAttributes.isEmpty()
+                return this._eAllAttributes != null && !this._eAllAttributes.isEmpty()
             }
             case EcoreConstants.ECLASS__EALL_CONTAINMENTS: {
-                return this._eAllContainments && !this._eAllContainments.isEmpty()
+                return this._eAllContainments != null && !this._eAllContainments.isEmpty()
             }
             case EcoreConstants.ECLASS__EALL_CROSS_REFERENCES: {
-                return this._eAllCrossReferences && !this._eAllCrossReferences.isEmpty()
+                return this._eAllCrossReferences != null && !this._eAllCrossReferences.isEmpty()
             }
             case EcoreConstants.ECLASS__EALL_OPERATIONS: {
-                return this._eAllOperations && !this._eAllOperations.isEmpty()
+                return this._eAllOperations != null && !this._eAllOperations.isEmpty()
             }
             case EcoreConstants.ECLASS__EALL_REFERENCES: {
-                return this._eAllReferences && !this._eAllReferences.isEmpty()
+                return this._eAllReferences != null && !this._eAllReferences.isEmpty()
             }
             case EcoreConstants.ECLASS__EALL_STRUCTURAL_FEATURES: {
-                return this._eAllStructuralFeatures && !this._eAllStructuralFeatures.isEmpty()
+                return this._eAllStructuralFeatures != null && !this._eAllStructuralFeatures.isEmpty()
             }
             case EcoreConstants.ECLASS__EALL_SUPER_TYPES: {
-                return this._eAllSuperTypes && !this._eAllSuperTypes.isEmpty()
+                return this._eAllSuperTypes != null && !this._eAllSuperTypes.isEmpty()
             }
             case EcoreConstants.ECLASS__EATTRIBUTES: {
-                return this._eAttributes && !this._eAttributes.isEmpty()
+                return this._eAttributes != null && !this._eAttributes.isEmpty()
             }
             case EcoreConstants.ECLASS__ECONTAINMENT_FEATURES: {
-                return this._eContainmentFeatures && !this._eContainmentFeatures.isEmpty()
+                return this._eContainmentFeatures != null && !this._eContainmentFeatures.isEmpty()
             }
             case EcoreConstants.ECLASS__ECROSS_REFERENCE_FEATURES: {
-                return this._eCrossReferenceFeatures && !this._eCrossReferenceFeatures.isEmpty()
+                return this._eCrossReferenceFeatures != null && !this._eCrossReferenceFeatures.isEmpty()
             }
             case EcoreConstants.ECLASS__EID_ATTRIBUTE: {
                 return this._eIDAttribute != null
             }
             case EcoreConstants.ECLASS__EOPERATIONS: {
-                return this._eOperations && !this._eOperations.isEmpty()
+                return this._eOperations != null && !this._eOperations.isEmpty()
             }
             case EcoreConstants.ECLASS__EREFERENCES: {
-                return this._eReferences && !this._eReferences.isEmpty()
+                return this._eReferences != null && !this._eReferences.isEmpty()
             }
             case EcoreConstants.ECLASS__ESTRUCTURAL_FEATURES: {
-                return this._eStructuralFeatures && !this._eStructuralFeatures.isEmpty()
+                return this._eStructuralFeatures != null && !this._eStructuralFeatures.isEmpty()
             }
             case EcoreConstants.ECLASS__ESUPER_TYPES: {
-                return this._eSuperTypes && !this._eSuperTypes.isEmpty()
+                return this._eSuperTypes != null && !this._eSuperTypes.isEmpty()
             }
             case EcoreConstants.ECLASS__INTERFACE: {
                 return this._isInterface != false

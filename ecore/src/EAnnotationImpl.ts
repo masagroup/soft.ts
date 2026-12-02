@@ -31,9 +31,9 @@ import {
 } from "./internal.js"
 
 export class EAnnotationImpl extends EModelElementExt implements EAnnotation {
-    protected _contents: EList<EObject>
-    protected _details: EMap<string, string>
-    protected _references: EList<EObject>
+    protected _contents: EList<EObject> | null
+    protected _details: EMap<string, string> | null
+    protected _references: EList<EObject> | null
     protected _source: string
 
     constructor() {
@@ -252,16 +252,16 @@ export class EAnnotationImpl extends EModelElementExt implements EAnnotation {
     eIsSetFromID(featureID: number): boolean {
         switch (featureID) {
             case EcoreConstants.EANNOTATION__CONTENTS: {
-                return this._contents && !this._contents.isEmpty()
+                return this._contents != null && !this._contents.isEmpty()
             }
             case EcoreConstants.EANNOTATION__DETAILS: {
-                return this._details && !this._details.isEmpty()
+                return this._details != null && !this._details.isEmpty()
             }
             case EcoreConstants.EANNOTATION__EMODEL_ELEMENT: {
                 return this.getEModelElement() != null
             }
             case EcoreConstants.EANNOTATION__REFERENCES: {
-                return this._references && !this._references.isEmpty()
+                return this._references != null && !this._references.isEmpty()
             }
             case EcoreConstants.EANNOTATION__SOURCE: {
                 return this._source != ""

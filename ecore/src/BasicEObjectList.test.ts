@@ -24,7 +24,7 @@ import {
 describe("BasicEObjectList", () => {
     test("constructor", () => {
         {
-            const l = new BasicEObjectList(null, 1, 2, false, false, false, false, false)
+            const l = new BasicEObjectList(null!, 1, 2, false, false, false, false, false)
             expect(l.getNotifier()).toBe(null)
             expect(l.getFeatureID()).toBe(1)
             expect(l.getFeature()).toBe(null)

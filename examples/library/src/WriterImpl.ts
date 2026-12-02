@@ -13,7 +13,7 @@ import * as ecore from "@masagroup/ecore"
 import { Book, LibraryConstants, PersonImpl, Writer, getLibraryPackage } from "./internal.js"
 
 export class WriterImpl extends PersonImpl implements Writer {
-    protected _books: ecore.EList<Book>
+    protected _books: ecore.EList<Book> | null
 
     constructor() {
         super()
@@ -136,7 +136,7 @@ export class WriterImpl extends PersonImpl implements Writer {
     eIsSetFromID(featureID: number): boolean {
         switch (featureID) {
             case LibraryConstants.WRITER__BOOKS: {
-                return this._books && !this._books.isEmpty()
+                return this._books != null && !this._books.isEmpty()
             }
             case LibraryConstants.WRITER__NAME: {
                 return this.getName() != ""

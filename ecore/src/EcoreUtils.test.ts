@@ -43,12 +43,12 @@ function loadPackage(filename: string): EPackage {
 describe("EcoreUtils", () => {
     describe("equals", () => {
         test("null", () => {
-            expect(EcoreUtils.equals(null, null)).toBeTruthy()
+            expect(EcoreUtils.equals(null!, null!)).toBeTruthy()
 
             const mockObject = mock<EObject>()
             const object = instance(mockObject)
-            expect(EcoreUtils.equals(object, null)).toBeFalsy()
-            expect(EcoreUtils.equals(null, object)).toBeFalsy()
+            expect(EcoreUtils.equals(object, null!)).toBeFalsy()
+            expect(EcoreUtils.equals(null!, object)).toBeFalsy()
         })
 
         test("proxy", () => {
@@ -138,7 +138,7 @@ describe("EcoreUtils", () => {
 
     describe("copy", () => {
         test("null", () => {
-            expect(EcoreUtils.copy(null)).toBeNull()
+            expect(EcoreUtils.copy(null!)).toBeNull()
         })
 
         test("attribute", () => {

@@ -108,7 +108,7 @@ export class XMLEncoder implements EEncoder {
     private _keepDefaults = false
     private _idAttributeName: string
     private _roots: EList<EObject>
-    private _extendedMetaData: ExtendedMetaData
+    private _extendedMetaData: ExtendedMetaData | null
     private _useEncodedAttributeStyle = false
     private _xmlVersion: string
     private _encoding: string
@@ -127,12 +127,12 @@ export class XMLEncoder implements EEncoder {
     // the SCHEMA_LOCATION option is true: the location of each package of the document is written
     private _declareSchemaLocation = false
     // the package of the top object: the package of the schema without namespace
-    private _rootPackage: EPackage
+    private _rootPackage: EPackage | null
     // set by a schema without namespace: the names of the packages that are not qualified
     // (ExtendedMetaData.isQualified) are written without namespace
     private _noNamespace = false
 
-    constructor(resource: EResource, options: Map<string, any>) {
+    constructor(resource: EResource, options?: Map<string, any>) {
         this._resource = resource
         this._encoding = "UTF-8"
         this._xmlVersion = "1.0"
@@ -170,7 +170,7 @@ export class XMLEncoder implements EEncoder {
 
     // setExtendedMetaData sets the ExtendedMetaData of the names and kinds of the features, none (null)
     // saving them under their own names
-    setExtendedMetaData(extendedMetaData: ExtendedMetaData): void {
+    setExtendedMetaData(extendedMetaData: ExtendedMetaData | null): void {
         this._extendedMetaData = extendedMetaData
     }
 
@@ -204,9 +204,9 @@ export class XMLEncoder implements EEncoder {
 
     // toBytes returns the bytes of the document in its encoding, a character the encoding cannot
     // represent as a character reference; null for an encoding it cannot write, reported as an error
-    private toBytes(): Uint8Array {
+    private toBytes(): Uint8Array | null {
         const r = this._str.toString()
-        let bytes: Uint8Array
+        let bytes: Uint8Array | null = null
         if (this._isText) {
             const text = escapeXMLText(r, this._encoding)
             if (text !== null) {
@@ -240,14 +240,15 @@ export class XMLEncoder implements EEncoder {
         const bytes = errors.size() == errorCount ? this.toBytes() : null
 
         if (errors.size() == errorCount) {
-            return Ok(bytes)
+            // no error: the document is encoded
+            return Ok(bytes!)
         } else {
             return Err(errors.get(errorCount))
         }
     }
 
     encodeObject(eObject: EObject): Result<Uint8Array, Error> {
-        let error: Error
+        let error = undefined as Error | undefined
         this._errorFn = (diagnostic: EDiagnostic) => {
             if (!error) {
                 error = diagnostic
@@ -258,7 +259,8 @@ export class XMLEncoder implements EEncoder {
         if (error) {
             return Err(error)
         } else {
-            return Ok(bytes)
+            // no error: the document is encoded
+            return Ok(bytes!)
         }
     }
 
@@ -336,7 +338,8 @@ export class XMLEncoder implements EEncoder {
 
     private saveTopObject(eObject: EObject) {
         const eClass = eObject.eClass()
-        if (!this._extendedMetaData || this._extendedMetaData.getDocumentRoot(eClass.getEPackage()) != eClass) {
+        // a class belongs to a package
+        if (!this._extendedMetaData || this._extendedMetaData.getDocumentRoot(eClass.getEPackage()!) != eClass) {
             const rootFeature = this.getRootFeature(eClass)
             const name = rootFeature ? this.getFeatureQName(rootFeature) : this.getClassQName(eClass)
             this._str.startElement(name)
@@ -347,14 +350,15 @@ export class XMLEncoder implements EEncoder {
         this.saveFeatures(eObject, false)
     }
 
-    private getRootFeature(eClassifier: EClassifier): EStructuralFeature {
+    private getRootFeature(eClassifier: EClassifier | null): EStructuralFeature | null {
         if (this._extendedMetaData) {
             // the classifiers searched already: the first super types may lead to a cycle, in an
             // invalid model
             const searched = new Set<EClassifier>()
             while (eClassifier && !searched.has(eClassifier)) {
                 searched.add(eClassifier)
-                const eClass = this._extendedMetaData.getDocumentRoot(eClassifier.getEPackage())
+                // a classifier belongs to a package
+                const eClass = this._extendedMetaData.getDocumentRoot(eClassifier.getEPackage()!)
                 if (eClass) {
                     for (const eFeature of eClass.getEStructuralFeatures()) {
                         if (eFeature.getEType() == eClassifier && eFeature.isChangeable()) return eFeature
@@ -373,8 +377,9 @@ export class XMLEncoder implements EEncoder {
     }
 
     protected saveElementID(eObject: EObject) {
-        if (this._idAttributeName && this._resource.getObjectIDManager()) {
-            const id = this._resource.getObjectIDManager().getID(eObject)
+        const objectIDManager = this._resource.getObjectIDManager()
+        if (this._idAttributeName && objectIDManager) {
+            const id = objectIDManager.getID(eObject)
             if (id !== undefined && id !== null) {
                 this._str.addAttribute(this._idAttributeName, String(id))
             }
@@ -383,7 +388,7 @@ export class XMLEncoder implements EEncoder {
 
     private saveFeatures(eObject: EObject, attributesOnly: boolean): boolean {
         const eAllFeatures = eObject.eClass().getEAllStructuralFeatures()
-        let elementFeatures: number[]
+        let elementFeatures: number[] | undefined
         let elementCount = 0
 
         LOOP: for (let i = 0; i < eAllFeatures.size(); i++) {
@@ -608,7 +613,7 @@ export class XMLEncoder implements EEncoder {
         for (const prefix of prefixes) {
             let attribute = "xmlns"
             if (prefix.length > 0) attribute += ":" + prefix
-            this._str.addAttribute(attribute, this._prefixesToURI.get(prefix))
+            this._str.addAttribute(attribute, this._prefixesToURI.get(prefix)!)
         }
         // the schemas of the document, as EMF writes them: the schema without namespace as
         // xsi:noNamespaceSchemaLocation. A schema without namespace and without location writes none,
@@ -661,18 +666,20 @@ export class XMLEncoder implements EEncoder {
                 continue
             }
             const eResource = ePackage.eResource()
-            if (!eResource || !eResource.getURI()) {
+            const resourceURI = eResource?.getURI()
+            if (!eResource || !resourceURI) {
                 continue
             }
-            let location = eResource.getURI()
+            let location = resourceURI
             if (eResource.getURIFragment(ePackage) != "/") {
                 location = this.getResourceHRef(eResource, ePackage)
             }
             if (location.toString() == ePackage.getNsURI()) {
                 continue
             }
-            if (this._resource?.getURI()) {
-                location = this._resource.getURI().relativize(location)
+            const documentURI = this._resource?.getURI()
+            if (documentURI) {
+                location = documentURI.relativize(location)
             }
             if (i !== undefined) {
                 this._schemaLocations[i].location = location.toString()
@@ -712,7 +719,8 @@ export class XMLEncoder implements EEncoder {
     private saveDataTypeMany(eObject: EObject, eFeature: EStructuralFeature) {
         const l = eObject.eGetResolve(eFeature, false) as EList<EObject>
         const d = eFeature.getEType() as EDataType
-        const p = d.getEPackage()
+        // a data type belongs to a package
+        const p = d.getEPackage()!
         const f = p.getEFactoryInstance()
         const name = this.getFeatureQName(eFeature)
         for (const value of l) {
@@ -932,7 +940,8 @@ export class XMLEncoder implements EEncoder {
             return null
         } else {
             const d = feature.getEType() as EDataType
-            const p = d.getEPackage()
+            // a data type belongs to a package
+            const p = d.getEPackage()!
             const f = p.getEFactoryInstance()
             const s = convertToString(f, d, value)
             return s
@@ -958,7 +967,8 @@ export class XMLEncoder implements EEncoder {
                     }
                 }
             }
-            uri = this._resource.getURI().relativize(uri)
+            // the document is expected to have a uri
+            uri = this._resource.getURI()!.relativize(uri)
             return uri.toString()
         }
         return ""
@@ -973,7 +983,8 @@ export class XMLEncoder implements EEncoder {
     }
 
     private getResourceHRef(resource: EResource, object: EObject): URI {
-        const uri = resource.getURI()
+        // the resource of an href is expected to have a uri
+        const uri = resource.getURI()!
         return new URI({
             scheme: uri.scheme,
             user: uri.user,
@@ -990,7 +1001,8 @@ export class XMLEncoder implements EEncoder {
     }
 
     private getClassQName(eClass: EClass): string {
-        return this.getElementQName(eClass.getEPackage(), this.getXmlName(eClass), false)
+        // a class belongs to a package
+        return this.getElementQName(eClass.getEPackage()!, this.getXmlName(eClass), false)
     }
 
     private getFeatureQName(eFeature: EStructuralFeature): string {
@@ -1068,9 +1080,10 @@ export class XMLEncoder implements EEncoder {
                 }
                 this._prefixesToURI.set(nsPrefix, ePackage.getNsURI())
             }
-            this._packages.set(ePackage.getNsURI(), nsPrefix)
+            // set by the loop on the prefixes, or else after it
+            this._packages.set(ePackage.getNsURI(), nsPrefix!)
         }
-        return nsPrefix
+        return nsPrefix!
     }
 
     // isUnqualified returns whether the names of a package are written without namespace: in a
@@ -1093,7 +1106,7 @@ export class XMLEncoder implements EEncoder {
             }
             this._prefixesToURI.set(prefix, nsURI)
             if (this._uriToPrefixes.has(nsURI)) {
-                const prefixes = this._uriToPrefixes.get(nsURI)
+                const prefixes = this._uriToPrefixes.get(nsURI)!
                 prefixes.push(prefix)
                 this._uriToPrefixes.set(nsURI, prefixes)
             } else {
@@ -1102,10 +1115,11 @@ export class XMLEncoder implements EEncoder {
         }
     }
 
-    private getPackageForSpace(nsURI: string): EPackage {
+    private getPackageForSpace(nsURI: string): EPackage | null {
         let packageRegistry = getPackageRegistry()
-        if (this._resource.eResourceSet()) {
-            packageRegistry = this._resource.eResourceSet().getPackageRegistry()
+        const resourceSet = this._resource.eResourceSet()
+        if (resourceSet) {
+            packageRegistry = resourceSet.getPackageRegistry()
         }
         return packageRegistry.getPackage(nsURI)
     }

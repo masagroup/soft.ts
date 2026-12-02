@@ -41,7 +41,7 @@ class ResourcesList extends AbstractNotifyingList<EResource> {
         return this._resourceSet
     }
 
-    getFeature(): EStructuralFeature {
+    getFeature(): EStructuralFeature | null {
         return null
     }
 
@@ -87,10 +87,10 @@ class ResourcesList extends AbstractNotifyingList<EResource> {
 export class EResourceSetImpl extends ENotifierImpl implements EResourceSet {
     private _resources: EList<EResource>
     private _uriConverter: EURIConverter
-    private _uriResourceMap: Map<string, EResource>
-    private _resourceIndex: Map<string, EResource> = null
+    private _uriResourceMap: Map<string, EResource> | null
+    private _resourceIndex: Map<string, EResource> | null = null
     // the keys of each resource in the resource index
-    private _resourceKeys: Map<EResource, string[]> = null
+    private _resourceKeys: Map<EResource, string[]> | null = null
     private _resourceCodecRegistry: ECodecRegistry
     private _packageRegistry: EPackageRegistry
 
@@ -119,11 +119,11 @@ export class EResourceSetImpl extends ENotifierImpl implements EResourceSet {
         this._resourceCodecRegistry = resourceCodecRegistry
     }
 
-    getURIResourceMap(): Map<string, EResource> {
+    getURIResourceMap(): Map<string, EResource> | null {
         return this._uriResourceMap
     }
 
-    setURIResourceMap(uriMap: Map<string, EResource>): void {
+    setURIResourceMap(uriMap: Map<string, EResource> | null): void {
         this._uriResourceMap = uriMap
     }
 
@@ -138,7 +138,7 @@ export class EResourceSetImpl extends ENotifierImpl implements EResourceSet {
         return resource
     }
 
-    getResource(uri: URI, loadOnDemand: boolean): EResource {
+    getResource(uri: URI, loadOnDemand: boolean): EResource | null {
         if (this._uriResourceMap) {
             const resource = this._uriResourceMap.get(uri.toString())
             if (resource) {
@@ -177,7 +177,7 @@ export class EResourceSetImpl extends ENotifierImpl implements EResourceSet {
         return null
     }
 
-    async getResourceAsync(uri: URI, loadOnDemand: boolean): Promise<EResource> {
+    async getResourceAsync(uri: URI, loadOnDemand: boolean): Promise<EResource | null> {
         if (this._uriResourceMap) {
             const resource = this._uriResourceMap.get(uri.toString())
             if (resource) {
@@ -220,14 +220,14 @@ export class EResourceSetImpl extends ENotifierImpl implements EResourceSet {
         const uriStr = uri.toString()
         const ndxHash = uriStr.lastIndexOf("#")
         const resource = this.getResource(ndxHash != -1 ? new URI(uriStr.slice(0, ndxHash)) : uri, loadOnDemand)
-        return resource?.getEObject(ndxHash != -1 ? uriStr.slice(ndxHash + 1) : "")
+        return resource ? resource.getEObject(ndxHash != -1 ? uriStr.slice(ndxHash + 1) : "") : null
     }
 
-    async getEObjectAsync(uri: URI, loadOnDemand: boolean): Promise<EObject> {
+    async getEObjectAsync(uri: URI, loadOnDemand: boolean): Promise<EObject | null> {
         const uriStr = uri.toString()
         const ndxHash = uriStr.lastIndexOf("#")
         const resource = await this.getResourceAsync(ndxHash != -1 ? new URI(uriStr.slice(0, ndxHash)) : uri, loadOnDemand)
-        return resource?.getEObject(ndxHash != -1 ? uriStr.slice(ndxHash + 1) : "")
+        return resource ? resource.getEObject(ndxHash != -1 ? uriStr.slice(ndxHash + 1) : "") : null
     }
 
     getURIConverter(): EURIConverter {
@@ -243,10 +243,11 @@ export class EResourceSetImpl extends ENotifierImpl implements EResourceSet {
     // the resource of the set whose uri, once normalized by the uri converter, is uri normalized,
     // or null. The resources are indexed by uri and by normalized uri, and the list of the
     // resources is only scanned when the index cannot answer.
-    private getIndexedResource(uri: URI): EResource {
+    private getIndexedResource(uri: URI): EResource | null {
         // same uri : no normalization needed
         const resource = this._resourceIndex?.get(uri.toString())
-        if (resource && uri.equals(resource.getURI())) {
+        const resourceURI = resource?.getURI()
+        if (resource && resourceURI && uri.equals(resourceURI)) {
             return resource
         }
         const normalizedURI = this._uriConverter.normalize(uri)
@@ -272,7 +273,7 @@ export class EResourceSetImpl extends ENotifierImpl implements EResourceSet {
     // registers resource, whose uri is uri, in the index of the resources of the set, by uri and
     // by normalized uri. For a uri shared by several resources, the index keeps the first one
     // of the list, as it is the one getResource returns.
-    indexResource(resource: EResource, uri: URI): void {
+    indexResource(resource: EResource, uri: URI | null): void {
         if (!uri) {
             return
         }
@@ -285,10 +286,12 @@ export class EResourceSetImpl extends ENotifierImpl implements EResourceSet {
     unindexResource(resource: EResource): void {
         const keys = this._resourceKeys?.get(resource)
         if (keys) {
+            // the keys are built with the index
+            const resourceIndex = this._resourceIndex!
             for (const key of keys) {
-                this._resourceIndex.delete(key)
+                resourceIndex.delete(key)
             }
-            this._resourceKeys.delete(resource)
+            this._resourceKeys!.delete(resource)
         }
     }
 
@@ -306,7 +309,7 @@ export class EResourceSetImpl extends ENotifierImpl implements EResourceSet {
     }
 
     // called by a resource of the set when its uri changes
-    resourceURIChanged(resource: EResource, newURI: URI): void {
+    resourceURIChanged(resource: EResource, newURI: URI | null): void {
         this.unindexResource(resource)
         this.indexResource(resource, newURI)
     }
@@ -327,28 +330,30 @@ export class EResourceSetImpl extends ENotifierImpl implements EResourceSet {
     }
 
     private setIndexedResource(key: string, resource: EResource) {
-        if (!this._resourceIndex) {
+        if (!this._resourceIndex || !this._resourceKeys) {
             this._resourceIndex = new Map<string, EResource>()
             this._resourceKeys = new Map<EResource, string[]>()
         }
-        const indexed = this._resourceIndex.get(key)
+        const resourceIndex = this._resourceIndex
+        const resourceKeys = this._resourceKeys
+        const indexed = resourceIndex.get(key)
         if (indexed == resource) {
             return
         }
         if (indexed) {
             // the key moves from indexed to resource
-            const indexedKeys = this._resourceKeys.get(indexed)
+            const indexedKeys = resourceKeys.get(indexed)
             const i = indexedKeys ? indexedKeys.indexOf(key) : -1
-            if (i != -1) {
+            if (indexedKeys && i != -1) {
                 indexedKeys.splice(i, 1)
             }
         }
-        this._resourceIndex.set(key, resource)
-        const keys = this._resourceKeys.get(resource)
+        resourceIndex.set(key, resource)
+        const keys = resourceKeys.get(resource)
         if (keys) {
             keys.push(key)
         } else {
-            this._resourceKeys.set(resource, [key])
+            resourceKeys.set(resource, [key])
         }
     }
 }

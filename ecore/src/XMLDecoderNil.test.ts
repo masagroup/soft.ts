@@ -17,15 +17,15 @@ describe("XMLDecoder xsi:nil", () => {
     test("the Ecore package round-trips in XMI", () => {
         const source = getEcorePackage()
         const codec = new XMICodec()
-        const bytes = codec.newEncoder(source.eResource(), null).encode(source.eResource()).unwrapOr(null)
+        const bytes = codec.newEncoder(source.eResource()!)!.encode(source.eResource()!).unwrapOr(null)
         expect(bytes).not.toBeNull()
-        const document = new TextDecoder().decode(bytes)
+        const document = new TextDecoder().decode(bytes!)
         expect(document).toContain('<eType xsi:nil="true"/>')
 
         const decoded = new EResourceImpl()
         decoded.setURI(new URI(source.getNsURI()))
         new EResourceSetImpl().getResources().add(decoded)
-        const result = codec.newDecoder(decoded, null).decode(bytes)
+        const result = codec.newDecoder(decoded)!.decode(bytes!)
         expect(result.isOk()).toBe(true)
         expect(
             decoded

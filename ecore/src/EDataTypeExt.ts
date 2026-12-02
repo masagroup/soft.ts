@@ -28,7 +28,7 @@ export class EDataTypeExt extends EDataTypeImpl implements EDataTypeInternal {
     setDefaultValue(newDefaultValue: any): void {
         const oldDefaultValue = this._defaultValue
         this._defaultValue = newDefaultValue
-        if (this.eNotificationRequired) {
+        if (this.eNotificationRequired()) {
             this.eNotify(new Notification(this, EventType.SET, EcoreConstants.EDATA_TYPE__DEFAULT_VALUE, oldDefaultValue, newDefaultValue))
         }
     }

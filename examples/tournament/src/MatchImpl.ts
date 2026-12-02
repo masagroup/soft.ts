@@ -13,10 +13,10 @@ import * as ecore from "@masagroup/ecore"
 import { Group, Match, MatchKind, Team, TournamentConstants, getTournamentPackage } from "./internal.js"
 
 export class MatchImpl extends ecore.EObjectImpl implements Match {
-    protected _date: Date
-    protected _group: Group
-    protected _guestTeam: Team
-    protected _homeTeam: Team
+    protected _date: Date | null
+    protected _group: Group | null
+    protected _guestTeam: Team | null
+    protected _homeTeam: Team | null
     protected _kind: MatchKind
     protected _location: string
     protected _result: string
@@ -38,11 +38,11 @@ export class MatchImpl extends ecore.EObjectImpl implements Match {
 
     // get the value of date
     getDate(): Date {
-        return this._date
+        return this._date!
     }
 
     // set the value of date
-    setDate(newDate: Date): void {
+    setDate(newDate: Date | null): void {
         const oldDate = this._date
         this._date = newDate
         if (this.eNotificationRequired()) {
@@ -72,7 +72,7 @@ export class MatchImpl extends ecore.EObjectImpl implements Match {
                 }
             }
         }
-        return this._group
+        return this._group!
     }
 
     // get the value of group asynchronously
@@ -95,11 +95,11 @@ export class MatchImpl extends ecore.EObjectImpl implements Match {
                 }
             }
         }
-        return this._group
+        return this._group!
     }
 
     // set the value of group
-    setGroup(newGroup: Group): void {
+    setGroup(newGroup: Group | null): void {
         const oldGroup = this._group
         this._group = newGroup
         if (this.eNotificationRequired()) {
@@ -111,7 +111,7 @@ export class MatchImpl extends ecore.EObjectImpl implements Match {
 
     // get the basic value of group with no proxy resolution
     basicGetGroup(): Group {
-        return this._group
+        return this._group!
     }
 
     // get the value of guestTeam
@@ -134,7 +134,7 @@ export class MatchImpl extends ecore.EObjectImpl implements Match {
                 }
             }
         }
-        return this._guestTeam
+        return this._guestTeam!
     }
 
     // get the value of guestTeam asynchronously
@@ -157,11 +157,11 @@ export class MatchImpl extends ecore.EObjectImpl implements Match {
                 }
             }
         }
-        return this._guestTeam
+        return this._guestTeam!
     }
 
     // set the value of guestTeam
-    setGuestTeam(newGuestTeam: Team): void {
+    setGuestTeam(newGuestTeam: Team | null): void {
         const oldGuestTeam = this._guestTeam
         this._guestTeam = newGuestTeam
         if (this.eNotificationRequired()) {
@@ -179,7 +179,7 @@ export class MatchImpl extends ecore.EObjectImpl implements Match {
 
     // get the basic value of guestTeam with no proxy resolution
     basicGetGuestTeam(): Team {
-        return this._guestTeam
+        return this._guestTeam!
     }
 
     // get the value of homeTeam
@@ -202,7 +202,7 @@ export class MatchImpl extends ecore.EObjectImpl implements Match {
                 }
             }
         }
-        return this._homeTeam
+        return this._homeTeam!
     }
 
     // get the value of homeTeam asynchronously
@@ -225,11 +225,11 @@ export class MatchImpl extends ecore.EObjectImpl implements Match {
                 }
             }
         }
-        return this._homeTeam
+        return this._homeTeam!
     }
 
     // set the value of homeTeam
-    setHomeTeam(newHomeTeam: Team): void {
+    setHomeTeam(newHomeTeam: Team | null): void {
         const oldHomeTeam = this._homeTeam
         this._homeTeam = newHomeTeam
         if (this.eNotificationRequired()) {
@@ -247,7 +247,7 @@ export class MatchImpl extends ecore.EObjectImpl implements Match {
 
     // get the basic value of homeTeam with no proxy resolution
     basicGetHomeTeam(): Team {
-        return this._homeTeam
+        return this._homeTeam!
     }
 
     // get the value of kind

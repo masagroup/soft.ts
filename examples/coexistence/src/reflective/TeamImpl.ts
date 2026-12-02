@@ -50,7 +50,7 @@ export class TeamImpl extends NamedElementImpl implements Team {
   }
 
   // set the value of group
-  setGroup(newGroup: Group): void {
+  setGroup(newGroup: Group | null): void {
     this.eSetFromID(TournamentConstants.TEAM__GROUP, newGroup);
   }
 }

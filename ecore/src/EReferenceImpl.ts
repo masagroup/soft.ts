@@ -24,7 +24,7 @@ import {
 } from "./internal.js"
 
 export class EReferenceImpl extends EStructuralFeatureExt implements EReference {
-    protected _eKeys: EList<EAttribute>
+    protected _eKeys: EList<EAttribute> | null
     protected _eOpposite: EReference | null
     protected _isContainment: boolean
     protected _isResolveProxies: boolean
@@ -256,7 +256,7 @@ export class EReferenceImpl extends EStructuralFeatureExt implements EReference 
                 return this._isContainment != false
             }
             case EcoreConstants.EREFERENCE__EKEYS: {
-                return this._eKeys && !this._eKeys.isEmpty()
+                return this._eKeys != null && !this._eKeys.isEmpty()
             }
             case EcoreConstants.EREFERENCE__EOPPOSITE: {
                 return this._eOpposite != null

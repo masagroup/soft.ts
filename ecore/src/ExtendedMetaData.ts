@@ -45,7 +45,7 @@ export class ExtendedMetaData {
         return result
     }
 
-    getType(ePackage: EPackage, name: string): EClassifier {
+    getType(ePackage: EPackage, name: string): EClassifier | undefined {
         return this.getEPackageExtentedMetaData(ePackage).getType(name)
     }
 
@@ -57,7 +57,7 @@ export class ExtendedMetaData {
         return this.getEStructuralFeatureExtentedMetaData(eFeature).getNamespace()
     }
 
-    getDocumentRoot(ePackage: EPackage): EClass {
+    getDocumentRoot(ePackage: EPackage): EClass | null {
         const eClassifier = this.getType(ePackage, "")
         if (eClassifier) {
             return eClassifier as EClass
@@ -65,7 +65,7 @@ export class ExtendedMetaData {
         return null
     }
 
-    getXMLNSPrefixMapFeature(eClass: EClass): EReference {
+    getXMLNSPrefixMapFeature(eClass: EClass): EReference | null {
         for (const eReference of eClass.getEAllReferences()) {
             if (this.getName(eReference) == "xmlns:prefix") {
                 return eReference
@@ -74,7 +74,7 @@ export class ExtendedMetaData {
         return null
     }
 
-    getXSISchemaLocationMapFeature(eClass: EClass): EReference {
+    getXSISchemaLocationMapFeature(eClass: EClass): EReference | null {
         for (const eReference of eClass.getEAllReferences()) {
             if (this.getName(eReference) == "xsi:schemaLocation") {
                 return eReference
@@ -156,7 +156,7 @@ class ENamedElementExtendedMetaDataImpl implements ENamedElementExtendedMetaData
 }
 
 interface EPackageExtentedMetaData {
-    getType(name: string): EClassifier
+    getType(name: string): EClassifier | undefined
 }
 
 class EPackageExtentedMetaDataImpl implements EPackageExtentedMetaData {
@@ -169,7 +169,7 @@ class EPackageExtentedMetaDataImpl implements EPackageExtentedMetaData {
         this._ePackage = ePackage
     }
 
-    getType(name: string): EClassifier {
+    getType(name: string): EClassifier | undefined {
         let eResult = this._nameToClassifierMap?.get(name)
         if (!eResult) {
             const eClassifiers = this._ePackage.getEClassifiers()

@@ -44,7 +44,7 @@ export class MatchImpl extends ecore.EStoreEObjectImpl implements Match {
   }
 
   // set the value of date
-  setDate(newDate: Date): void {
+  setDate(newDate: Date | null): void {
     this.eSetFromID(TournamentConstants.MATCH__DATE, newDate);
   }
 
@@ -62,7 +62,7 @@ export class MatchImpl extends ecore.EStoreEObjectImpl implements Match {
   }
 
   // set the value of group
-  setGroup(newGroup: Group): void {
+  setGroup(newGroup: Group | null): void {
     this.eSetFromID(TournamentConstants.MATCH__GROUP, newGroup);
   }
 
@@ -80,7 +80,7 @@ export class MatchImpl extends ecore.EStoreEObjectImpl implements Match {
   }
 
   // set the value of guestTeam
-  setGuestTeam(newGuestTeam: Team): void {
+  setGuestTeam(newGuestTeam: Team | null): void {
     this.eSetFromID(TournamentConstants.MATCH__GUEST_TEAM, newGuestTeam);
   }
 
@@ -98,7 +98,7 @@ export class MatchImpl extends ecore.EStoreEObjectImpl implements Match {
   }
 
   // set the value of homeTeam
-  setHomeTeam(newHomeTeam: Team): void {
+  setHomeTeam(newHomeTeam: Team | null): void {
     this.eSetFromID(TournamentConstants.MATCH__HOME_TEAM, newHomeTeam);
   }
 

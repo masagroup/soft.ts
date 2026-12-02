@@ -28,8 +28,8 @@ import {
 } from "./internal.js"
 
 export class EOperationImpl extends ETypedElementExt implements EOperation {
-    protected _eExceptions: EList<EClassifier>
-    protected _eParameters: EList<EParameter>
+    protected _eExceptions: EList<EClassifier> | null
+    protected _eParameters: EList<EParameter> | null
     protected _operationID: number
 
     constructor() {
@@ -75,7 +75,7 @@ export class EOperationImpl extends ETypedElementExt implements EOperation {
 
     // isSetEExceptions get if the value of eExceptions is set
     isSetEExceptions(): boolean {
-        return this._eExceptions && !this._eExceptions.isEmpty()
+        return this._eExceptions != null && !this._eExceptions.isEmpty()
     }
 
     // get the value of eParameters
@@ -203,10 +203,10 @@ export class EOperationImpl extends ETypedElementExt implements EOperation {
                 return this.getEContainingClass() != null
             }
             case EcoreConstants.EOPERATION__EEXCEPTIONS: {
-                return this._eExceptions && !this._eExceptions.isEmpty()
+                return this._eExceptions != null && !this._eExceptions.isEmpty()
             }
             case EcoreConstants.EOPERATION__EPARAMETERS: {
-                return this._eParameters && !this._eParameters.isEmpty()
+                return this._eParameters != null && !this._eParameters.isEmpty()
             }
             case EcoreConstants.EOPERATION__OPERATION_ID: {
                 return this._operationID != -1

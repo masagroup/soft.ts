@@ -62,14 +62,14 @@ describe("BinaryDecoder", () => {
         const eLibraryNameAttribute = eLibraryClass.getEStructuralFeatureFromName("name") as EAttribute
         expect(eLibraryNameAttribute).not.toBeNull()
 
-        const decoder = new BinaryDecoder(eResource, null)
-        let resource: EResource = null
+        const decoder = new BinaryDecoder(eResource, null!)
+        let resource: EResource | null = null
 
         afterEach(() => {
             expect(resource).toEqual(eResource)
 
             // check library name
-            const eDocumentRoot = resource.eContents().get(0)
+            const eDocumentRoot = resource!.eContents().get(0)
             expect(eDocumentRoot).not.toBeNull()
             const eLibrary = eDocumentRoot.eGet(eDocumentRootLibraryFeature) as EObject
             expect(eLibrary).not.toBeNull()
@@ -153,13 +153,13 @@ describe("BinaryDecoder", () => {
         eResourceSet.getResources().add(eResource)
         eResourceSet.getPackageRegistry().registerPackage(ePackage)
 
-        const decoder = new BinaryDecoder(eResource, null)
-        let resource: EResource = null
+        const decoder = new BinaryDecoder(eResource, null!)
+        let resource: EResource | null = null
 
         afterEach(() => {
             expect(resource).toEqual(eResource)
             // check ids for document root and library
-            const eDocumentRoot = resource.eContents().get(0)
+            const eDocumentRoot = resource!.eContents().get(0)
             expect(eDocumentRoot).not.toBeNull()
 
             const eLibrary = eDocumentRoot.eGet(eDocumentRootLibraryFeature) as EObject

@@ -11,7 +11,7 @@ import { AbstractNotification, ENotifier, EObject, EStructuralFeature, EventType
 
 export class Notification extends AbstractNotification {
     private _object: EObject
-    private _feature: EStructuralFeature
+    private _feature: EStructuralFeature | null
     private _featureID: number
 
     constructor(
@@ -33,7 +33,7 @@ export class Notification extends AbstractNotification {
         }
     }
 
-    getFeature(): EStructuralFeature {
+    getFeature(): EStructuralFeature | null {
         if (this._feature != null) return this._feature
         else return this._object.eClass().getEStructuralFeature(this._featureID)
     }

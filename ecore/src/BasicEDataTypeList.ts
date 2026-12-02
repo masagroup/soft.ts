@@ -29,7 +29,7 @@ export class BasicEDataTypeList<E> extends AbstractNotifyingList<E> {
         return this._owner
     }
 
-    getFeature(): EStructuralFeature {
+    getFeature(): EStructuralFeature | null {
         return this._owner != null ? this._owner.eClass().getEStructuralFeature(this._featureID) : null
     }
 

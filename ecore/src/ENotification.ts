@@ -40,7 +40,7 @@ export interface ENotification {
     getNotifier(): ENotifier
 
     // the object representing the feature of the notifier that has changed.
-    getFeature(): EStructuralFeature
+    getFeature(): EStructuralFeature | null
 
     // the numeric ID of the feature relative to the given class, or NO_FEATURE_ID when not applicable.
     getFeatureID(): number

@@ -14,7 +14,7 @@ import { BookIndex, LibraryConstants, getLibraryPackage } from "./internal.js"
 
 export class BookIndexImpl extends ecore.EObjectImpl implements BookIndex {
     protected _key: string
-    protected _value!: ecore.EList<number>
+    protected _value!: ecore.EList<number> | null
 
     constructor() {
         super()
@@ -136,7 +136,7 @@ export class BookIndexImpl extends ecore.EObjectImpl implements BookIndex {
                 return this._key != ""
             }
             case LibraryConstants.BOOK_INDEX__VALUE: {
-                return this._value && !this._value.isEmpty()
+                return this._value != null && !this._value.isEmpty()
             }
             default: {
                 return super.eIsSetFromID(featureID)

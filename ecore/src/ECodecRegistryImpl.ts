@@ -18,16 +18,17 @@ import { URI } from "./internal.js"
 export class ECodecRegistryImpl implements ECodecRegistry {
     private _protocolToCodec: Map<string, ECodec>
     private _extensionToCodec: Map<string, ECodec>
-    private _delegate: ECodecRegistry
-    private static _instance: ECodecRegistryImpl = null
+    private _delegate: ECodecRegistry | undefined
+    private static _instance: ECodecRegistryImpl | null = null
 
     public static getInstance(): ECodecRegistryImpl {
         if (!this._instance) {
-            this._instance = new ECodecRegistryImpl()
-            this._instance._extensionToCodec.set("ecore", new EcoreCodec())
-            this._instance._extensionToCodec.set("xml", new XMLCodec())
-            this._instance._extensionToCodec.set("bin", new BinaryCodec())
-            this._instance._protocolToCodec.set("memory", new NoCodec())
+            const instance = new ECodecRegistryImpl()
+            instance._extensionToCodec.set("ecore", new EcoreCodec())
+            instance._extensionToCodec.set("xml", new XMLCodec())
+            instance._extensionToCodec.set("bin", new BinaryCodec())
+            instance._protocolToCodec.set("memory", new NoCodec())
+            this._instance = instance
         }
         return this._instance
     }
@@ -38,8 +39,8 @@ export class ECodecRegistryImpl implements ECodecRegistry {
         this._delegate = delegate
     }
 
-    getCodec(uri: URI): ECodec {
-        let factory: ECodec
+    getCodec(uri: URI | null): ECodec | null {
+        let factory: ECodec | undefined
         // a resource without uri has only the default codec
         if (uri) {
             factory = this._protocolToCodec.get(uri.scheme)

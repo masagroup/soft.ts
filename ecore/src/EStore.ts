@@ -44,7 +44,7 @@ export interface EStore {
 
     clear(object: EObject, feature: EStructuralFeature): void
 
-    setContainer(object: EObject, container: EObject, feature: EStructuralFeature): void
+    setContainer(object: EObject, container: EObject | null, feature: EStructuralFeature | null): void
 
     getContainer(object: EObject): [EObject, EStructuralFeature]
 

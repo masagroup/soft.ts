@@ -14,8 +14,8 @@ import { DocumentRoot, Library, LibraryConstants, getLibraryPackage } from "./in
 
 export class DocumentRootImpl extends ecore.EObjectImpl implements DocumentRoot {
     protected _library: Library | null
-    protected _xMLNSPrefixMap: ecore.EMap<string, string>
-    protected _xSISchemaLocation: ecore.EMap<string, string>
+    protected _xMLNSPrefixMap: ecore.EMap<string, string> | null
+    protected _xSISchemaLocation: ecore.EMap<string, string> | null
 
     constructor() {
         super()
@@ -230,10 +230,10 @@ export class DocumentRootImpl extends ecore.EObjectImpl implements DocumentRoot 
                 return this._library != null
             }
             case LibraryConstants.DOCUMENT_ROOT__XMLNS_PREFIX_MAP: {
-                return this._xMLNSPrefixMap && !this._xMLNSPrefixMap.isEmpty()
+                return this._xMLNSPrefixMap != null && !this._xMLNSPrefixMap.isEmpty()
             }
             case LibraryConstants.DOCUMENT_ROOT__XSI_SCHEMA_LOCATION: {
-                return this._xSISchemaLocation && !this._xSISchemaLocation.isEmpty()
+                return this._xSISchemaLocation != null && !this._xSISchemaLocation.isEmpty()
             }
             default: {
                 return super.eIsSetFromID(featureID)

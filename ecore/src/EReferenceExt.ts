@@ -14,7 +14,7 @@ export function isEReference(s: any): s is EReference {
 }
 
 export function isContainer(feature: EStructuralFeature): boolean {
-    return isEReference(feature) && feature.getEOpposite() && feature.getEOpposite().isContainment()
+    return isEReference(feature) && feature.getEOpposite() != null && feature.getEOpposite()!.isContainment()
 }
 
 export function isBidirectional(feature: EStructuralFeature): boolean {
@@ -35,18 +35,19 @@ export class EReferenceExt extends EReferenceImpl {
     }
 
     isContainer(): boolean {
-        return this.getEOpposite() && this.getEOpposite().isContainment()
+        return this.getEOpposite() != null && this.getEOpposite()!.isContainment()
     }
 
     // get the value of eReferenceType
+    // getEReferenceType returns null when the type is not a class (EReference declares EClass)
     getEReferenceType(): EClass {
         const eType = this.getEType()
-        return isEClass(eType) ? eType : null
+        return isEClass(eType) ? eType : null!
     }
 
     // get the basic value of eReferenceType with no proxy resolution
     basicGetEReferenceType(): EClass {
         const eType = this.basicGetEType()
-        return isEClass(eType) ? eType : null
+        return isEClass(eType) ? eType : null!
     }
 }

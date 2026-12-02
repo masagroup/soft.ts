@@ -166,7 +166,7 @@ export class URI {
     readonly rawURI: string
 
     constructor(input?: URIParts | string) {
-        let parts: URIParts
+        let parts: URIParts | undefined
         if (typeof input === "string") {
             parts = parseURI(input)
         } else {
@@ -180,7 +180,7 @@ export class URI {
         this.query = parts?.query ?? ""
         this.fragment = parts?.fragment ?? ""
         this.hasAuthority = Boolean(parts?.hasAuthority || this.user || this.host || this.port)
-        this.rawURI = input ? (typeof input === "string" ? input : serializeURI(parts)) : ""
+        this.rawURI = input ? (typeof input === "string" ? input : serializeURI(input)) : ""
     }
 
     toString(): string {
@@ -282,7 +282,7 @@ export class URI {
         return new URI({ path: cp.substring(bp.length), query: ref.query, fragment: ref.fragment })
     }
 
-    replacePrefix(oldPrefix: URI, newPrefix: URI): URI {
+    replacePrefix(oldPrefix: URI, newPrefix: URI): URI | null {
         if (this.scheme != oldPrefix.scheme || this.user != oldPrefix.user || this.host != oldPrefix.host || this.port != oldPrefix.port)
             return null
 
@@ -644,7 +644,7 @@ function resolvePath(base: string, child: string, isAbsolute: boolean): string {
 //   C:\dir\file          -> file:/C:/dir/file
 //   \\server\share\file  -> file://server/share/file
 //   dir/file             -> dir/file
-export function createFileURI(p: string): URI {
+export function createFileURI(p: string): URI | null {
     if (p === "") {
         return null
     }
@@ -664,6 +664,6 @@ export function createFileURI(p: string): URI {
     return new URI({ path: percentEncodePath(s) })
 }
 
-export function createMemoryURI(p: string): URI {
+export function createMemoryURI(p: string): URI | null {
     return p === "" ? null : new URI({ scheme: "memory", path: p })
 }

@@ -42,12 +42,14 @@ export class EcoreUtils {
     }
 
     static convertToString(eDataType: EDataType, value: any): string {
-        const eFactory = eDataType.getEPackage().getEFactoryInstance()
+        // a data type belongs to a package
+        const eFactory = eDataType.getEPackage()!.getEFactoryInstance()
         return eFactory.convertToString(eDataType, value)
     }
 
     static createFromString(eDataType: EDataType, literal: string): any {
-        const eFactory = eDataType.getEPackage().getEFactoryInstance()
+        // a data type belongs to a package
+        const eFactory = eDataType.getEPackage()!.getEFactoryInstance()
         return eFactory.createFromString(eDataType, literal)
     }
 
@@ -68,7 +70,7 @@ export class EcoreUtils {
     }
 
     // resolveInPackageRegistry resolves proxyURI in the resource of the registered package of its nsURI
-    private static resolveInPackageRegistry(proxyURI: URI): EObject {
+    private static resolveInPackageRegistry(proxyURI: URI): EObject | null {
         const proxyURIStr = proxyURI.toString()
         const ndxHash = proxyURIStr.lastIndexOf("#")
         const ePackage = getPackageRegistry().getPackage(ndxHash != -1 ? proxyURIStr.slice(0, ndxHash) : proxyURIStr)
@@ -78,8 +80,8 @@ export class EcoreUtils {
 
     // a resolved object may be a proxy too: it is resolved in turn, until a proxy already met, which
     // would loop forever. A cycle of proxies resolves none of them.
-    static resolveInResourceSet(proxy: EObject, resourceSet: EResourceSet): EObject {
-        let visited: Set<EObject> = null
+    static resolveInResourceSet(proxy: EObject, resourceSet: EResourceSet | null | undefined): EObject {
+        let visited: Set<EObject> | null = null
         let current = proxy
         for (;;) {
             const proxyURI = (current as EObjectInternal).eProxyURI()
@@ -93,8 +95,8 @@ export class EcoreUtils {
         }
     }
 
-    static async resolveInResourceSetAsync(proxy: EObject, resourceSet: EResourceSet): Promise<EObject> {
-        let visited: Set<EObject> = null
+    static async resolveInResourceSetAsync(proxy: EObject, resourceSet: EResourceSet | null | undefined): Promise<EObject> {
+        let visited: Set<EObject> | null = null
         let current = proxy
         for (;;) {
             const proxyURI = (current as EObjectInternal).eProxyURI()
@@ -151,8 +153,8 @@ export class EcoreUtils {
         }
     }
 
-    static getAncestor(eObject: EObject, eClass: EClass): EObject {
-        let eCurrent = eObject
+    static getAncestor(eObject: EObject, eClass: EClass): EObject | null {
+        let eCurrent: EObject | null = eObject
         while (eCurrent != null && eCurrent.eClass() != eClass) {
             eCurrent = eCurrent.eContainer()
         }
@@ -160,7 +162,7 @@ export class EcoreUtils {
     }
 
     static isAncestor(eAncestor: EObject, eObject: EObject): boolean {
-        let eCurrent = eObject
+        let eCurrent: EObject | null = eObject
         while (eCurrent != null && eCurrent != eAncestor) {
             eCurrent = eCurrent.eContainer()
         }
@@ -169,11 +171,13 @@ export class EcoreUtils {
 
     static getURI(eObject: EObject): URI {
         if (eObject.eIsProxy()) {
-            return (eObject as EObjectInternal).eProxyURI()
+            // a proxy has a proxy uri
+            return (eObject as EObjectInternal).eProxyURI()!
         } else {
             const resource = eObject.eResource()
             if (resource) {
-                const uri = resource.getURI()
+                // the resource of an object is expected to have a uri
+                const uri = resource.getURI()!
                 return new URI({
                     scheme: uri.scheme,
                     host: uri.host,
@@ -194,17 +198,18 @@ export class EcoreUtils {
         }
     }
 
-    static getRelativeURIFragmentPath(ancestor: EObject, descendant: EObject, resolve: boolean): string {
+    static getRelativeURIFragmentPath(ancestor: EObject | null, descendant: EObject, resolve: boolean): string {
         if (ancestor == descendant) {
             return ""
         }
         let eObject = descendant
         let eContainer = eObject.eContainer()
         const visited = new Set<EObject>()
-        const paths = []
+        const paths: string[] = []
         while (eContainer != null && !visited.has(eObject)) {
             visited.add(eObject)
-            const path = (eContainer as EObjectInternal).eURIFragmentSegment(eObject.eContainingFeature(), eObject)
+            // an object with a container has a containing feature
+            const path = (eContainer as EObjectInternal).eURIFragmentSegment(eObject.eContainingFeature()!, eObject)
             paths.unshift(path)
             eObject = eContainer
             if (eContainer == ancestor) {
@@ -238,13 +243,13 @@ export class EcoreUtils {
     }
 
     static async resolveAllInResourceSetAsync(resourceSet: EResourceSet): Promise<void> {
-        const promises = []
+        const promises: Promise<void>[] = []
         for (const resource of resourceSet.getResources()) promises.push(this.resolveAllInResourceAsync(resource))
         await Promise.all(promises)
     }
 
     static async resolveAllInResourceAsync(resource: EResource): Promise<void> {
-        const promises = []
+        const promises: Promise<void>[] = []
         for (const object of resource.eContents()) promises.push(this.resolveAllAsync(object))
         await Promise.all(promises)
     }
@@ -261,7 +266,7 @@ export class EcoreUtils {
         for (const eFeature of eFeatures) {
             if (eObject.eIsSet(eFeature)) {
                 if (eFeature.isMany()) {
-                    const promises = []
+                    const promises: Promise<{ index: number; oldValue: EObject; newValue: EObject }>[] = []
                     const list = eObject.eGetResolve(eFeature, false) as EList<EObject>
                     for (let i = 0; i < list.size(); i++) {
                         const oldValue = list.get(i)

@@ -41,7 +41,7 @@ function newDynamicManyClasses(): { eClass: EClass; refs: EReference } {
 // an object of a resource whose many reference holds a proxy to the target of another resource
 function newProxyHolder(): { target: EObject; proxy: EObject; eObject: EObject; refs: EReference } {
     const { eClass, refs } = newDynamicManyClasses()
-    const eFactory = eClass.getEPackage().getEFactoryInstance()
+    const eFactory = eClass.getEPackage()!.getEFactoryInstance()
     const rs = new EResourceSetImpl()
     const target = eFactory.create(eClass)
     rs.createResource(new URI("target.xml")).eContents().add(target)
@@ -68,11 +68,11 @@ describe("DynamicEObject many features", () => {
     // without resolve, the list is not resolved even when it is created by the get
     test("getManyWithoutResolveFirst", () => {
         const { eClass, refs } = newDynamicManyClasses()
-        const eObject = eClass.getEPackage().getEFactoryInstance().create(eClass)
+        const eObject = eClass.getEPackage()!.getEFactoryInstance().create(eClass)
         const unresolved = eObject.eGetResolve(refs, false) as EList<EObject>
         const resolved = eObject.eGet(refs) as EList<EObject>
         expect(unresolved).not.toBe(resolved)
-        const proxy = eClass.getEPackage().getEFactoryInstance().create(eClass) as EObjectInternal
+        const proxy = eClass.getEPackage()!.getEFactoryInstance().create(eClass) as EObjectInternal
         proxy.eSetProxyURI(new URI("target.xml#/0"))
         unresolved.add(proxy)
         expect(resolved.size()).toBe(1)

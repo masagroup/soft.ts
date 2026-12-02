@@ -14,7 +14,7 @@ import { XMLEncoder } from "./XMLEncoder.js"
 export class XMIEncoder extends XMLEncoder {
     private _xmiVersion: string
 
-    constructor(resource: EResource, options: Map<string, any>) {
+    constructor(resource: EResource, options?: Map<string, any>) {
         super(resource, options)
         this._xmiVersion = "2.0"
         // as EMF and soft.go, an XMI document uses ExtendedMetaData only when the options give one

@@ -54,7 +54,7 @@ describe("EResourceSetImpl index", () => {
         expect(rs.getResource(oldURI, false)).toBeNull()
         expect(rs.getResource(newURI, false)).toBe(r)
 
-        r.setURI(null)
+        r.setURI(null!)
         expect(resourceIndex(rs).size).toBe(0)
         expect(rs.getResource(newURI, false)).toBeNull()
 
@@ -91,7 +91,7 @@ describe("EResourceSetImpl index", () => {
         r4.setURI(new URI("test://file4.t"))
         rs.getResources().set(0, r4)
         expect(rs.getResource(uri3, false)).toBeNull()
-        expect(rs.getResource(r4.getURI(), false)).toBe(r4)
+        expect(rs.getResource(r4.getURI()!, false)).toBe(r4)
         expect(resourceIndex(rs).size).toBe(1)
 
         // clear
@@ -99,7 +99,7 @@ describe("EResourceSetImpl index", () => {
         rs.getResources().clear()
         expect(resourceIndex(rs).size).toBe(0)
         expect(rs.getResource(uri3, false)).toBeNull()
-        expect(rs.getResource(r4.getURI(), false)).toBeNull()
+        expect(rs.getResource(r4.getURI()!, false)).toBeNull()
     })
 
     test("duplicate uri", () => {
@@ -206,7 +206,7 @@ describe("EResourceSetImpl index order", () => {
 
     test("unindex keeps the other resources", () => {
         const rs = new EResourceSetImpl()
-        const resources = []
+        const resources: EResource[] = []
         for (let i = 0; i < 100; i++) {
             resources.push(rs.createResource(new URI(`test://r${i}`)))
         }

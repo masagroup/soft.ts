@@ -13,7 +13,7 @@ import * as ecore from "@masagroup/ecore"
 import { Borrower, CirculatingItem, ItemImpl, LibraryConstants, getLibraryPackage } from "./internal.js"
 
 export class CirculatingItemImpl extends ItemImpl implements CirculatingItem {
-    protected _borrowers: ecore.EList<Borrower>
+    protected _borrowers: ecore.EList<Borrower> | null
     protected _copies: number
 
     constructor() {
@@ -168,7 +168,7 @@ export class CirculatingItemImpl extends ItemImpl implements CirculatingItem {
     eIsSetFromID(featureID: number): boolean {
         switch (featureID) {
             case LibraryConstants.CIRCULATING_ITEM__BORROWERS: {
-                return this._borrowers && !this._borrowers.isEmpty()
+                return this._borrowers != null && !this._borrowers.isEmpty()
             }
             case LibraryConstants.CIRCULATING_ITEM__COPIES: {
                 return this._copies != 0

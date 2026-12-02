@@ -21,9 +21,9 @@ import {
 } from "./internal.js"
 
 export class TournamentImpl extends NamedElementImpl implements Tournament {
-    protected _groups: ecore.EList<Group>
-    protected _matches: ecore.EList<Match>
-    protected _teams: ecore.EList<Team>
+    protected _groups: ecore.EList<Group> | null
+    protected _matches: ecore.EList<Match> | null
+    protected _teams: ecore.EList<Team> | null
 
     constructor() {
         super()
@@ -178,13 +178,13 @@ export class TournamentImpl extends NamedElementImpl implements Tournament {
     eIsSetFromID(featureID: number): boolean {
         switch (featureID) {
             case TournamentConstants.TOURNAMENT__GROUPS: {
-                return this._groups && !this._groups.isEmpty()
+                return this._groups != null && !this._groups.isEmpty()
             }
             case TournamentConstants.TOURNAMENT__MATCHES: {
-                return this._matches && !this._matches.isEmpty()
+                return this._matches != null && !this._matches.isEmpty()
             }
             case TournamentConstants.TOURNAMENT__TEAMS: {
-                return this._teams && !this._teams.isEmpty()
+                return this._teams != null && !this._teams.isEmpty()
             }
             default: {
                 return super.eIsSetFromID(featureID)

@@ -22,7 +22,8 @@ export class BasicEObjectMap<K, V> extends BasicEObjectList<EMapEntry<K, V> & EO
         unset: boolean = false
     ) {
         super(
-            owner,
+            // a map without owner is a standalone map: the list checks its owner against null
+            owner!,
             featureID,
             inverseFeatureID,
             true, // containment
@@ -44,11 +45,11 @@ export class BasicEObjectMap<K, V> extends BasicEObjectList<EMapEntry<K, V> & EO
         }
     }
 
-    getValue(key: K): V {
+    getValue(key: K): V | undefined {
         return this.getEntry(key)?.getValue()
     }
 
-    removeKey(key: K): V {
+    removeKey(key: K): V | undefined {
         const e = this.getEntry(key)
         if (e) {
             this.remove(e)
@@ -83,7 +84,8 @@ export class BasicEObjectMap<K, V> extends BasicEObjectList<EMapEntry<K, V> & EO
     }
 
     protected newEntry(key: K, value: V): EMapEntry<K, V> & EObject {
-        const eFactory = getClassFactory(this.getNotifier(), this._entryClass)
+        // the package of the entry class has a factory
+        const eFactory = getClassFactory(this.getNotifier(), this._entryClass)!
         const eEntry = eFactory.create(this._entryClass) as any as EMapEntry<K, V> & EObject
         eEntry.setKey(key)
         eEntry.setValue(value)

@@ -18,10 +18,11 @@ const VISITED = 2
 // class is visited once, and the walk is iterative: a long chain of super types does not overflow
 // the stack.
 export function checkSuperTypes(objects: Iterable<EObject>): Error | null {
-    let states: Map<EClass, number> = null
+    let states: Map<EClass, number> | null = null
     const stack: { eClass: EClass; superTypes: any[]; next: number }[] = []
     const push = (eClass: EClass) => {
-        states.set(eClass, VISITING)
+        // push is called once states is created
+        states!.set(eClass, VISITING)
         const superTypes = eClass.getESuperTypes()
         const unresolved = isEObjectList(superTypes) ? superTypes.getUnResolvedList() : superTypes
         stack.push({ eClass: eClass, superTypes: unresolved.toArray(), next: 0 })

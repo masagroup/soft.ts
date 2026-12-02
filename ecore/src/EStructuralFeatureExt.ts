@@ -11,7 +11,7 @@ import { EFactory, EStructuralFeature, EStructuralFeatureImpl, isEDataType } fro
 
 export class EStructuralFeatureExt extends EStructuralFeatureImpl {
     private _defaultValue: any
-    private _defaultValueFactory: EFactory
+    private _defaultValueFactory: EFactory | null
     constructor() {
         super()
     }
@@ -48,7 +48,8 @@ export class EStructuralFeatureExt extends EStructuralFeatureImpl {
     setDefaultValue(newDefaultValue: any) {
         const eType = this.getEType()
         if (isEDataType(eType)) {
-            const factory = eType.getEPackage().getEFactoryInstance()
+            // a data type belongs to a package
+            const factory = eType.getEPackage()!.getEFactoryInstance()
             const literal = factory.convertToString(eType, newDefaultValue)
             super.setDefaultValue(literal)
             this._defaultValueFactory = null // reset default value
@@ -70,7 +71,7 @@ export class EStructuralFeatureExt extends EStructuralFeatureImpl {
 }
 
 export function isMapType(feature: EStructuralFeature): boolean {
-    return feature.getEType() && feature.getEType().getInstanceTypeName() == "@masagroup/ecore/EMapEntry"
+    return feature.getEType() != null && feature.getEType()!.getInstanceTypeName() == "@masagroup/ecore/EMapEntry"
 }
 
 export function isEStructuralFeature(o: any): o is EStructuralFeature {

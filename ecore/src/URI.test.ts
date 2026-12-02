@@ -87,40 +87,40 @@ describe("URI", () => {
         expect(new URI("http://toto/").isOpaque()).toBeFalsy()
     })
     test("replacePrefix", () => {
-        expect(new URI("http://").replacePrefix(new URI("file://"), null)).toBeNull()
-        expect(new URI("http://host").replacePrefix(new URI("http://host2/path"), null)).toBeNull()
-        expect(new URI("test/toto").replacePrefix(new URI("info"), null)).toBeNull()
+        expect(new URI("http://").replacePrefix(new URI("file://"), null!)).toBeNull()
+        expect(new URI("http://host").replacePrefix(new URI("http://host2/path"), null!)).toBeNull()
+        expect(new URI("test/toto").replacePrefix(new URI("info"), null!)).toBeNull()
         {
             const uri = new URI("test:///toto").replacePrefix(new URI({ scheme: "test" }), new URI({ scheme: "file" }))
             expect(uri).not.toBeNull()
-            expect(uri.scheme).toBe("file")
+            expect(uri!.scheme).toBe("file")
         }
         {
             const uri = new URI().replacePrefix(new URI(), new URI("file"))
             expect(uri).not.toBeNull()
-            expect(uri.path).toBe("file")
+            expect(uri!.path).toBe("file")
         }
         {
             const uri = new URI("toto").replacePrefix(new URI(), new URI("test/"))
             expect(uri).not.toBeNull()
-            expect(uri.path).toBe("test/toto")
+            expect(uri!.path).toBe("test/toto")
         }
         {
             const uri = new URI("test/toto").replacePrefix(new URI("test/toto"), new URI("test2"))
             expect(uri).not.toBeNull()
-            expect(uri.path).toBe("test2")
+            expect(uri!.path).toBe("test2")
         }
         {
             const uri = new URI("test/toto").replacePrefix(new URI("test"), new URI("test2"))
             expect(uri).not.toBeNull()
-            expect(uri.path).toBe("test2/toto")
+            expect(uri!.path).toBe("test2/toto")
         }
     })
     test("toString", () => {
-        expect(createMemoryURI("clock.xml").toString()).toEqual("memory:clock.xml")
+        expect(createMemoryURI("clock.xml")!.toString()).toEqual("memory:clock.xml")
     })
     test("equals", () => {
-        const uri1 = createMemoryURI("simulation")
+        const uri1 = createMemoryURI("simulation")!
         const uri2 = new URI("memory:simulation")
         expect(uri1.equals(uri2)).toBeTruthy()
     })
@@ -128,17 +128,17 @@ describe("URI", () => {
 
 describe("URI file paths", () => {
     test("createFileURI-posix", () => {
-        const uri = createFileURI("/dir/file.ecore")
+        const uri = createFileURI("/dir/file.ecore")!
         expect(uri.scheme).toBe("file")
         expect(uri.path).toBe("/dir/file.ecore")
         expect(uri.toString()).toBe("file:/dir/file.ecore")
         expect(uriToFilePath(uri)).toBe("/dir/file.ecore")
-        expect(createFileURI("dir/file.ecore").toString()).toBe("dir/file.ecore")
+        expect(createFileURI("dir/file.ecore")!.toString()).toBe("dir/file.ecore")
         expect(createFileURI("")).toBeNull()
     })
 
     test("createFileURI-windows", () => {
-        const uri = createFileURI("D:\\dev\\models\\a.ecore")
+        const uri = createFileURI("D:\\dev\\models\\a.ecore")!
         expect(uri.scheme).toBe("file")
         expect(uri.path).toBe("/D:/dev/models/a.ecore")
         expect(uri.toString()).toBe("file:/D:/dev/models/a.ecore")
@@ -146,11 +146,11 @@ describe("URI file paths", () => {
         const resolved = uri.resolve(new URI("b.ecore"))
         expect(resolved.toString()).toBe("file:/D:/dev/models/b.ecore")
         expect(uriToFilePath(resolved)).toBe("D:/dev/models/b.ecore")
-        expect(createFileURI("dir\\a.ecore").toString()).toBe("dir/a.ecore")
+        expect(createFileURI("dir\\a.ecore")!.toString()).toBe("dir/a.ecore")
     })
 
     test("createFileURI-unc", () => {
-        const uri = createFileURI("\\\\server\\share\\a.ecore")
+        const uri = createFileURI("\\\\server\\share\\a.ecore")!
         expect(uri.scheme).toBe("file")
         expect(uri.host).toBe("server")
         expect(uri.path).toBe("/share/a.ecore")
@@ -159,7 +159,7 @@ describe("URI file paths", () => {
     })
 
     test("createFileURI-escaped", () => {
-        const uri = createFileURI("/my dir/a%b#c?.ecore")
+        const uri = createFileURI("/my dir/a%b#c?.ecore")!
         expect(uri.toString()).toBe("file:/my%20dir/a%25b%23c%3F.ecore")
         const parsed = new URI(uri.toString())
         expect(parsed.fragment).toBe("")

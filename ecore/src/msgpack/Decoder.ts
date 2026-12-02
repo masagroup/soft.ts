@@ -171,12 +171,12 @@ export class Decoder {
         return str
     }
 
-    decodeBinary(): Uint8Array {
+    decodeBinary(): Uint8Array | null {
         const code = this.readU8()
         return this.bytes(code)
     }
 
-    private bytes(code: number): Uint8Array {
+    private bytes(code: number): Uint8Array | null {
         if (code === Types.Nil) {
             return null
         }

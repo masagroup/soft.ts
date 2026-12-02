@@ -10,7 +10,7 @@
 import { ECodec, ECodecRegistryImpl, URI } from "./internal.js"
 
 export interface ECodecRegistry {
-    getCodec(url: URI): ECodec
+    getCodec(url: URI | null): ECodec | null
     getProtocolToCodecMap(): Map<string, ECodec>
     getExtensionToCodecMap(): Map<string, ECodec>
 }

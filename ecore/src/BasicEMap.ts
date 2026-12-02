@@ -53,11 +53,11 @@ export class BasicEMap<K, V> extends BasicEList<EMapEntry<K, V>> implements EMap
         }
     }
 
-    getValue(key: K): V {
+    getValue(key: K): V | undefined {
         return this.getEntry(key)?.getValue()
     }
 
-    removeKey(key: K): V {
+    removeKey(key: K): V | undefined {
         const e = this.getEntry(key)
         if (e) {
             this.remove(e)
@@ -87,7 +87,7 @@ export class BasicEMap<K, V> extends BasicEList<EMapEntry<K, V>> implements EMap
         return m
     }
 
-    private getEntry(key: K): EMapEntry<K, V> {
+    private getEntry(key: K): EMapEntry<K, V> | undefined {
         return this._index.get(key)
     }
 

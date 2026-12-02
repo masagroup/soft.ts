@@ -15,17 +15,19 @@ type Primitive = string | number
 export abstract class UniqueIDManager<ID, K extends Primitive> implements EObjectIDManager {
     private _detachedToID: WeakMap<EObject, ID> = new WeakMap<EObject, ID>()
     private _objectToID: Map<EObject, ID> = new Map<EObject, ID>()
-    private _idToObject: Map<K, EObject> = new Map<K, EObject>()
+    private _idToObject: Map<K | undefined, EObject> = new Map<K | undefined, EObject>()
 
     abstract newID(): ID
-    abstract toKey(id: ID): K
-    abstract toID(v: any): ID
-    abstract isValid(id: ID): boolean
+    // toKey returns the key of id, undefined for no id
+    abstract toKey(id: ID | undefined): K | undefined
+    // toID returns the id of v, undefined when v is no id
+    abstract toID(v: any): ID | undefined
+    abstract isValid(id: ID | undefined): id is ID
     abstract setCurrent(id: ID): void
 
-    private setObjectID(eObject: EObject, newID: ID) {
+    private setObjectID(eObject: EObject, newID: ID | undefined) {
         if (this._objectToID.has(eObject)) {
-            const oldID = this._objectToID.get(eObject)
+            const oldID = this._objectToID.get(eObject)!
             const oldKey = this.toKey(oldID)
             this._idToObject.delete(oldKey)
         }
@@ -80,16 +82,21 @@ export abstract class UniqueIDManager<ID, K extends Primitive> implements EObjec
         return this._objectToID.get(eObject)
     }
 
+    // getEObject returns undefined for an id of no object (EObjectIDManager declares null)
     getEObject(aid: any): EObject | null {
-        let id: ID
+        let id: ID | undefined
+        let eObject = undefined as EObject | undefined
         try {
             id = this.toID(aid)
         } catch {
             // not an id of this manager
-            return undefined
+            return eObject as EObject | null
         }
         const key = this.toKey(id)
-        return key != undefined ? this._idToObject.get(key) : undefined
+        if (key != undefined) {
+            eObject = this._idToObject.get(key)
+        }
+        return eObject as EObject | null
     }
 
     getDetachedID(eObject: EObject): any {
@@ -102,11 +109,11 @@ export class UUIDManager extends UniqueIDManager<id128.Uuid4, string> {
         return id128.Uuid4.generate()
     }
 
-    isValid(id: id128.Uuid4): boolean {
+    isValid(id: id128.Uuid4 | undefined): id is id128.Uuid4 {
         return id != undefined
     }
 
-    toID(v: any): id128.Uuid4 {
+    toID(v: any): id128.Uuid4 | undefined {
         if (v instanceof id128.Uuid4.type) {
             return v
         } else if (typeof v === "string") {
@@ -117,7 +124,7 @@ export class UUIDManager extends UniqueIDManager<id128.Uuid4, string> {
         return undefined
     }
 
-    toKey(id: id128.Uuid4): string {
+    toKey(id: id128.Uuid4 | undefined): string | undefined {
         return id ? id.toRaw() : undefined
     }
 
@@ -129,14 +136,14 @@ export class ULIDManager extends UniqueIDManager<id128.Ulid, string> {
         return id128.Ulid.generate()
     }
 
-    isValid(id: id128.Ulid): boolean {
+    isValid(id: id128.Ulid | undefined): id is id128.Ulid {
         return id != undefined
     }
 
     isID(id: id128.Ulid): boolean {
         return true
     }
-    toID(v: any): id128.Ulid {
+    toID(v: any): id128.Ulid | undefined {
         if (v instanceof id128.Ulid.type) {
             return v
         } else if (typeof v === "string") {
@@ -147,7 +154,7 @@ export class ULIDManager extends UniqueIDManager<id128.Ulid, string> {
         return undefined
     }
 
-    toKey(id: id128.Ulid): string {
+    toKey(id: id128.Ulid | undefined): string | undefined {
         return id ? id.toRaw() : undefined
     }
 
@@ -161,11 +168,11 @@ export class IncrementalIDManager extends UniqueIDManager<number, number> {
         return this._id++
     }
 
-    isValid(id: number): boolean {
-        return id >= 0
+    isValid(id: number | undefined): id is number {
+        return id !== undefined && id >= 0
     }
 
-    toID(v: any): number {
+    toID(v: any): number | undefined {
         if (typeof v === "string") {
             // a decimal integer, as "12abc" is not the id 12
             return /^\d+$/.test(v) ? parseInt(v) : undefined
@@ -175,7 +182,7 @@ export class IncrementalIDManager extends UniqueIDManager<number, number> {
         return undefined
     }
 
-    toKey(id: number): number {
+    toKey(id: number | undefined): number | undefined {
         return id
     }
 

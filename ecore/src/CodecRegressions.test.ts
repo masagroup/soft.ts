@@ -124,19 +124,19 @@ describe("XMLDecoder", () => {
             `<?xml version="1.0" encoding="UTF-8"?>\n<p:Node xmlns:p="urn:codec-regressions" name="é€"/>`
         )
         const split = bytes.indexOf(0xc3) + 1
-        await new XMLDecoder(eResource, null).decodeAsync(streamOf(bytes.subarray(0, split), bytes.subarray(split)))
+        await new XMLDecoder(eResource).decodeAsync(streamOf(bytes.subarray(0, split), bytes.subarray(split)))
         expect(eResource.eContents().get(0).eGet(name)).toBe("é€")
     })
 
     test("same document proxies", () => {
         const { resourceSet, nodeClass, ePackage } = createModel()
         const eResource = resourceSet.createResource(new URI("http://host/dir/a.xml"))
-        const decoder = new XMLDecoder(eResource, null) as any
+        const decoder = new XMLDecoder(eResource) as any
         const factory = ePackage.getEFactoryInstance()
 
         const sameDocument = factory.create(nodeClass)
         decoder.handleProxy(sameDocument, "a.xml#//@children.0")
-        expect((sameDocument as EObjectInternal).eProxyURI().fragment).toBe("//@children.0")
+        expect((sameDocument as EObjectInternal).eProxyURI()!.fragment).toBe("//@children.0")
 
         const otherDocument = factory.create(nodeClass)
         decoder.handleProxy(otherDocument, "b.xml#//@children.0")
@@ -164,7 +164,7 @@ describe("XMLEncoder", () => {
     test("prefix to namespace map", () => {
         const { resourceSet } = createModel()
         const eResource = resourceSet.createResource(new URI("a.xml"))
-        const encoder = new XMLEncoder(eResource, null) as any
+        const encoder = new XMLEncoder(eResource) as any
         const map = new BasicEMap<string, string>()
         map.put("x", "urn:x")
         map.put("y", "urn:x")
@@ -180,7 +180,7 @@ describe("XMLProcessor", () => {
         const load = vi.spyOn(EResourceImpl.prototype, "load").mockResolvedValue()
         try {
             await processor.load(new URI("a.xml"), new Map([["key", "value"]]))
-            const options = load.mock.calls[0][0]
+            const options = load.mock.calls[0][0]!
             expect(options.get(XMLOptions.EXTENDED_META_DATA)).toBeInstanceOf(ExtendedMetaData)
             expect(options.get("key")).toBe("value")
         } finally {
@@ -272,15 +272,15 @@ describe("BinaryEncoder", () => {
         a.eSet(ref, b)
         eResource.eContents().add(root)
 
-        const result = new BinaryEncoder(eResource, null).encodeObject(a)
+        const result = new BinaryEncoder(eResource).encodeObject(a)
         expect(result.isOk()).toBeTruthy()
 
         const eDecodedResource = resourceSet.createResource(new URI("file:///a2.bin"))
-        const decoded = new BinaryDecoder(eDecodedResource, null).decodeObject(result.unwrap())
+        const decoded = new BinaryDecoder(eDecodedResource).decodeObject(result.unwrap())
         expect(decoded.isOk()).toBeTruthy()
         const eRef = decoded.unwrap().eGet(ref) as EObjectInternal
         expect(eRef.eIsProxy()).toBeTruthy()
-        expect(eRef.eProxyURI().fragment).toBe("//@children.1")
+        expect(eRef.eProxyURI()!.fragment).toBe("//@children.1")
     })
 
     test("namespace attribute", () => {
@@ -314,7 +314,7 @@ describe("BinaryEncoder", () => {
         expect(encode(new Map())).toContain("prefixes")
         expect(encode(new Map([[BinaryOptions.BINARY_OPTION_NAMESPACE_ATTRIBUTE, true]]))).toContain("prefixes")
         expect(encode(new Map([[BinaryOptions.BINARY_OPTION_NAMESPACE_ATTRIBUTE, false]]))).not.toContain("prefixes")
-        expect(encode(null)).not.toContain("prefixes")
+        expect(encode(null!)).not.toContain("prefixes")
     })
 })
 
@@ -323,11 +323,11 @@ describe("BinaryDecoder", () => {
         const { resourceSet, nodeClass, ePackage } = createModel()
         const eResource = resourceSet.createResource(new URI("file:///a.bin"))
         eResource.eContents().add(ePackage.getEFactoryInstance().create(nodeClass))
-        const bytes = new BinaryEncoder(eResource, null).encode(eResource).unwrap()
+        const bytes = new BinaryEncoder(eResource).encode(eResource).unwrap()
 
         const eDecoded = new EResourceImpl()
         eDecoded.setURI(new URI("file:///b.bin"))
-        const result = new BinaryDecoder(eDecoded, null).decode(bytes)
+        const result = new BinaryDecoder(eDecoded).decode(bytes)
         expect(result.isErr()).toBeTruthy()
         expect(eDecoded.getErrors().size()).toBe(1)
         expect(eDecoded.getErrors().get(0).message).toBe("unable to find package 'urn:codec-regressions'")
@@ -337,10 +337,10 @@ describe("BinaryDecoder", () => {
         const { resourceSet, nodeClass, ePackage } = createModel()
         const eResource = resourceSet.createResource(new URI("file:///a.bin"))
         eResource.eContents().add(ePackage.getEFactoryInstance().create(nodeClass))
-        const bytes = new BinaryEncoder(eResource, null).encode(eResource).unwrap()
+        const bytes = new BinaryEncoder(eResource).encode(eResource).unwrap()
 
         const eDecoded = resourceSet.createResource(new URI("file:///b.bin"))
-        const result = new BinaryDecoder(eDecoded, null).decode(bytes.subarray(0, bytes.length - 4))
+        const result = new BinaryDecoder(eDecoded).decode(bytes.subarray(0, bytes.length - 4))
         expect(result.isErr()).toBeTruthy()
         expect(eDecoded.getErrors().size()).toBe(1)
     })
@@ -348,7 +348,7 @@ describe("BinaryDecoder", () => {
     test("decodeAsync errors are reported", async () => {
         const { resourceSet } = createModel()
         const eDecoded = resourceSet.createResource(new URI("file:///b.bin"))
-        await expect(new BinaryDecoder(eDecoded, null).decodeAsync(streamOf(Uint8Array.from([1, 2, 3])))).rejects.toThrow()
+        await expect(new BinaryDecoder(eDecoded).decodeAsync(streamOf(Uint8Array.from([1, 2, 3])))).rejects.toThrow()
         expect(eDecoded.getErrors().size()).toBe(1)
     })
 })
@@ -362,7 +362,7 @@ describe("Binary go compatibility", () => {
         const resourceSet = new EResourceSetImpl()
         resourceSet.getPackageRegistry().registerPackage(ePackage)
         const eResource = resourceSet.createResource(new URI("testdata/alltypes.bin"))
-        const result = new BinaryDecoder(eResource, null).decode(bytes)
+        const result = new BinaryDecoder(eResource).decode(bytes)
         expect(result.isOk(), result.isErr() ? result.error.message : "").toBeTruthy()
         return eResource.eContents().get(0)
     }
@@ -390,7 +390,7 @@ describe("Binary go compatibility", () => {
         eObject.eSet(feature("i8"), 98)
         eObject.eSet(feature("i64"), 2 ** 60)
         eResource.eContents().add(eObject)
-        const bytes = new BinaryEncoder(eResource, null).encode(eResource).unwrap()
+        const bytes = new BinaryEncoder(eResource).encode(eResource).unwrap()
 
         const after = (name: string) => bytes[Buffer.from(bytes).indexOf(name) + name.length]
         // go reads float32 features with DecodeFloat32, byte features with DecodeUint8 and int64 with DecodeInt64

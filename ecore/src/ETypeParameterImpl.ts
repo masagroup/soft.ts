@@ -24,7 +24,7 @@ import {
 } from "./internal.js"
 
 export class ETypeParameterImpl extends ENamedElementImpl implements ETypeParameter {
-    protected _eBounds: EList<EGenericType>
+    protected _eBounds: EList<EGenericType> | null
 
     constructor() {
         super()
@@ -98,7 +98,7 @@ export class ETypeParameterImpl extends ENamedElementImpl implements ETypeParame
     eIsSetFromID(featureID: number): boolean {
         switch (featureID) {
             case EcoreConstants.ETYPE_PARAMETER__EBOUNDS: {
-                return this._eBounds && !this._eBounds.isEmpty()
+                return this._eBounds != null && !this._eBounds.isEmpty()
             }
             default: {
                 return super.eIsSetFromID(featureID)

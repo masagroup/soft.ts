@@ -13,7 +13,7 @@ import * as ecore from "@masagroup/ecore"
 import { Group, NamedElementImpl, Team, TournamentConstants, getTournamentPackage } from "./internal.js"
 
 export class GroupImpl extends NamedElementImpl implements Group {
-    protected _teams: ecore.EList<Team>
+    protected _teams: ecore.EList<Team> | null
 
     constructor() {
         super()
@@ -93,7 +93,7 @@ export class GroupImpl extends NamedElementImpl implements Group {
     eIsSetFromID(featureID: number): boolean {
         switch (featureID) {
             case TournamentConstants.GROUP__TEAMS: {
-                return this._teams && !this._teams.isEmpty()
+                return this._teams != null && !this._teams.isEmpty()
             }
             default: {
                 return super.eIsSetFromID(featureID)

@@ -13,7 +13,7 @@ import * as ecore from "@masagroup/ecore"
 import { AudioVisualItemImpl, LibraryConstants, Person, VideoCassette, getLibraryPackage } from "./internal.js"
 
 export class VideoCassetteImpl extends AudioVisualItemImpl implements VideoCassette {
-    protected _cast: ecore.EList<Person>
+    protected _cast: ecore.EList<Person> | null
 
     constructor() {
         super()
@@ -105,7 +105,7 @@ export class VideoCassetteImpl extends AudioVisualItemImpl implements VideoCasse
     eIsSetFromID(featureID: number): boolean {
         switch (featureID) {
             case LibraryConstants.VIDEO_CASSETTE__CAST: {
-                return this._cast && !this._cast.isEmpty()
+                return this._cast != null && !this._cast.isEmpty()
             }
             default: {
                 return super.eIsSetFromID(featureID)

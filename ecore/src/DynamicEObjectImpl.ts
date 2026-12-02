@@ -46,7 +46,7 @@ function resize(arr: any[], newSize: number, defaultValue: any) {
 }
 
 export class DynamicEObjectImpl extends EObjectImpl implements EDynamicProperties {
-    private _clz: EClass
+    private _clz: EClass | null
     private _properties: any[]
 
     constructor() {
@@ -96,7 +96,8 @@ export class DynamicEObjectImpl extends EObjectImpl implements EDynamicPropertie
 
     eDynamicIsSet(dynamicFeatureID: number): boolean {
         const value = this._properties[dynamicFeatureID]
-        return value != null && isSetValue(this.eClass().getEStructuralFeature(dynamicFeatureID), value)
+        // a property is stored for a feature of the class of this object
+        return value != null && isSetValue(this.eClass().getEStructuralFeature(dynamicFeatureID)!, value)
     }
 
     eFeatureID(feature: EStructuralFeature): number {

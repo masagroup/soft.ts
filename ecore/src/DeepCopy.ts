@@ -31,7 +31,9 @@ export class DeepCopy {
         this._originalReferences = originalReferences
     }
 
-    copy(eObject: EObject): EObject {
+    copy(eObject: EObject): EObject
+    copy(eObject: EObject | null): EObject | null
+    copy(eObject: EObject | null): EObject | null {
         if (eObject) {
             const copyEObject = this.createCopy(eObject)
             if (copyEObject) {
@@ -65,7 +67,8 @@ export class DeepCopy {
     private createCopy(eObject: EObject): EObject {
         const eClass = eObject.eClass()
         // the copy is built by the implementation of the original
-        const eFactory = getClassFactory(eObject, eClass)
+        // the package of the class of an object has a factory
+        const eFactory = getClassFactory(eObject, eClass)!
         return eFactory.create(eClass)
     }
 

@@ -59,7 +59,7 @@ export abstract class AbstractNotifyingList<E> extends BasicEList<E> implements 
 
     abstract getNotifier(): ENotifier
 
-    abstract getFeature(): EStructuralFeature
+    abstract getFeature(): EStructuralFeature | null
 
     abstract getFeatureID(): number
 
@@ -235,7 +235,7 @@ export abstract class AbstractNotifyingList<E> extends BasicEList<E> implements 
                 super(eventType, oldValue, newValue, position)
             }
 
-            getFeature(): EStructuralFeature {
+            getFeature(): EStructuralFeature | null {
                 return this.list.getFeature()
             }
 

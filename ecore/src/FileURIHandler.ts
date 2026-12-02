@@ -103,7 +103,7 @@ export class FileURIHandler implements EURIHandler {
         return writableNodeStreamToWebStream(fs.createWriteStream(path))
     }
 
-    readSync(uri: URI): Uint8Array {
+    readSync(uri: URI): Uint8Array | null {
         const fs = getFSSync()
         const path = uriToFilePath(uri)
         return fs.existsSync(path) ? fs.readFileSync(path) : null

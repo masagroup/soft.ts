@@ -13,7 +13,7 @@ import * as ecore from "@masagroup/ecore"
 import { Item, LibraryConstants, getLibraryPackage } from "./internal.js"
 
 export class ItemImpl extends ecore.EObjectImpl implements Item {
-    protected _publicationDate: Date
+    protected _publicationDate: Date | null
 
     constructor() {
         super()
@@ -36,11 +36,11 @@ export class ItemImpl extends ecore.EObjectImpl implements Item {
 
     // get the value of publicationDate
     getPublicationDate(): Date {
-        return this._publicationDate
+        return this._publicationDate!
     }
 
     // set the value of publicationDate
-    setPublicationDate(newPublicationDate: Date): void {
+    setPublicationDate(newPublicationDate: Date | null): void {
         const oldPublicationDate = this._publicationDate
         this._publicationDate = newPublicationDate
         if (this.eNotificationRequired()) {

@@ -26,12 +26,12 @@ export class EContentAdapter extends AbstractEAdapter {
         this.selfAdapt(notification)
     }
 
-    setTarget(notifier: ENotifier) {
+    setTarget(notifier: ENotifier | null) {
         if (notifier == null) {
             this.unsetTarget(this.getTarget())
         } else {
             super.setTarget(notifier)
-            let l: Iterable<ENotifier> = null
+            let l: Iterable<ENotifier> | null = null
             if (isEObject(notifier)) {
                 l = notifier.eContents()
             } else if (isEResource(notifier)) {
@@ -46,7 +46,7 @@ export class EContentAdapter extends AbstractEAdapter {
         }
     }
 
-    unsetTarget(notifier: ENotifier) {
+    unsetTarget(notifier: ENotifier | null) {
         super.unsetTarget(notifier)
         if (isEObject(notifier)) {
             for (const n of notifier.eContents()) {
@@ -156,12 +156,14 @@ export class EContentAdapter extends AbstractEAdapter {
             if (checkContainer || checkResource) {
                 if (isEObjectInternal(notifier)) {
                     if (checkResource) {
-                        if (notifier.eInternalResource() && notifier.eInternalResource().eAdapters().contains(this)) {
+                        const eResource = notifier.eInternalResource()
+                        if (eResource && eResource.eAdapters().contains(this)) {
                             return
                         }
                     }
                     if (checkContainer) {
-                        if (notifier.eInternalContainer() && notifier.eInternalContainer().eAdapters().contains(this)) {
+                        const eContainer = notifier.eInternalContainer()
+                        if (eContainer && eContainer.eAdapters().contains(this)) {
                             return
                         }
                     }

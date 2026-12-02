@@ -24,7 +24,7 @@ import {
 } from "./internal.js"
 
 export class EEnumImpl extends EDataTypeExt implements EEnum {
-    protected _eLiterals: EList<EEnumLiteral>
+    protected _eLiterals: EList<EEnumLiteral> | null
 
     constructor() {
         super()
@@ -122,7 +122,7 @@ export class EEnumImpl extends EDataTypeExt implements EEnum {
     eIsSetFromID(featureID: number): boolean {
         switch (featureID) {
             case EcoreConstants.EENUM__ELITERALS: {
-                return this._eLiterals && !this._eLiterals.isEmpty()
+                return this._eLiterals != null && !this._eLiterals.isEmpty()
             }
             default: {
                 return super.eIsSetFromID(featureID)

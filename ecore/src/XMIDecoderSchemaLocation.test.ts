@@ -49,7 +49,7 @@ function writeDocuments(documents: Record<string, string>): string {
 
 // loadDocument loads the document name of dir in a new resource set.
 function loadDocument(dir: string, name: string): EResource {
-    return new XMIProcessor().loadSync(createFileURI(path.join(dir, name)))
+    return new XMIProcessor().loadSync(createFileURI(path.join(dir, name))!)
 }
 
 function errorMessages(eResource: EResource): string {
@@ -66,7 +66,7 @@ function annotationContent(eResource: EResource, i: number): EObject {
     const ePackage = eResource.eContents().get(0) as EPackage
     const eAnnotation = ePackage.getEAnnotation("meta")
     expect(eAnnotation).toBeTruthy()
-    return eAnnotation.getContents().get(i)
+    return eAnnotation!.getContents().get(i)
 }
 
 describe("XMIDecoder xsi:schemaLocation", () => {
@@ -84,9 +84,9 @@ describe("XMIDecoder xsi:schemaLocation", () => {
         const eResource = loadDocument(dir, "document.ecore")
         const note = annotationContent(eResource, 0)
         expect(note.eClass().getName()).toBe("Note")
-        expect(note.eGet(note.eClass().getEStructuralFeatureFromName("text"))).toBe("a note")
+        expect(note.eGet(note.eClass().getEStructuralFeatureFromName("text")!)).toBe("a note")
 
-        const eResourceSet = eResource.eResourceSet()
+        const eResourceSet = eResource.eResourceSet()!
         const notes = eResourceSet.getPackageRegistry().getPackage("urn:notes")
         expect(notes).toBeTruthy()
         expect(note.eClass().getEPackage()).toBe(notes)
@@ -109,11 +109,11 @@ describe("XMIDecoder xsi:schemaLocation", () => {
             )
         })
         const eResource = loadDocument(dir, "a.ecore")
-        expect(annotationContent(eResource, 0).eClass().getEPackage().getNsURI()).toBe("urn:b")
+        expect(annotationContent(eResource, 0).eClass().getEPackage()!.getNsURI()).toBe("urn:b")
 
-        const b = eResource.eResourceSet().getResource(createFileURI(path.join(dir, "b.ecore")), false)
+        const b = eResource.eResourceSet()!.getResource(createFileURI(path.join(dir, "b.ecore"))!, false)
         expect(b).toBeTruthy()
-        expect(annotationContent(b, 0).eClass().getEPackage().getNsURI()).toBe("urn:c")
+        expect(annotationContent(b!, 0).eClass().getEPackage()!.getNsURI()).toBe("urn:c")
     })
 
     // two packages naming each other in xsi:schemaLocation load once each: the package being loaded is
@@ -133,13 +133,13 @@ describe("XMIDecoder xsi:schemaLocation", () => {
         })
         const eResource = loadDocument(dir, "a.ecore")
         const a = eResource.eContents().get(0) as EPackage
-        expect(annotationContent(eResource, 0).eClass().getEPackage().getNsURI()).toBe("urn:b")
+        expect(annotationContent(eResource, 0).eClass().getEPackage()!.getNsURI()).toBe("urn:b")
 
-        const eResourceSet = eResource.eResourceSet()
+        const eResourceSet = eResource.eResourceSet()!
         expect(eResourceSet.getResources().size()).toBe(2)
-        const b = eResourceSet.getResource(createFileURI(path.join(dir, "b.ecore")), false)
+        const b = eResourceSet.getResource(createFileURI(path.join(dir, "b.ecore"))!, false)
         expect(b).toBeTruthy()
-        expect(annotationContent(b, 0).eClass().getEPackage()).toBe(a)
+        expect(annotationContent(b!, 0).eClass().getEPackage()).toBe(a)
     })
 
     // a schema location that does not load leaves the namespace unknown, the diagnostic naming the
@@ -156,7 +156,7 @@ describe("XMIDecoder xsi:schemaLocation", () => {
         const message = errorMessages(eResource)
         expect(message).toContain("Package {'notes'='urn:notes'} not found")
         expect(message).toContain("gone.ecore")
-        expect(eResource.eResourceSet().getResources().size()).toBe(1)
+        expect(eResource.eResourceSet()!.getResources().size()).toBe(1)
     })
 })
 
@@ -183,15 +183,15 @@ describe("XMIEncoder annotation contents", () => {
         expect(saved).toContain(`<contents xsi:type="ecore:EAnnotation" source="nested"/>`)
 
         // the saved document loads with the notes package registered, without its schema location
-        const notes = eResource.eResourceSet().getPackageRegistry().getPackage("urn:notes")
+        const notes = eResource.eResourceSet()!.getPackageRegistry().getPackage("urn:notes")
         expect(notes).toBeTruthy()
         const eResourceSet = new EResourceSetImpl()
-        eResourceSet.getPackageRegistry().registerPackage(notes)
+        eResourceSet.getPackageRegistry().registerPackage(notes!)
         const reloaded = eResourceSet.createResource(new URI("document.ecore"))
         reloaded.loadFromString(saved)
         const note = annotationContent(reloaded, 0)
         expect(note.eClass().getEPackage()).toBe(notes)
-        expect(note.eGet(note.eClass().getEStructuralFeatureFromName("text"))).toBe("a note")
+        expect(note.eGet(note.eClass().getEStructuralFeatureFromName("text")!)).toBe("a note")
         const nested = annotationContent(reloaded, 1)
         expect(isEAnnotation(nested)).toBe(true)
         expect((nested as EAnnotation).getSource()).toBe("nested")

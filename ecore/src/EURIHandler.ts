@@ -16,7 +16,7 @@ export interface EURIHandler {
 
     createWriteStream(uri: URI): Promise<WritableStream<Uint8Array> | null>
 
-    readSync(uri: URI): Uint8Array
+    readSync(uri: URI): Uint8Array | null
 
     writeSync(uri: URI, arr: Uint8Array): void
 }

@@ -19,19 +19,20 @@ function factoryNsURI(factory: EFactory): string {
 
 export class EPackageRegistryImpl implements EPackageRegistry {
     private _packages: Map<string, EPackage>
-    private _factories: Map<string, EFactory> = null
-    private _delegate: EPackageRegistry
-    private static _instance = null
+    private _factories: Map<string, EFactory> | null = null
+    private _delegate: EPackageRegistry | null
+    private static _instance: EPackageRegistryImpl | null = null
 
     public static getInstance(): EPackageRegistryImpl {
         if (!this._instance) {
-            this._instance = new EPackageRegistryImpl()
-            this._instance.registerPackage(getEcorePackage())
+            const instance = new EPackageRegistryImpl()
+            instance.registerPackage(getEcorePackage())
+            this._instance = instance
         }
         return this._instance
     }
 
-    constructor(delegate: EPackageRegistry = null) {
+    constructor(delegate: EPackageRegistry | null = null) {
         this._packages = new Map<string, EPackage>()
         this._delegate = delegate
     }

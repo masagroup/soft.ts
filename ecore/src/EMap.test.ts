@@ -9,7 +9,7 @@ describe("EMap", () => {
 
         const mockMap = mock<EMap<any, any>>()
         const map = instance(mockMap)
-        when(mockMap.moveTo(anyNumber(), anyNumber())).thenReturn(undefined)
+        when(mockMap.moveTo(anyNumber(), anyNumber())).thenReturn(undefined!)
         when(mockMap.put(anyNumber(), anyNumber())).thenReturn(undefined)
         expect(isEMap(map)).toBeTruthy()
 

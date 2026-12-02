@@ -28,7 +28,7 @@ export interface EDynamicProperties {
 export interface EObjectInternal extends EObject {
     eStaticClass(): EClass
 
-    eDynamicProperties(): EDynamicProperties
+    eDynamicProperties(): EDynamicProperties | null
 
     eInternalResource(): EResource | null
     eInternalContainer(): EObject | null
@@ -55,8 +55,8 @@ export interface EObjectInternal extends EObject {
     eObjectForFragmentSegment(fragment: string): EObject | null
     eURIFragmentSegment(feature: EStructuralFeature, o: EObject): string
 
-    eProxyURI(): URI
-    eSetProxyURI(uri: URI): void
+    eProxyURI(): URI | null
+    eSetProxyURI(uri: URI | null): void
     eResolveProxy(proxy: EObject): EObject
     eResolveProxyAsync(proxy: EObject): Promise<EObject>
 }

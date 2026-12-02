@@ -20,13 +20,13 @@ function newResource(codec: ECodec): EResource {
 
 describe("EResourceImpl load and save", () => {
     test("saveToString options", () => {
-        let encoderOptions: Map<string, any> = undefined
+        let encoderOptions: Map<string, any> | undefined = undefined
         const codec: ECodec = {
             newEncoder(_: EResource, options?: Map<string, any>): EEncoder {
                 encoderOptions = options
                 return { encode: () => Ok(new Uint8Array([104, 105])) } as unknown as EEncoder
             },
-            newDecoder(): EDecoder {
+            newDecoder(): EDecoder | null {
                 return null
             }
         }
@@ -34,14 +34,14 @@ describe("EResourceImpl load and save", () => {
         const options = new Map<string, any>([["key", "value"]])
         expect(r.saveToString(options)).toBe("hi")
         // the options, and the string a text whatever the encoding of the document
-        expect(encoderOptions.get("key")).toBe("value")
-        expect(encoderOptions.get(CODEC_TEXT_OPTION)).toBe(true)
+        expect(encoderOptions!.get("key")).toBe("value")
+        expect(encoderOptions!.get(CODEC_TEXT_OPTION)).toBe(true)
         expect(options.has(CODEC_TEXT_OPTION)).toBe(false)
     })
 
     test("loadFromBuffer error resets loading", () => {
         const codec: ECodec = {
-            newEncoder(): EEncoder {
+            newEncoder(): EEncoder | null {
                 return null
             },
             newDecoder(): EDecoder {

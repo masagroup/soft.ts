@@ -125,7 +125,7 @@ describe("ecore go parity", () => {
         ;(proxyB as any as EObjectInternal).eSetProxyURI(new URI("memory:/b#/"))
         ra.eContents().add(proxyB)
         rb.eContents().add(proxyA)
-        let resolved: EObject
+        let resolved: EObject | undefined
         expect(() => (resolved = EcoreUtils.resolveInResourceSet(proxyA, rs))).not.toThrow()
         expect(resolved).toBe(proxyA)
     })
@@ -212,7 +212,7 @@ describe("ecore go parity", () => {
         const ePackage = getEcoreFactory().createEPackage()
         r.eContents().add(ePackage)
         r.setObjectIDManager(new IncrementalIDManager())
-        r.getObjectIDManager().setID(ePackage, 3)
+        r.getObjectIDManager()!.setID(ePackage, 3)
         expect(r.getEObject("3?q?")).toBe(ePackage)
         expect(r.getEObject("3??")).toBe(ePackage)
         expect(r.getEObject("/0")).toBe(ePackage)
