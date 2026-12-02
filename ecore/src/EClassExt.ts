@@ -158,10 +158,10 @@ export class EClassExt extends EClassImpl implements EClassSubClasses {
         return featureID >= 0 && featureID < features.length ? features[featureID] : null
     }
 
-    // getEStructuralFeatureFromName returns undefined for a name of no feature (EClass declares null)
+    // getEStructuralFeatureFromName returns null for a name of no feature (soft.go)
     getEStructuralFeatureFromName(featureName: string): EStructuralFeature | null {
         this.initNameToFeatureMap()
-        return this._nameToFeatureMap!.get(featureName) as EStructuralFeature | null
+        return this._nameToFeatureMap!.get(featureName) ?? null
     }
 
     getFeatureID(feature: EStructuralFeature): number {
@@ -193,10 +193,10 @@ export class EClassExt extends EClassImpl implements EClassSubClasses {
         return -1
     }
 
-    // getOverride returns undefined for an operation without override (EClass declares null)
+    // getOverride returns null for an operation without override (soft.go)
     getOverride(operation: EOperation): EOperation | null {
         this.initOperationToOverrideMap()
-        return this._operationToOverrideMap!.get(operation) as EOperation | null
+        return this._operationToOverrideMap!.get(operation) ?? null
     }
 
     protected initEAttributes(): void {
@@ -260,7 +260,8 @@ export class EClassExt extends EClassImpl implements EClassSubClasses {
         // inherited ones included, so that eContents / eCrossReferences visit inherited references
         const containments: EStructuralFeature[] = []
         const crossreferences: EStructuralFeature[] = []
-        // built by initEAllStructuralFeatures, unless the class is among its own super types
+        // built by initEAllStructuralFeatures, even in a cycle of super types: only a super type
+        // being built reads as having no features
         for (const eFeature of this._eAllStructuralFeatures!) {
             if (isEReference(eFeature)) {
                 if (eFeature.isContainment()) {

@@ -15,6 +15,8 @@ describe("ImmutableEList", () => {
         const l = new ImmutableEList([1, 2])
         expect(l.get(0)).toBe(1)
         expect(l.get(1)).toBe(2)
+        expect(() => l.get(2)).toThrow(RangeError)
+        expect(() => l.get(-1)).toThrow(RangeError)
     })
 
     test("contains", () => {

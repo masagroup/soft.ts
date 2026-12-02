@@ -199,7 +199,7 @@ describe("EClassExt", () => {
         eClass.getEStructuralFeatures().addAll(new ImmutableEList([eAttribute1, eAttribute2]))
         expect(eClass.getEStructuralFeatureFromName("MyAttribute1")).toBe(eAttribute1)
         expect(eClass.getEStructuralFeatureFromName("MyAttribute2")).toBe(eAttribute2)
-        expect(eClass.getEStructuralFeatureFromName("MyAttribute3")).toBe(undefined)
+        expect(eClass.getEStructuralFeatureFromName("MyAttribute3")).toBeNull()
     })
 
     test("attributeID", () => {
@@ -492,11 +492,11 @@ describe("EClassExt invalidation", () => {
         const eClass = new EClassExt()
         const eSuperClass = new EClassExt()
         eClass.getESuperTypes().add(eSuperClass)
-        expect(eClass.getEStructuralFeatureFromName("a")).toBeUndefined()
+        expect(eClass.getEStructuralFeatureFromName("a")).toBeNull()
         const mockOperation = mock<EOperation>()
         const eOperation = instance(mockOperation)
         eClass.getEOperations().add(eOperation)
-        expect(eClass.getOverride(eOperation)).toBeUndefined()
+        expect(eClass.getOverride(eOperation)).toBeNull()
 
         const eAttribute = new EAttributeExt()
         eAttribute.setName("a")

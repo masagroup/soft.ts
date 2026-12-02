@@ -17,6 +17,7 @@ export class ImmutableEList<E> implements EList<E> {
     }
 
     get(index: number): E {
+        if (index < 0 || index >= this._v.length) throw new RangeError("Index out of bounds: index=" + index + " size=" + this._v.length)
         return this._v[index]
     }
 

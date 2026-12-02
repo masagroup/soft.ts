@@ -8,9 +8,16 @@
 // *****************************************************************************
 
 import { describe, expect, test } from "vitest"
-import { EcoreUtils, EObjectInternal, EResourceSetImpl, getEcoreFactory, getEcorePackage, URI } from "./internal.js"
+import { BasicEObject, EcoreUtils, EObjectInternal, EResourceSetImpl, getEcoreFactory, getEcorePackage, URI } from "./internal.js"
 
 describe("BasicEObject", () => {
+    test("an object of no class is an EObject", () => {
+        const o = new BasicEObject()
+        expect(o.eClass()).toBe(getEcorePackage().getEObject())
+        expect(o.eContents().isEmpty()).toBeTruthy()
+        expect(o.eCrossReferences().isEmpty()).toBeTruthy()
+    })
+
     // eAnnotations is a containment inherited from EModelElement :
     // eContents of an EClass must contain its annotations
     test("eContentsInherited", () => {
@@ -88,7 +95,7 @@ describe("BasicEObject contents", () => {
         expect(contents.size()).toBe(3)
         expect(contents.get(0)).toBe(a1)
         expect(contents.get(2)).toBe(attribute)
-        expect(contents.get(3)).toBeUndefined()
+        expect(() => contents.get(3)).toThrow(RangeError)
         expect(contents.indexOf(attribute)).toBe(2)
         expect([...contents]).toEqual(contents.toArray())
 

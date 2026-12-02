@@ -62,7 +62,7 @@ abstract class AbstractContentsList extends ImmutableEList<EObject> implements E
                 }
             }
         }
-        return undefined!
+        throw new RangeError("Index out of bounds: index=" + index + " size=" + this.size())
     }
 
     contains(e: EObject): boolean {
