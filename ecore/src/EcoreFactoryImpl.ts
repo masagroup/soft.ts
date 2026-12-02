@@ -10,6 +10,7 @@
 // *****************************************************************************
 
 import {
+    DataTypeConversions,
     EAnnotation,
     EAnnotationImpl,
     EAttribute,
@@ -401,135 +402,131 @@ export class EcoreFactoryImpl extends EFactoryExt implements EcoreFactory {
     }
 
     createEBigDecimalFromString(eDataType: EDataType, literalValue: string): any {
-        return Number(literalValue)
+        return DataTypeConversions.floatFromString(literalValue, "EBigDecimal")
     }
 
     convertEBigDecimalToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.numberToString(instanceValue)
     }
 
     createEBigIntegerFromString(eDataType: EDataType, literalValue: string): any {
-        return Number(literalValue)
+        return DataTypeConversions.integerFromString(literalValue, "EBigInteger")
     }
 
     convertEBigIntegerToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.numberToString(instanceValue)
     }
 
     createEBooleanFromString(eDataType: EDataType, literalValue: string): any {
-        return literalValue.toLowerCase() === "true"
+        return DataTypeConversions.booleanFromString(literalValue, "EBoolean")
     }
 
     convertEBooleanToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.booleanToString(instanceValue)
     }
 
     createEBooleanObjectFromString(eDataType: EDataType, literalValue: string): any {
-        return literalValue.toLowerCase() === "true"
+        return DataTypeConversions.booleanFromString(literalValue, "EBooleanObject")
     }
 
     convertEBooleanObjectToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.booleanToString(instanceValue)
     }
 
     createEByteFromString(eDataType: EDataType, literalValue: string): any {
-        if (literalValue.length == 0) {
-            return 0
-        } else {
-            return literalValue.charCodeAt(0)
-        }
+        return DataTypeConversions.byteFromString(literalValue, "EByte")
     }
 
     convertEByteToString(eDataType: EDataType, instanceValue: any): string {
-        return String.fromCharCode(instanceValue as number)
+        return DataTypeConversions.byteToString(instanceValue)
     }
 
     createEByteArrayFromString(eDataType: EDataType, literalValue: string): any {
-        return new TextEncoder().encode(literalValue)
+        return DataTypeConversions.bytesFromString(literalValue, "EByteArray")
     }
 
     convertEByteArrayToString(eDataType: EDataType, instanceValue: any): string {
-        return new TextDecoder().decode(instanceValue as Uint8Array)
+        return DataTypeConversions.bytesToString(instanceValue)
     }
 
     createEByteObjectFromString(eDataType: EDataType, literalValue: string): any {
-        return Number(literalValue)
+        return DataTypeConversions.byteFromString(literalValue, "EByteObject")
     }
 
     convertEByteObjectToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.byteToString(instanceValue)
     }
 
     createECharFromString(eDataType: EDataType, literalValue: string): any {
-        return Number(literalValue)
+        return DataTypeConversions.charFromString(literalValue, "EChar")
     }
 
     convertECharToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.charToString(instanceValue)
     }
 
     createECharacterObjectFromString(eDataType: EDataType, literalValue: string): any {
-        return Number(literalValue)
+        return DataTypeConversions.charFromString(literalValue, "ECharacterObject")
     }
 
     convertECharacterObjectToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.charToString(instanceValue)
     }
 
     createEDateFromString(eDataType: EDataType, literalValue: string): any {
-        return new Date(literalValue)
+        return DataTypeConversions.dateFromString(literalValue, "EDate")
     }
 
     convertEDateToString(eDataType: EDataType, instanceValue: any): string {
-        return (instanceValue as Date).toISOString()
+        return DataTypeConversions.dateToString(instanceValue)
     }
 
     createEDoubleFromString(eDataType: EDataType, literalValue: string): any {
-        return Number(literalValue)
+        return DataTypeConversions.floatFromString(literalValue, "EDouble")
     }
 
     convertEDoubleToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.numberToString(instanceValue)
     }
 
     createEDoubleObjectFromString(eDataType: EDataType, literalValue: string): any {
-        return Number(literalValue)
+        return DataTypeConversions.floatFromString(literalValue, "EDoubleObject")
     }
 
     convertEDoubleObjectToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.numberToString(instanceValue)
     }
 
     createEFloatFromString(eDataType: EDataType, literalValue: string): any {
-        return Number(literalValue)
+        return DataTypeConversions.floatFromString(literalValue, "EFloat", true)
     }
 
     convertEFloatToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.numberToString(instanceValue)
     }
 
     createEFloatObjectFromString(eDataType: EDataType, literalValue: string): any {
-        return Number(literalValue)
+        return DataTypeConversions.floatFromString(literalValue, "EFloatObject", true)
     }
 
     convertEFloatObjectToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.numberToString(instanceValue)
     }
 
     createEIntFromString(eDataType: EDataType, literalValue: string): any {
-        return Number(literalValue)
+        return DataTypeConversions.integerFromString(literalValue, "EInt")
     }
 
     convertEIntToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.numberToString(instanceValue)
     }
 
     createEIntegerObjectFromString(eDataType: EDataType, literalValue: string): any {
-        return Number(literalValue)
+        return DataTypeConversions.integerFromString(literalValue, "EIntegerObject")
     }
 
     convertEIntegerObjectToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.numberToString(instanceValue)
     }
 
     createEJavaClassFromString(eDataType: EDataType, literalValue: string): any {
@@ -549,35 +546,35 @@ export class EcoreFactoryImpl extends EFactoryExt implements EcoreFactory {
     }
 
     createELongFromString(eDataType: EDataType, literalValue: string): any {
-        return Number(literalValue)
+        return DataTypeConversions.integerFromString(literalValue, "ELong")
     }
 
     convertELongToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.numberToString(instanceValue)
     }
 
     createELongObjectFromString(eDataType: EDataType, literalValue: string): any {
-        return Number(literalValue)
+        return DataTypeConversions.integerFromString(literalValue, "ELongObject")
     }
 
     convertELongObjectToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.numberToString(instanceValue)
     }
 
     createEShortFromString(eDataType: EDataType, literalValue: string): any {
-        return Number(literalValue)
+        return DataTypeConversions.integerFromString(literalValue, "EShort", -32768, 32767)
     }
 
     convertEShortToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.numberToString(instanceValue)
     }
 
     createEShortObjectFromString(eDataType: EDataType, literalValue: string): any {
-        return Number(literalValue)
+        return DataTypeConversions.integerFromString(literalValue, "EShortObject", -32768, 32767)
     }
 
     convertEShortObjectToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue.toString()
+        return DataTypeConversions.numberToString(instanceValue)
     }
 
     createEStringFromString(eDataType: EDataType, literalValue: string): any {
@@ -585,6 +582,6 @@ export class EcoreFactoryImpl extends EFactoryExt implements EcoreFactory {
     }
 
     convertEStringToString(eDataType: EDataType, instanceValue: any): string {
-        return instanceValue as string
+        return DataTypeConversions.stringToString(instanceValue)
     }
 }

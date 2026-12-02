@@ -434,10 +434,15 @@ export class BinaryDecoder implements EDecoder {
                 eObject.eSetFromID(featureData.featureID, this.decodeNumber())
                 break
             case BinaryFeatureKind.bfkByte: {
-                // byte features were previously encoded by typescript as data strings
-                const value = this._decoder.isStringNext()
-                    ? featureData.eFactory.createFromString(featureData.eDataType, this.decodeString())
-                    : this.decodeNumber()
+                // byte features were previously encoded by typescript as data strings, the character of the
+                // byte code (the conversion of the factory was then String.fromCharCode, it is now a decimal number)
+                let value: number
+                if (this._decoder.isStringNext()) {
+                    const legacy = this.decodeString()
+                    value = legacy.length == 0 ? 0 : legacy.charCodeAt(0)
+                } else {
+                    value = this.decodeNumber()
+                }
                 eObject.eSetFromID(featureData.featureID, value)
                 break
             }

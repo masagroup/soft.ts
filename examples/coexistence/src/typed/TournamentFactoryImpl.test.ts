@@ -132,5 +132,6 @@ describe("TournamentFactoryImpl", () => {
     expect(
       factory.convertToString(eDataType, MatchKind.SEMI_FINAL),
     ).toStrictEqual("SemiFinal");
+    expect(factory.convertToString(eDataType, null)).toStrictEqual("");
   });
 });

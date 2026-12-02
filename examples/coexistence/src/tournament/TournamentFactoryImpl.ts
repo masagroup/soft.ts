@@ -57,6 +57,8 @@ export class TournamentFactoryImpl extends ecore.EFactoryExt {
     eDataType: ecore.EDataType,
     instanceValue: any,
   ): string {
-    return matchKindToString(instanceValue as MatchKind);
+    return instanceValue == null
+      ? ""
+      : matchKindToString(instanceValue as MatchKind);
   }
 }

@@ -9,6 +9,7 @@ export {
     BasicEObjectList,
     BasicEObjectMap,
     Collection,
+    DataTypeConversions,
     DynamicEObjectImpl,
     EAdapter,
     EAnnotation,
