@@ -33,8 +33,8 @@ import {
 // a store, when it has one: generated classes with reflective feature delegation extend it. It
 // caches the values it reads from its store, until clearCache is called.
 export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties, EStoreProvider, ECacheProvider {
-    private _store: EStore = null
-    private _clz: EClass = null
+    private _store: EStore | null = null
+    private _clz: EClass | null = null
     private _cache: boolean = true
     private _cachedValues: Map<number, any> = new Map()
     private _containerInitialized: boolean = false
@@ -156,13 +156,13 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
     }
 
     // eCreateList creates the list of a many-valued feature, held by store when there is one.
-    protected eCreateList(feature: EStructuralFeature, store: EStore): EList<any> {
+    protected eCreateList(feature: EStructuralFeature, store: EStore | null): EList<any> {
         return new EStoreList<any>(this, feature, store, this._cache)
     }
 
     // eCreateMap creates the map of a map feature. Maps are kept in memory: they are not held by
     // the store.
-    protected eCreateMap(feature: EStructuralFeature, store: EStore): EMap<any, any> {
+    protected eCreateMap(feature: EStructuralFeature, store: EStore | null): EMap<any, any> {
         const eClass = feature.getEType() as EClass
         let reverseFeatureID = -1
         if (isEReference(feature)) {
@@ -191,7 +191,8 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
     }
 
     private eDynamicFeature(dynamicFeatureID: number): EStructuralFeature {
-        return this.eClass().getEStructuralFeature(this.eStaticFeatureCount() + dynamicFeatureID)
+        // the dynamic feature ids are the ids of features of the class of this object
+        return this.eClass().getEStructuralFeature(this.eStaticFeatureCount() + dynamicFeatureID)!
     }
 
     // eResetContainer drops the container known in memory: it is read again from the store on
@@ -225,10 +226,10 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
         }
     }
 
-    private setContainerInStore(container: EObject, containerFeatureID: number): void {
+    private setContainerInStore(container: EObject | null, containerFeatureID: number): void {
         const store = this.getEStore()
         if (store) {
-            let containerFeature: EStructuralFeature = null
+            let containerFeature: EStructuralFeature | null = null
             if (container) {
                 if (containerFeatureID <= EOPPOSITE_FEATURE_BASE) {
                     containerFeature = container.eClass().getEStructuralFeature(EOPPOSITE_FEATURE_BASE - containerFeatureID)

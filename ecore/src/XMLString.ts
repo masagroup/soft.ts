@@ -27,8 +27,8 @@ class XMLStringSegment {
 
 export class XMLString {
     segments: XMLStringSegment[]
-    currentSegment: XMLStringSegment = null
-    firstElementMark: XMLStringSegment = null
+    currentSegment: XMLStringSegment
+    firstElementMark: XMLStringSegment | null = null
     lineWidth: number = Number.MAX_SAFE_INTEGER
     depth: number = 0
     indentation: string = "    "
@@ -129,7 +129,8 @@ export class XMLString {
     }
 
     removeLast(): string {
-        const result = this.elementNames.pop()
+        // the name of the element started last: an element is ended after it is started
+        const result = this.elementNames.pop()!
         if (result != "") {
             this.depth--
         }
@@ -244,7 +245,7 @@ export class XMLString {
         this.resetToMark(this.firstElementMark)
     }
 
-    resetToMark(segment: XMLStringSegment) {
+    resetToMark(segment: XMLStringSegment | null) {
         if (segment) {
             this.currentSegment = segment
         }

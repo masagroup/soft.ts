@@ -17,6 +17,6 @@ import { EResource } from "./EResource.js"
 export const CODEC_TEXT_OPTION = "TEXT"
 
 export interface ECodec {
-    newEncoder(eContext: EResource, options?: Map<string, any>): EEncoder
-    newDecoder(eContext: EResource, options?: Map<string, any>): EDecoder
+    newEncoder(eContext: EResource, options?: Map<string, any>): EEncoder | null
+    newDecoder(eContext: EResource, options?: Map<string, any>): EDecoder | null
 }

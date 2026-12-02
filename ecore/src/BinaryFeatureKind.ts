@@ -40,7 +40,7 @@ export enum BinaryFeatureKind {
     bfkDate
 }
 
-export function getBinaryCodecFeatureKind(eFeature: EStructuralFeature): BinaryFeatureKind {
+export function getBinaryCodecFeatureKind(eFeature: EStructuralFeature): BinaryFeatureKind | null {
     if (isEReference(eFeature)) {
         if (eFeature.isContainment()) {
             if (eFeature.isResolveProxies()) {

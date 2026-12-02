@@ -12,7 +12,7 @@ import { ENotification, ENotifier } from "./internal.js"
 export interface EAdapter {
     // the target from which the adapter receives notification.
     // In general, an adapter may be shared by more than one notifier.
-    getTarget(): ENotifier
+    getTarget(): ENotifier | null
     setTarget(target: ENotifier): void
     unsetTarget(notifier: ENotifier): void
 

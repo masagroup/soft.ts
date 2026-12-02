@@ -106,16 +106,16 @@ function unhandledFeature(feature: EStructuralFeature, verb: string): Error {
 }
 
 export abstract class AbstractEObject extends AbstractENotifier implements EObjectInternal {
-    abstract eInternalContainer(): EObject
-    abstract eInternalResource(): EResource
+    abstract eInternalContainer(): EObject | null
+    abstract eInternalResource(): EResource | null
     abstract eInternalContainerFeatureID(): number
-    abstract eSetInternalContainer(container: EObject, containerFeatureID: number): void
-    abstract eSetInternalResource(resource: EResource): void
+    abstract eSetInternalContainer(container: EObject | null, containerFeatureID: number): void
+    abstract eSetInternalResource(resource: EResource | null): void
     abstract eIsProxy(): boolean
-    abstract eProxyURI(): URI
-    abstract eSetProxyURI(uri: URI): void
+    abstract eProxyURI(): URI | null
+    abstract eSetProxyURI(uri: URI | null): void
 
-    eDynamicProperties(): EDynamicProperties {
+    eDynamicProperties(): EDynamicProperties | null {
         return null
     }
 
@@ -124,7 +124,8 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
     }
 
     eStaticClass(): EClass {
-        return null
+        // no static class: the concrete classes override it
+        return null!
     }
 
     eStaticFeatureCount(): number {
@@ -139,7 +140,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         return EcoreUtils.resolveInObjectAsync(proxy, this)
     }
 
-    eContainer(): EObject {
+    eContainer(): EObject | null {
         const eContainer = this.eInternalContainer()
         if (eContainer && eContainer.eIsProxy()) {
             const resolved = this.eResolveProxy(eContainer)
@@ -163,7 +164,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         return this.eInternalContainerFeatureID()
     }
 
-    eResource(): EResource {
+    eResource(): EResource | null {
         let resource = this.eInternalResource()
         if (!resource) {
             const container = this.eInternalContainer()
@@ -184,7 +185,8 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         }
         const eContainer = this.eInternalContainer()
         if (eContainer) {
-            if (this.eContainmentFeature().isResolveProxies()) {
+            // an object with a container has a containment feature
+            if (this.eContainmentFeature()!.isResolveProxies()) {
                 const oldContainerResource = eContainer.eResource()
                 if (oldContainerResource) {
                     if (!newResource) {
@@ -202,7 +204,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         return notifications
     }
 
-    eContainingFeature(): EStructuralFeature {
+    eContainingFeature(): EStructuralFeature | null {
         const eContainer = this.eInternalContainer()
         if (eContainer) {
             const containerFeatureID = this.eInternalContainerFeatureID()
@@ -217,11 +219,15 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         return null
     }
 
-    eContainmentFeature(): EReference {
+    eContainmentFeature(): EReference | null {
         return this.eObjectContainmentFeature(this, this.eInternalContainer(), this.eInternalContainerFeatureID())
     }
 
-    private eObjectContainmentFeature(o: EObject, container: EObject, containerFeatureID: number): EReference {
+    // eObjectContainmentFeature returns the containment feature of o in container: null without a
+    // container, else it is found or it throws
+    private eObjectContainmentFeature(o: EObject, container: EObject, containerFeatureID: number): EReference
+    private eObjectContainmentFeature(o: EObject, container: EObject | null, containerFeatureID: number): EReference | null
+    private eObjectContainmentFeature(o: EObject, container: EObject | null, containerFeatureID: number): EReference | null {
         if (container) {
             if (containerFeatureID <= EOPPOSITE_FEATURE_BASE) {
                 const feature = container.eClass().getEStructuralFeature(EOPPOSITE_FEATURE_BASE - containerFeatureID)
@@ -396,7 +402,8 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                                 }
                             } else {
                                 const dynamicReference = dynamicFeature as EReference
-                                const reverseFeature = dynamicReference.getEOpposite()
+                                // bidirectional: the reference has an opposite
+                                const reverseFeature = dynamicReference.getEOpposite()!
                                 if (oldValue) {
                                     const oldObject = oldValue as EObjectInternal
                                     const featureID = oldObject.eClass().getFeatureID(reverseFeature)
@@ -474,7 +481,8 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                                 }
                             } else {
                                 const dynamicReference = dynamicFeature as EReference
-                                const reverseFeature = dynamicReference.getEOpposite()
+                                // bidirectional: the reference has an opposite
+                                const reverseFeature = dynamicReference.getEOpposite()!
                                 if (oldValue) {
                                     const oldObject = oldValue as EObjectInternal
                                     const featureID = oldObject.eClass().getFeatureID(reverseFeature)
@@ -610,12 +618,13 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
             const oldContainer = this.eInternalContainer()
             const newContainer = isEObjectInternal(newValue) ? newValue : null
             if (newContainer != oldContainer || (newContainer && this.eInternalContainerFeatureID() != featureID)) {
-                let notifications: ENotificationChain
+                let notifications: ENotificationChain | null = null
                 if (oldContainer) {
                     notifications = this.eBasicRemoveFromContainer(notifications)
                 }
                 if (newContainer) {
-                    const reverseFeature = (dynamicFeature as EReference).getEOpposite()
+                    // a container reference is the opposite of a containment
+                    const reverseFeature = (dynamicFeature as EReference).getEOpposite()!
                     const featureID = newContainer.eClass().getFeatureID(reverseFeature)
                     notifications = newContainer.eInverseAdd(this, featureID, notifications)
                 }
@@ -647,7 +656,8 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                     }
                 } else {
                     const dynamicReference = dynamicFeature as EReference
-                    const reverseFeature = dynamicReference.getEOpposite()
+                    // bidirectional: the reference has an opposite
+                    const reverseFeature = dynamicReference.getEOpposite()!
                     if (oldObject) {
                         const featureID = oldObject.eClass().getFeatureID(reverseFeature)
                         notifications = oldObject.eInverseRemove(this, featureID, notifications)
@@ -797,7 +807,8 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                     const featureID = this.eClass().getFeatureID(dynamicFeature)
                     notifications = oldValue.eInverseRemove(this, EOPPOSITE_FEATURE_BASE - featureID, notifications)
                 } else {
-                    const reverseFeature = (dynamicFeature as EReference).getEOpposite()
+                    // bidirectional: the reference has an opposite
+                    const reverseFeature = (dynamicFeature as EReference).getEOpposite()!
                     const featureID = oldValue.eClass().getFeatureID(reverseFeature)
                     notifications = oldValue.eInverseRemove(this, featureID, notifications)
                 }
@@ -868,7 +879,8 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         if (dynamicFeatureID >= 0) {
             const properties = this.eDynamicProperties()
             if (properties) {
-                return this.eDynamicPropertiesInverseAdd(properties, otherEnd, feature, dynamicFeatureID, notifications)
+                // featureID is the id of a feature of the class of this object
+                return this.eDynamicPropertiesInverseAdd(properties, otherEnd, feature!, dynamicFeatureID, notifications)
             } else {
                 throw new Error("EObject doesn't define any dynamic properties")
             }
@@ -904,7 +916,8 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                     notifications = oldObject.eInverseRemove(this, EOPPOSITE_FEATURE_BASE - featureID, notifications)
                 } else if (isBidirectional(dynamicFeature)) {
                     const dynamicReference = dynamicFeature as EReference
-                    const reverseFeature = dynamicReference.getEOpposite()
+                    // bidirectional: the reference has an opposite
+                    const reverseFeature = dynamicReference.getEOpposite()!
                     const featureID = oldObject.eClass().getFeatureID(reverseFeature)
                     notifications = oldObject.eInverseRemove(this, featureID, notifications)
                 }
@@ -938,7 +951,8 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         if (dynamicFeatureID >= 0) {
             const properties = this.eDynamicProperties()
             if (properties) {
-                return this.eDynamicPropertiesInverseRemove(properties, otherEnd, feature, dynamicFeatureID, notifications)
+                // featureID is the id of a feature of the class of this object
+                return this.eDynamicPropertiesInverseRemove(properties, otherEnd, feature!, dynamicFeatureID, notifications)
             } else {
                 throw new Error("EObject doesn't define any dynamic properties")
             }
@@ -991,7 +1005,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         const oldContainer = this.eInternalContainer()
         const oldContainerFeatureID = this.eInternalContainerFeatureID()
 
-        let newResource: EResource = null
+        let newResource: EResource | null = null
         if (oldResource) {
             if (newContainer && !this.eObjectContainmentFeature(this, newContainer, newContainerFeatureID).isResolveProxies()) {
                 const list = oldResource.eContents() as ENotifyingList<EObject>

@@ -99,13 +99,14 @@ export class XMLDecoder implements EDecoder {
     protected _resource: EResource
     protected _parser: sax.SAXParser
     private _isMalformed: boolean = false
-    protected _attributes: { [key: string]: sax.QualifiedAttribute } = null
+    protected _attributes: { [key: string]: sax.QualifiedAttribute } | null = null
     protected _namespaces: XMLNamespaces = new XMLNamespaces()
     protected _uriToFactories: Map<string, EFactory> = new Map<string, EFactory>()
     protected _prefixesToURI: Map<string, string> = new Map<string, string>()
     protected _elements: string[] = []
     protected _deferred: EObject[]
-    protected _objects: EObject[] = []
+    // the objects of the elements, null for an element of a feature value or an error (placeholders)
+    protected _objects: (EObject | null)[] = []
     protected _types: any[] = []
     protected _sameDocumentProxies: EObject[] = []
     protected _notFeatures: { uri: string; local: string }[] = [
@@ -120,13 +121,13 @@ export class XMLDecoder implements EDecoder {
     protected _isSuppressDocumentRoot: boolean = false
     protected _references: XMLReference[] = []
     protected _packageRegistry: EPackageRegistry
-    protected _extendedMetaData: ExtendedMetaData
+    protected _extendedMetaData: ExtendedMetaData | null
     protected _idAttributeName: string
     // the ids of the objects of the document set by setObjectID (xmi:id)
     protected _ids: Map<string, EObject>
-    protected _text: string
+    protected _text?: string
     // the kind="simple" attribute of a class, if any
-    private _simpleFeatures: Map<EClass, EStructuralFeature> = new Map<EClass, EStructuralFeature>()
+    private _simpleFeatures: Map<EClass, EStructuralFeature | null> = new Map<EClass, EStructuralFeature | null>()
     protected _xmlVersion: string
     protected _encoding: string
     // the document type declaration of the document as written, <!DOCTYPE TS>
@@ -134,7 +135,7 @@ export class XMLDecoder implements EDecoder {
     // the bytes are the UTF-8 of a text (CODEC_TEXT_OPTION): its declared encoding is not read
     private _isText = false
     // the load options of the document: a package it names in xsi:schemaLocation loads with them
-    private _options: Map<string, any>
+    private _options: Map<string, any> | undefined
     // the locations of the xsi:schemaLocation of the document by namespace, the location of
     // xsi:noNamespaceSchemaLocation under ""
     private _urisToLocations: Map<string, URI> = new Map<string, URI>()
@@ -151,9 +152,10 @@ export class XMLDecoder implements EDecoder {
     private _attachFn: (eObject: EObject) => void
     private _errorFn: (eDiagnostic: EDiagnostic) => void
 
-    constructor(resource: EResource, options: Map<string, any>) {
+    constructor(resource: EResource, options?: Map<string, any>) {
         this._resource = resource
-        this._packageRegistry = this._resource.eResourceSet() ? this._resource.eResourceSet().getPackageRegistry() : getPackageRegistry()
+        const resourceSet = this._resource.eResourceSet()
+        this._packageRegistry = resourceSet ? resourceSet.getPackageRegistry() : getPackageRegistry()
         this._options = options
         if (options) {
             this._idAttributeName = options.get(XMLOptions.ID_ATTRIBUTE_NAME)
@@ -172,7 +174,7 @@ export class XMLDecoder implements EDecoder {
 
     // setExtendedMetaData sets the ExtendedMetaData of the names and kinds of the features, none (null)
     // reading them under their own names
-    setExtendedMetaData(extendedMetaData: ExtendedMetaData): void {
+    setExtendedMetaData(extendedMetaData: ExtendedMetaData | null): void {
         this._extendedMetaData = extendedMetaData
     }
 
@@ -244,8 +246,8 @@ export class XMLDecoder implements EDecoder {
 
     decodeObject(bufferLike: BufferLike): Result<EObject, Error> {
         // object & error
-        let error: Error
-        let object: EObject
+        let error = undefined as Error | undefined
+        let object = undefined as EObject | undefined
         this._attachFn = function (eObject: EObject): void {
             if (!object) {
                 object = eObject
@@ -264,7 +266,8 @@ export class XMLDecoder implements EDecoder {
             this._parser.write(text).close()
         }
         // check error
-        return error ? Err(error) : Ok(object)
+        // no object for a document without element: Ok(undefined), as before
+        return error ? Err(error) : Ok(object!)
     }
 
     async decodeAsync(streamLike: ReadableStreamLike<BufferLike>): Promise<EResource> {
@@ -288,8 +291,8 @@ export class XMLDecoder implements EDecoder {
 
     async decodeObjectAsync(streamLike: ReadableStreamLike<BufferLike>): Promise<EObject> {
         // object & error
-        let error: Error
-        let object: EObject
+        let error = undefined as Error | undefined
+        let object = undefined as EObject | undefined
         this._attachFn = function (eObject: EObject): void {
             if (!object) {
                 object = eObject
@@ -306,13 +309,14 @@ export class XMLDecoder implements EDecoder {
         // close parser
         this._parser.close()
         // result
-        return error ? Promise.reject(error) : object
+        // no object for a document without element: undefined, as before
+        return error ? Promise.reject(error) : object!
     }
 
     private async writeStream(streamLike: ReadableStreamLike<BufferLike>): Promise<void> {
         // a single streaming decoder keeps multibyte characters split across chunks intact; it is
         // chosen once the first bytes hold the XML declaration, if any
-        let textDecoder: XMLTextDecoder = null
+        let textDecoder = null as XMLTextDecoder | null
         let head = new Uint8Array(0)
         const write = (bytes: Uint8Array, stream: boolean): boolean => {
             if (!textDecoder) {
@@ -348,7 +352,7 @@ export class XMLDecoder implements EDecoder {
 
     // decodeText returns the text of the bytes of a document, in the encoding it declares, null for an
     // encoding it cannot read, reported as an error
-    private decodeText(bytes: Uint8Array): string {
+    private decodeText(bytes: Uint8Array): string | null {
         if (this._isText) {
             return decodeUTF8(bytes)
         }
@@ -363,7 +367,7 @@ export class XMLDecoder implements EDecoder {
     // UTF-16 by a byte order mark or a declaration without one, else the encoding its declaration
     // names, UTF-8 by default. A document in UTF-16 must declare UTF-16, and an encoding nor IANA nor
     // WHATWG knows is an error: null is returned.
-    private selectTextDecoder(head: Uint8Array): XMLTextDecoder {
+    private selectTextDecoder(head: Uint8Array): XMLTextDecoder | null {
         if (this._isText) {
             return new UTF8TextDecoder()
         }
@@ -432,11 +436,12 @@ export class XMLDecoder implements EDecoder {
     private onEndTag(tagName: string) {
         this._elements.pop()
 
-        let eRoot: EObject = null
-        let eObject: EObject = null
+        let eRoot: EObject | null = null
+        let eObject: EObject | null = null
         if (this._objects.length > 0) {
             eRoot = this._objects[0]
-            eObject = this._objects.pop()
+            // the array is not empty
+            eObject = this._objects.pop() as EObject | null
         }
 
         const eType = this._types.pop()
@@ -444,18 +449,21 @@ export class XMLDecoder implements EDecoder {
             if (eType === LOAD_OBJECT_TYPE) {
                 if (this._text.length > 0) {
                     // the text of an element is the simple content of its class if it has one, else a proxy URI
-                    const eSimpleFeature = this.getSimpleFeature(eObject.eClass())
+                    // LOAD_OBJECT_TYPE: the element has an object
+                    const eLoadedObject = eObject!
+                    const eSimpleFeature = this.getSimpleFeature(eLoadedObject.eClass())
                     if (eSimpleFeature) {
-                        this.setFeatureValue(eObject, eSimpleFeature, this._text, -1)
+                        this.setFeatureValue(eLoadedObject, eSimpleFeature, this._text, -1)
                     } else {
-                        this.handleProxy(eObject, this._text)
+                        this.handleProxy(eLoadedObject, this._text)
                     }
                 }
             } else if (eType !== LOAD_ERROR_TYPE) {
                 if (eObject == null && this._objects.length > 0) {
                     eObject = this._objects[this._objects.length - 1]
                 }
-                this.setFeatureValue(eObject, eType as EStructuralFeature, this._text, -1)
+                // a feature element is handled for an element that has an object
+                this.setFeatureValue(eObject!, eType as EStructuralFeature, this._text, -1)
             }
         }
         delete this._text
@@ -496,15 +504,15 @@ export class XMLDecoder implements EDecoder {
         this._parser.resume()
     }
 
-    private setAttributes(attributes: { [key: string]: sax.QualifiedAttribute }): {
+    private setAttributes(attributes: { [key: string]: sax.QualifiedAttribute } | null): {
         [key: string]: sax.QualifiedAttribute
-    } {
+    } | null {
         const oldAttributes = this._attributes
         this._attributes = attributes
         return oldAttributes
     }
 
-    protected getAttributeValue(uri: string, local: string): string {
+    protected getAttributeValue(uri: string, local: string): string | null {
         if (this._attributes) {
             for (const i in this._attributes) {
                 const attr = this._attributes[i]
@@ -540,7 +548,7 @@ export class XMLDecoder implements EDecoder {
         this._uriToFactories.delete(uri)
     }
 
-    private recordSchemaLocations(eObject: EObject) {
+    private recordSchemaLocations(eObject: EObject | null) {
         if (this._extendedMetaData && eObject) {
             const xmlnsPrefixMapFeature = this._extendedMetaData.getXMLNSPrefixMapFeature(eObject.eClass())
             if (xmlnsPrefixMapFeature) {
@@ -616,7 +624,7 @@ export class XMLDecoder implements EDecoder {
     // is reused, loaded when it is not: a resource being loaded, as in a cycle of schema locations,
     // gives the package already decoded. It returns null without a location or a resource set, or when
     // the location has no package, the reason recorded for the diagnostic of the unknown package.
-    private getPackageFromLocation(uri: string): EPackage {
+    private getPackageFromLocation(uri: string): EPackage | null {
         const location = this._urisToLocations.get(uri)
         const eResourceSet = this._resource.eResourceSet()
         if (!location || !eResourceSet) {
@@ -654,11 +662,12 @@ export class XMLDecoder implements EDecoder {
         try {
             eResource.loadSync(this._options)
         } catch (e) {
-            eResource.getErrors().add(new EDiagnosticImpl(e instanceof Error ? e.message : String(e), eResource.getURI().toString(), 0, 0))
+            // a resource of a location has the location as uri
+            eResource.getErrors().add(new EDiagnosticImpl(e instanceof Error ? e.message : String(e), eResource.getURI()!.toString(), 0, 0))
         }
     }
 
-    protected getXSIType(): string {
+    protected getXSIType(): string | null {
         return this.getAttributeValue(XMLConstants.xsiURI, XMLConstants.typeAttrib)
     }
 
@@ -677,13 +686,13 @@ export class XMLDecoder implements EDecoder {
         }
     }
 
-    private validateObject(eObject: EObject, uri: string, typeName: string) {
+    private validateObject(eObject: EObject | null, uri: string, typeName: string) {
         if (!eObject) {
             this.decodeError("Class {'" + uri + "':'" + typeName + "'} not found")
         }
     }
 
-    private processObject(eObject: EObject) {
+    private processObject(eObject: EObject | null) {
         if (eObject) {
             this._objects.push(eObject)
             this._types.push(LOAD_OBJECT_TYPE)
@@ -698,7 +707,7 @@ export class XMLDecoder implements EDecoder {
         }
     }
 
-    private getSimpleFeature(eClass: EClass): EStructuralFeature {
+    private getSimpleFeature(eClass: EClass): EStructuralFeature | null {
         let eFeature = this._simpleFeatures.get(eClass)
         if (eFeature === undefined) {
             eFeature = null
@@ -715,12 +724,12 @@ export class XMLDecoder implements EDecoder {
         return eFeature
     }
 
-    private createTopObject(uri: string, local: string): EObject {
+    private createTopObject(uri: string, local: string): EObject | null {
         const eFactory = this.getFactoryForURI(uri)
         if (eFactory) {
             const ePackage = eFactory.getEPackage()
-            if (this._extendedMetaData && this._extendedMetaData.getDocumentRoot(ePackage)) {
-                const eClass = this._extendedMetaData.getDocumentRoot(ePackage)
+            const eClass = this._extendedMetaData ? this._extendedMetaData.getDocumentRoot(ePackage) : null
+            if (eClass) {
                 // add document root to object list & handle its features
                 let eObject = this.createObjectWithFactory(eFactory, eClass, false)
                 this.processObject(eObject)
@@ -732,8 +741,10 @@ export class XMLDecoder implements EDecoder {
                     this._types.splice(0, 1)
                     if (this._objects.length > 0) {
                         eObject = this._objects[0]
-                        // remove new object from its container ( document root )
-                        EcoreUtils.remove(eObject)
+                        // remove new object from its container ( document root ): nothing for a placeholder
+                        if (eObject) {
+                            EcoreUtils.remove(eObject)
+                        }
                     }
                 }
                 return eObject
@@ -752,7 +763,11 @@ export class XMLDecoder implements EDecoder {
         }
     }
 
-    private createObjectWithFactory(eFactory: EFactory, eType: EClassifier, handleAttributes: boolean = true): EObject {
+    private createObjectWithFactory(
+        eFactory: EFactory | null | undefined,
+        eType: EClassifier | null | undefined,
+        handleAttributes: boolean = true
+    ): EObject | null {
         if (eFactory) {
             if (isEClass(eType) && !eType.isAbstract()) {
                 const eObject = eFactory.create(eType)
@@ -765,11 +780,12 @@ export class XMLDecoder implements EDecoder {
         return null
     }
 
-    private createObjectFromFeatureType(eObject: EObject, eFeature: EStructuralFeature): EObject {
-        let eResult: EObject = null
+    private createObjectFromFeatureType(eObject: EObject, eFeature: EStructuralFeature): EObject | null {
+        let eResult: EObject | null = null
         if (eFeature?.getEType()) {
-            const eType = eFeature.getEType()
-            const ePackage = eType.getEPackage()
+            const eType = eFeature.getEType()!
+            // a classifier belongs to a package
+            const ePackage = eType.getEPackage()!
             // the factory the package registry chose for the package, else its factory instance
             let eFactory = this.getFactoryForURI(ePackage.getNsURI())
             if (!eFactory || eFactory.getEPackage() != ePackage) {
@@ -784,7 +800,7 @@ export class XMLDecoder implements EDecoder {
         return eResult
     }
 
-    private createObjectFromTypeName(eObject: EObject, qname: string, eFeature: EStructuralFeature): EObject {
+    private createObjectFromTypeName(eObject: EObject, qname: string, eFeature: EStructuralFeature): EObject | null {
         let prefix = ""
         let local = qname
         const index = qname.indexOf(":")
@@ -793,7 +809,8 @@ export class XMLDecoder implements EDecoder {
             local = qname.slice(index + 1)
         }
 
-        const uri = this._namespaces.getURI(prefix)
+        // null for an undeclared prefix: looked up and reported as is, as before
+        const uri = this._namespaces.getURI(prefix)!
         const eFactory = this.getFactoryForURI(uri)
         if (!eFactory) {
             this.handleUnknownPackage(prefix, uri)
@@ -810,8 +827,8 @@ export class XMLDecoder implements EDecoder {
         return eResult
     }
 
-    private getFactoryForURI(uri: string): EFactory {
-        let factory = this._uriToFactories.get(uri)
+    private getFactoryForURI(uri: string): EFactory | null | undefined {
+        let factory: EFactory | null | undefined = this._uriToFactories.get(uri)
         if (factory == undefined) {
             factory = this._packageRegistry.getFactory(uri)
             if (!factory && this.getPackageFromLocation(uri)) {
@@ -825,7 +842,7 @@ export class XMLDecoder implements EDecoder {
     }
 
     private handleFeature(uri: string, local: string) {
-        let eObject: EObject = null
+        let eObject: EObject | null = null
         if (this._objects.length > 0) {
             eObject = this._objects[this._objects.length - 1]
         }
@@ -872,9 +889,10 @@ export class XMLDecoder implements EDecoder {
             for (const eReference of eProxy.eClass().getEAllReferences()) {
                 const eOpposite = eReference.getEOpposite()
                 if (eOpposite && eOpposite.isChangeable() && eProxy.eIsSet(eReference)) {
-                    const resolvedObject = this.getEObject((eProxy as EObjectInternal).eProxyURI().fragment)
+                    // a same document proxy has a proxy uri
+                    const resolvedObject = this.getEObject((eProxy as EObjectInternal).eProxyURI()!.fragment)
                     if (resolvedObject) {
-                        let proxyHolder: EObject = null
+                        let proxyHolder: EObject
                         if (eReference.isMany()) {
                             const value = eProxy.eGet(eReference)
                             const list = value as EList<EObject>
@@ -975,7 +993,7 @@ export class XMLDecoder implements EDecoder {
             return
         }
 
-        let uri: URI = null
+        let uri: URI
         try {
             uri = new URI(id)
         } catch {
@@ -1102,7 +1120,7 @@ export class XMLDecoder implements EDecoder {
                     id = id.slice(1)
                 } else {
                     const oldAttributes = this.setAttributes(null)
-                    let eProxy: EObject
+                    let eProxy: EObject | null
                     if (qName.length == 0) {
                         eProxy = this.createObjectFromFeatureType(eObject, eReference)
                     } else {
@@ -1169,7 +1187,7 @@ export class XMLDecoder implements EDecoder {
         }
     }
 
-    private getFeature(eObject: EObject, name: string): EStructuralFeature {
+    private getFeature(eObject: EObject, name: string): EStructuralFeature | null {
         const eClass = eObject.eClass()
         const eFeature = eClass.getEStructuralFeatureFromName(name)
         if (!eFeature && this._extendedMetaData) {
@@ -1180,7 +1198,7 @@ export class XMLDecoder implements EDecoder {
         return eFeature
     }
 
-    private getType(ePackage: EPackage, local: string): EClassifier {
+    private getType(ePackage: EPackage, local: string): EClassifier | null | undefined {
         return this._extendedMetaData ? this._extendedMetaData.getType(ePackage, local) : ePackage.getEClassifier(local)
     }
 
@@ -1201,7 +1219,7 @@ export class XMLDecoder implements EDecoder {
 
     // the factory that builds values of eDataType, or null once a load diagnostic
     // reports why: a data type contained by no package has no factory to reach
-    private factoryFor(eFeature: EStructuralFeature, eDataType: EDataType): EFactory {
+    private factoryFor(eFeature: EStructuralFeature, eDataType: EDataType): EFactory | null {
         const ePackage = eDataType.getEPackage()
         if (!ePackage) {
             this.decodeError("Data type " + eDataType.getName() + " of feature " + eFeature.getName() + " belongs to no package")
@@ -1271,7 +1289,7 @@ export class XMLDecoder implements EDecoder {
 
     // getEObject returns the object of the document with id or fragment: an id set by setObjectID,
     // else the object of the resource
-    private getEObject(id: string): EObject {
+    private getEObject(id: string): EObject | null {
         return this._ids?.get(id) ?? this._resource.getEObject(id)
     }
 

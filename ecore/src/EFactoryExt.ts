@@ -51,7 +51,7 @@ function parseFloatLiteral(literal: string, float32: boolean, invalid: () => Err
 }
 
 export class EFactoryExt extends EFactoryImpl {
-    private _sharedPackage: EPackage = null
+    private _sharedPackage: EPackage | null = null
 
     constructor() {
         super()

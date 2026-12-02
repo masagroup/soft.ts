@@ -61,11 +61,11 @@ class EStoreListState {
     constructor(
         readonly feature: EStructuralFeature,
         readonly flags: number,
-        readonly store: EStore,
+        readonly store: EStore | null,
         readonly cache: boolean
     ) {}
 
-    with(store: EStore, cache: boolean): EStoreListState {
+    with(store: EStore | null, cache: boolean): EStoreListState {
         return new EStoreListState(this.feature, this.flags, store, cache)
     }
 }
@@ -99,8 +99,13 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
     private _s: EStoreListState
 
     constructor(owner: EObject, shared: EStoreListSharedState)
-    constructor(owner: EObject, feature: EStructuralFeature, store: EStore, cache?: boolean)
-    constructor(owner: EObject, featureOrShared: EStructuralFeature | EStoreListSharedState, store: EStore = null, cache: boolean = false) {
+    constructor(owner: EObject, feature: EStructuralFeature, store: EStore | null, cache?: boolean)
+    constructor(
+        owner: EObject,
+        featureOrShared: EStructuralFeature | EStoreListSharedState,
+        store: EStore | null = null,
+        cache: boolean = false
+    ) {
         super([])
         this._owner = owner
         if (featureOrShared instanceof EStoreListState) {
@@ -109,8 +114,8 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
             this._s = new EStoreListState(featureOrShared, featureFlags(featureOrShared), store, false)
         }
         this._isUnique = this._s.feature.isUnique()
-        // a store and no cache: no data
-        this._v = this._s.store ? null : []
+        // a store and no cache: no data (the methods of the list check _v, typed E[] in BasicEList)
+        this._v = this._s.store ? null! : []
         if (cache) {
             this.setCache(true)
         }
@@ -124,7 +129,7 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
         return this._owner
     }
 
-    getFeature(): EStructuralFeature {
+    getFeature(): EStructuralFeature | null {
         return this._s.feature
     }
 
@@ -175,7 +180,8 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
                     this._v = oldStore ? oldStore.toArray(this._owner, state.feature) : []
                 }
             } else if (!state.cache) {
-                this._v = null
+                // no data: the store holds the elements
+                this._v = null!
             }
         }
     }
@@ -192,7 +198,8 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
             } else {
                 data = this._v ?? []
                 if (store) {
-                    this._v = null
+                    // no data: the store holds the elements
+                    this._v = null!
                 }
             }
             for (const v of data ?? []) {
@@ -314,9 +321,11 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
                 }
             }
         } else if (from != to) {
-            e = this._s.store.move(this._owner, this._s.feature, from, to, true)
+            // no data: the store holds the elements
+            e = this._s.store!.move(this._owner, this._s.feature, from, to, true)
         } else {
-            e = this._s.store.get(this._owner, this._s.feature, from)
+            // no data: the store holds the elements
+            e = this._s.store!.get(this._owner, this._s.feature, from)
         }
         if (from != to) {
             this.didMove(from, to, e)
@@ -340,7 +349,8 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
         } else if (this._s.store) {
             return this._s.store.get(this._owner, this._s.feature, index)
         }
-        return null
+        // unreachable: a list without store keeps its elements
+        return null!
     }
 
     // getRawArray returns the elements, without resolving them.
@@ -451,7 +461,8 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
                 this._s.store.remove(this._owner, this._s.feature, index, false)
             }
         } else {
-            oldObject = this._s.store.remove(this._owner, this._s.feature, index, true)
+            // no data: the store holds the elements
+            oldObject = this._s.store!.remove(this._owner, this._s.feature, index, true)
         }
         this.didRemove(index, oldObject)
         this.didChange()
@@ -469,7 +480,8 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
                 this._s.store.set(this._owner, this._s.feature, index, e, false)
             }
         } else {
-            oldObject = this._s.store.set(this._owner, this._s.feature, index, e, true)
+            // no data: the store holds the elements
+            oldObject = this._s.store!.set(this._owner, this._s.feature, index, e, true)
         }
         this.didSet(index, e, oldObject)
         this.didChange()
@@ -480,7 +492,8 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
         checkSameImplementation(this._owner, e)
         if ((this._s.flags & INVERSE) != 0 && isEObjectInternal(e)) {
             if ((this._s.flags & OPPOSITE) != 0) {
-                const inverseReference = (this._s.feature as EReference).getEOpposite()
+                // OPPOSITE: the reference has an opposite
+                const inverseReference = (this._s.feature as EReference).getEOpposite()!
                 const inverseFeatureID = e.eClass().getFeatureID(inverseReference)
                 return e.eInverseAdd(this._owner, inverseFeatureID, notifications)
             } else {
@@ -493,7 +506,8 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
     protected inverseRemove(e: E, notifications: ENotificationChain | null): ENotificationChain | null {
         if ((this._s.flags & INVERSE) != 0 && isEObjectInternal(e)) {
             if ((this._s.flags & OPPOSITE) != 0) {
-                const inverseReference = (this._s.feature as EReference).getEOpposite()
+                // OPPOSITE: the reference has an opposite
+                const inverseReference = (this._s.feature as EReference).getEOpposite()!
                 const inverseFeatureID = e.eClass().getFeatureID(inverseReference)
                 return e.eInverseRemove(this._owner, inverseFeatureID, notifications)
             } else {

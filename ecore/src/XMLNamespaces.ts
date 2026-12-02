@@ -49,7 +49,7 @@ export class XMLNamespaces {
         return false
     }
 
-    getPrefix(uri: string): string {
+    getPrefix(uri: string): string | null {
         for (let i = this._namespacesSize; i > 0; i--) {
             const p = this._namespaces[i - 1]
             if (p.uri == uri) {
@@ -59,7 +59,7 @@ export class XMLNamespaces {
         return null
     }
 
-    getURI(prefix: string): string {
+    getURI(prefix: string): string | null {
         for (let i = this._namespacesSize; i > 0; i--) {
             const p = this._namespaces[i - 1]
             if (p.prefix == prefix) {

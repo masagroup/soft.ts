@@ -62,7 +62,7 @@ abstract class AbstractContentsList extends ImmutableEList<EObject> implements E
                 }
             }
         }
-        return undefined
+        return undefined!
     }
 
     contains(e: EObject): boolean {
@@ -160,13 +160,13 @@ function getCrossReferenceFeatures(c: EClass): EList<EStructuralFeature> {
 }
 
 export class BasicEObject extends AbstractEObject {
-    private _eResource: EResource = null
-    private _eContainer: EObject = null
+    private _eResource: EResource | null = null
+    private _eContainer: EObject | null = null
     private _eContainerFeatureID: number = -1
-    private _eProxyURI: URI = null
-    private _eContentsList: EList<EObject> = null
-    private _eCrossReferencesList: EList<EObject> = null
-    private _adapters: EList<EAdapter> = null
+    private _eProxyURI: URI | null = null
+    private _eContentsList: EList<EObject> | null = null
+    private _eCrossReferencesList: EList<EObject> | null = null
+    private _adapters: EList<EAdapter> | null = null
     private _deliver: boolean = true
 
     eAdapters(): EList<EAdapter> {
@@ -184,7 +184,7 @@ export class BasicEObject extends AbstractEObject {
         this._deliver = deliver
     }
 
-    eBasicAdapters(): EList<EAdapter> {
+    eBasicAdapters(): EList<EAdapter> | null {
         return this._adapters
     }
 
@@ -223,11 +223,11 @@ export class BasicEObject extends AbstractEObject {
         return this._eProxyURI != null
     }
 
-    eProxyURI(): URI {
+    eProxyURI(): URI | null {
         return this._eProxyURI
     }
 
-    eSetProxyURI(uri: URI): void {
+    eSetProxyURI(uri: URI | null): void {
         this._eProxyURI = uri
     }
 }

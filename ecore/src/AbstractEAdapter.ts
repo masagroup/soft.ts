@@ -10,9 +10,9 @@
 import { EAdapter, ENotification, ENotifier } from "./internal.js"
 
 export abstract class AbstractEAdapter implements EAdapter {
-    private _target: ENotifier = null
+    private _target: ENotifier | null = null
 
-    getTarget(): ENotifier {
+    getTarget(): ENotifier | null {
         return this._target
     }
 
@@ -20,7 +20,7 @@ export abstract class AbstractEAdapter implements EAdapter {
         this._target = notifier
     }
 
-    unsetTarget(notifier: ENotifier) {
+    unsetTarget(notifier: ENotifier | null) {
         if (this._target == notifier) {
             this._target = null
         }

@@ -126,7 +126,7 @@ class WHATWGDecoder implements XMLTextDecoder {
 
 // newXMLTextDecoder returns the decoder of an encoding, an IANA name or a WHATWG label, null when
 // neither knows it
-export function newXMLTextDecoder(label: string): XMLTextDecoder {
+export function newXMLTextDecoder(label: string): XMLTextDecoder | null {
     const name = normalize(label)
     if (latin1Labels.has(name)) {
         return new SingleByteDecoder(0xff)
@@ -147,7 +147,7 @@ export function newXMLTextDecoder(label: string): XMLTextDecoder {
 
 // sniffUTF16 returns the decoder of a document in UTF-16, by its first bytes (XML 1.0 appendix F): a
 // byte order mark, or a declaration without one; null for another document
-export function sniffUTF16(head: Uint8Array): XMLTextDecoder {
+export function sniffUTF16(head: Uint8Array): XMLTextDecoder | null {
     if (head.length >= 2 && head[0] == 0xfe && head[1] == 0xff) {
         return new WHATWGDecoder(new TextDecoder("utf-16be"))
     }
@@ -249,7 +249,8 @@ class SingleByteCharset implements XMLCharset {
     encode(text: string): Uint8Array {
         const bytes = new Uint8Array(text.length)
         for (let i = 0; i < text.length; i++) {
-            bytes[i] = this._bytes.get(text.charCodeAt(i))
+            // the text is escaped: the charset represents each of its characters
+            bytes[i] = this._bytes.get(text.charCodeAt(i))!
         }
         return bytes
     }
@@ -275,7 +276,7 @@ function singleByteCharset(name: string, decode: (b: number) => string): SingleB
 
 // newXMLCharset returns the charset of an encoding, an IANA name or a WHATWG label, null when it
 // cannot be written
-function newXMLCharset(label: string): XMLCharset {
+function newXMLCharset(label: string): XMLCharset | null {
     const name = normalize(label)
     if (utf8Labels.has(name)) {
         return new UTF8Charset()
@@ -312,7 +313,8 @@ function escapeUnsupported(text: string, charset: XMLCharset): string {
     let start = 0
     let i = 0
     while (i < text.length) {
-        const cp = text.codePointAt(i)
+        // i is an index of text
+        const cp = text.codePointAt(i)!
         const size = cp > 0xffff ? 2 : 1
         if (!charset.canEncode(cp)) {
             result += text.substring(start, i) + "&#" + cp.toString() + ";"
@@ -325,7 +327,7 @@ function escapeUnsupported(text: string, charset: XMLCharset): string {
 
 // encodeXMLText returns the bytes of the document text in the encoding label, a character the
 // encoding cannot represent as a character reference; null when the encoding cannot be written
-export function encodeXMLText(text: string, label: string): Uint8Array {
+export function encodeXMLText(text: string, label: string): Uint8Array | null {
     const charset = newXMLCharset(label)
     return charset ? charset.encode(escapeUnsupported(text, charset)) : null
 }
@@ -333,7 +335,7 @@ export function encodeXMLText(text: string, label: string): Uint8Array {
 // escapeXMLText returns the document text as it is once written in the encoding label and read back:
 // a character the encoding cannot represent as a character reference; null when the encoding cannot
 // be written
-export function escapeXMLText(text: string, label: string): string {
+export function escapeXMLText(text: string, label: string): string | null {
     const charset = newXMLCharset(label)
     return charset ? escapeUnsupported(text, charset) : null
 }

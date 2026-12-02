@@ -71,7 +71,7 @@ class ResourceNotification extends AbstractNotification {
         return this._notifier
     }
 
-    getFeature(): EStructuralFeature {
+    getFeature(): EStructuralFeature | null {
         return null
     }
 
@@ -92,7 +92,7 @@ class ResourceContents extends AbstractNotifyingList<EObject> implements EObject
         return this._resource
     }
 
-    getFeature(): EStructuralFeature {
+    getFeature(): EStructuralFeature | null {
         return null
     }
 
@@ -156,27 +156,27 @@ class ResourceContents extends AbstractNotifyingList<EObject> implements EObject
 }
 
 export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
-    private _uri: URI = null
-    private _objectIDManager: EObjectIDManager = null
+    private _uri: URI | null = null
+    private _objectIDManager: EObjectIDManager | null = null
     private _isLoaded: boolean = false
     private _isLoading: boolean = false
-    private _resourceSet: EResourceSet = null
-    private _contents: EList<EObject> = null
-    private _errors: EList<EDiagnostic> = null
-    private _warnings: EList<EDiagnostic> = null
-    private _listeners: EList<EResourceListener> = null
+    private _resourceSet: EResourceSet | null = null
+    private _contents: EList<EObject> | null = null
+    private _errors: EList<EDiagnostic> | null = null
+    private _warnings: EList<EDiagnostic> | null = null
+    private _listeners: EList<EResourceListener> | null = null
     private _mutex: Mutex = new Mutex()
 
     // maps intrinsic ids to objects when no EObjectIDManager is set: filled by a scan,
     // kept on attach and detach, and rebuilt by the next scan when a lookup misses
-    private _idIndex: Map<string, EObject> = null
+    private _idIndex: Map<string, EObject> | null = null
     // the key of each object of the id index
-    private _idIndexKeys: Map<EObject, string> = null
+    private _idIndexKeys: Map<EObject, string> | null = null
     // set by a scan that met no object whose class declares an id attribute: until such an object
     // is attached, a rescan finds nothing whatever was renamed
     private _idless: boolean = false
 
-    getURI(): URI {
+    getURI(): URI | null {
         return this._uri
     }
 
@@ -187,7 +187,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         if (resourceSet && typeof resourceSet.resourceURIChanged === "function") {
             resourceSet.resourceURIChanged(this, uri)
         }
-        if (this.eNotificationRequired) {
+        if (this.eNotificationRequired()) {
             this.eNotify(new ResourceNotification(this, EResourceConstants.RESOURCE__URI, EventType.SET, oldURI, uri, -1))
         }
     }
@@ -196,7 +196,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         return this._objectIDManager
     }
 
-    setObjectIDManager(eObjectIDManager: EObjectIDManager) {
+    setObjectIDManager(eObjectIDManager: EObjectIDManager | null) {
         this._objectIDManager = eObjectIDManager
     }
 
@@ -268,7 +268,8 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
                 ) {
                     id = this.getIDForObject(eObject)
                     if (id.length == 0) {
-                        fragmentPath.unshift(eContainer.eURIFragmentSegment(internalEObject.eContainingFeature(), internalEObject))
+                        // an object with a container has a containing feature
+                        fragmentPath.unshift(eContainer.eURIFragmentSegment(internalEObject.eContainingFeature()!, internalEObject))
                     }
                     internalEObject = eContainer
                     if (eContainer.eInternalResource() == this) {
@@ -315,7 +316,8 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         if (!this._isLoaded) {
             const uriConverter = this.getURIConverter()
             if (uriConverter) {
-                const s = await uriConverter.createReadStream(this._uri)
+                // loading needs the uri of the resource
+                const s = await uriConverter.createReadStream(this._uri!)
                 if (s) {
                     await this.doLoadFromStream(s, options)
                 }
@@ -376,7 +378,8 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         if (!this._isLoaded) {
             const uriConverter = this.getURIConverter()
             if (uriConverter) {
-                const buffer = uriConverter.readSync(this._uri)
+                // loading needs the uri of the resource
+                const buffer = uriConverter.readSync(this._uri!)
                 if (buffer) {
                     this.loadFromBuffer(buffer, options)
                 }
@@ -458,7 +461,8 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
     async save(options?: Map<string, any>): Promise<void> {
         const uriConverter = this.getURIConverter()
         if (!uriConverter) throw new Error(`Unable to find converter for ':${this._uri}'`)
-        const s = await uriConverter.createWriteStream(this._uri)
+        // saving needs the uri of the resource
+        const s = await uriConverter.createWriteStream(this._uri!)
         if (s) {
             try {
                 await this.doSaveToStream(s, options)
@@ -501,7 +505,9 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
     saveSync(options?: Map<string, any>) {
         const uriConverter = this.getURIConverter()
         if (uriConverter) {
-            uriConverter.writeSync(this._uri, this.saveToBuffer(options))
+            // saving needs the uri of the resource
+            // a failed encoding gives no buffer: written as is, as before
+            uriConverter.writeSync(this._uri!, this.saveToBuffer(options)!)
         }
     }
 
@@ -510,7 +516,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         return buffer ? utf8Decode(buffer, 0, buffer.length) : ""
     }
 
-    saveToBuffer(options?: Map<string, any>): Uint8Array {
+    saveToBuffer(options?: Map<string, any>): Uint8Array | null {
         const codecs = this.getCodecRegistry()
         const codec = codecs.getCodec(this._uri)
         if (!codec) {
@@ -535,7 +541,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         return this.doSaveToBytes(encoder)
     }
 
-    protected doSaveToBytes(encoder: EEncoder): Uint8Array {
+    protected doSaveToBytes(encoder: EEncoder): Uint8Array | null {
         const r = encoder.encode(this)
         if (r.isOk()) {
             return r.value
@@ -589,7 +595,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         let notifications = msgs
         const oldLoaded = this._isLoaded
         this._isLoaded = isLoaded
-        if (this.eNotificationRequired) {
+        if (this.eNotificationRequired()) {
             if (!notifications) {
                 notifications = new NotificationChain()
             }
@@ -600,7 +606,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         return notifications
     }
 
-    basicSetResourceSet(resourceSet: EResourceSet, msgs: ENotificationChain | null): ENotificationChain | null {
+    basicSetResourceSet(resourceSet: EResourceSet | null, msgs: ENotificationChain | null): ENotificationChain | null {
         let notifications = msgs
         const oldResourseSet = this._resourceSet
         if (oldResourseSet) {
@@ -608,7 +614,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
             notifications = list.removeWithNotification(this, notifications)
         }
         this._resourceSet = resourceSet
-        if (this.eNotificationRequired) {
+        if (this.eNotificationRequired()) {
             if (!notifications) {
                 notifications = new NotificationChain()
             }
@@ -627,7 +633,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         })
     }
 
-    private getObjectByID(id: string): EObject {
+    private getObjectByID(id: string): EObject | null {
         if (this._objectIDManager) return this._objectIDManager.getEObject(id)
 
         const eObject = this._idIndex?.get(id)
@@ -666,7 +672,8 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
             const id = EcoreUtils.getEObjectID(object)
             if (id && !this._idIndex.has(id)) {
                 this._idIndex.set(id, object)
-                this._idIndexKeys.set(object, id)
+                // the keys are built with the index
+                this._idIndexKeys!.set(object, id)
             }
         }
     }
@@ -674,10 +681,12 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
     private indexDetached(object: EObject) {
         if (this._idIndex) {
             // the key the object was indexed with: its id may have changed since
-            const id = this._idIndexKeys.get(object)
+            // the keys are built with the index
+            const idIndexKeys = this._idIndexKeys!
+            const id = idIndexKeys.get(object)
             if (id !== undefined) {
                 if (this._idIndex.get(id) == object) this._idIndex.delete(id)
-                this._idIndexKeys.delete(object)
+                idIndexKeys.delete(object)
             }
         }
     }
@@ -687,8 +696,8 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         return id !== undefined && id !== null ? String(id) : EcoreUtils.getEObjectID(eObject)
     }
 
-    private getObjectByPath(uriFragmentPath: string[]): EObject {
-        let eObject: EObject = null
+    private getObjectByPath(uriFragmentPath: string[]): EObject | null {
+        let eObject: EObject | null = null
         if (!uriFragmentPath || uriFragmentPath.length == 0) eObject = this.getObjectForRootSegment("")
         else eObject = this.getObjectForRootSegment(uriFragmentPath[0])
 
@@ -698,7 +707,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         return eObject
     }
 
-    private getObjectForRootSegment(rootSegment: string): EObject {
+    private getObjectForRootSegment(rootSegment: string): EObject | null {
         let pos = 0
         if (rootSegment.length > 0) {
             if (rootSegment.charAt(0) == "?") return this.getObjectByID(rootSegment.slice(1))

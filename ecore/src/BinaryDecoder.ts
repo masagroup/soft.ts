@@ -62,7 +62,7 @@ class ClassData {
 class FeatureData {
     featureID: number
     eFeature: EStructuralFeature
-    featureKind: BinaryFeatureKind
+    featureKind: BinaryFeatureKind | null
     eFactory: EFactory
     eDataType: EDataType
 }
@@ -74,7 +74,7 @@ export class BinaryDecoder implements EDecoder {
     private _decoder: Decoder
     private _objects: EObject[] = []
     private _packageData: PackageData[] = []
-    private _baseURI: URI
+    private _baseURI: URI | null
     private _uris: URI[] = []
     private _enumLiterals: string[] = []
     private _extensionCodec: ExtensionCodec
@@ -132,9 +132,10 @@ export class BinaryDecoder implements EDecoder {
 
         // objects
         const size = this.decodeSize()
-        const objects = []
+        const objects: EObject[] = []
         for (let i = 0; i < size; i++) {
-            objects.push(this.decodeEObject())
+            // the encoder writes no null root object
+            objects.push(this.decodeEObject()!)
         }
         // an invalid model, a class among its own super types, is an error: the resource stays empty
         const err = checkSuperTypes(this._objects)
@@ -168,7 +169,8 @@ export class BinaryDecoder implements EDecoder {
     // decoded now lead to a cycle (the classes decoded before have their super types already)
     private decodeRootEObject(): EObject {
         const decoded = this._objects.length
-        const eObject = this.decodeEObject()
+        // the encoder writes no null root object
+        const eObject = this.decodeEObject()!
         const err = checkSuperTypes(this._objects.slice(decoded))
         if (err) {
             throw err
@@ -178,7 +180,7 @@ export class BinaryDecoder implements EDecoder {
 
     private async getBuffer(streamLike: ReadableStreamLike<BufferLike>): Promise<Uint8Array> {
         // retrieve all stream arrays
-        const arrays = []
+        const arrays: Uint8Array[] = []
         const iterable = ensureAsyncIterable(streamLike)
         for await (const bufferLike of iterable) {
             arrays.push(ensureUint8Array(bufferLike))
@@ -200,7 +202,8 @@ export class BinaryDecoder implements EDecoder {
     }
 
     private decodeSignature() {
-        const signature = this.decodeBytes()
+        // a nil signature fails in arraysAreEqual, as before
+        const signature = this.decodeBytes()!
         if (!arraysAreEqual(signature, binarySignature)) {
             throw Error("Invalid signature for a binary EMF serialization")
         }
@@ -213,7 +216,7 @@ export class BinaryDecoder implements EDecoder {
         }
     }
 
-    private decodeEObject(): EObject {
+    private decodeEObject(): EObject | null {
         const id = this.decodeNumber()
         if (id == -1) {
             return null
@@ -275,9 +278,10 @@ export class BinaryDecoder implements EDecoder {
 
     private decodeEObjects(list: EList<EObject>) {
         let size = this.decodeSize()
-        const objects = []
+        const objects: EObject[] = []
         for (let i = 0; i < size; i++) {
-            objects.push(this.decodeEObject())
+            // the encoder writes no null element in a list
+            objects.push(this.decodeEObject()!)
         }
 
         // If the list is empty, we need to add all the objects,
@@ -287,7 +291,7 @@ export class BinaryDecoder implements EDecoder {
             list.addAll(new ImmutableEList<EObject>(objects))
         } else {
             const indices = new Array(existingSize)
-            const existingObjects = [...list.toArray()]
+            const existingObjects: (EObject | null)[] = [...list.toArray()]
             let duplicateCount = 0
             LOOP: for (let i = 0; i < size; i++) {
                 const o = objects[i]
@@ -347,7 +351,8 @@ export class BinaryDecoder implements EDecoder {
             const packageRegistry = eResourceSet ? eResourceSet.getPackageRegistry() : getPackageRegistry()
             let ePackage = packageRegistry.getPackage(nsURI)
             if (!ePackage && eResourceSet) {
-                const eObject = eResourceSet.getEObject(uri, true)
+                // a package is encoded with its uri
+                const eObject = eResourceSet.getEObject(uri!, true)
                 if (isEPackage(eObject)) {
                     ePackage = eObject
                 }
@@ -392,7 +397,7 @@ export class BinaryDecoder implements EDecoder {
             }
             case BinaryFeatureKind.bfkDataList: {
                 const size = this.decodeSize()
-                const values = []
+                const values: any[] = []
                 for (let i = 0; i < size; i++) {
                     const valueStr = this.decodeString()
                     const value = featureData.eFactory.createFromString(featureData.eDataType, valueStr)
@@ -478,18 +483,19 @@ export class BinaryDecoder implements EDecoder {
         featureData.featureKind = getBinaryCodecFeatureKind(eFeature)
         if (isEAttribute(eFeature)) {
             featureData.eDataType = eFeature.getEAttributeType()
-            featureData.eFactory = featureData.eDataType.getEPackage().getEFactoryInstance()
+            // a data type belongs to a package
+            featureData.eFactory = featureData.eDataType.getEPackage()!.getEFactoryInstance()
         }
         return featureData
     }
 
-    private decodeURI(): URI {
+    private decodeURI(): URI | null {
         const id = this.decodeNumber()
         if (id == -1) return null
         else if (id < -1 || id > this._uris.length) {
             throw new Error(`invalid uri id ${id}`)
         } else {
-            let uri: URI
+            let uri: URI | null
             if (this._uris.length == id) {
                 // build uri
                 const uriStr = this.decodeString()
@@ -498,12 +504,12 @@ export class BinaryDecoder implements EDecoder {
                 } else {
                     uri = this.resolveURI(new URI(uriStr))
                 }
-                // add it to the uri array
-                this._uris.push(uri)
+                // add it to the uri array (no base uri: null, which fails below, as before)
+                this._uris.push(uri!)
             } else {
                 uri = this._uris[id]
             }
-            return new URI(uri.toString() + "#" + this.decodeString())
+            return new URI(uri!.toString() + "#" + this.decodeString())
         }
     }
 
@@ -541,7 +547,7 @@ export class BinaryDecoder implements EDecoder {
         return this._decoder.decodeString()
     }
 
-    private decodeBytes(): Uint8Array {
+    private decodeBytes(): Uint8Array | null {
         return this._decoder.decodeBinary()
     }
 

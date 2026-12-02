@@ -22,7 +22,7 @@ export function isEObjectFactory(o: any): o is EObjectFactory {
 
 // getObjectFactory returns the factory of the implementation of eObject, or the factory
 // instance of the package of its class when the object does not tell
-export function getObjectFactory(eObject: EObject): EFactory {
+export function getObjectFactory(eObject: EObject): EFactory | null {
     if (isEObjectFactory(eObject)) {
         return eObject.eFactory()
     }
@@ -32,7 +32,7 @@ export function getObjectFactory(eObject: EObject): EFactory {
 // getClassFactory returns the factory that builds an object of eClass for owner: the factory
 // of the implementation of owner when it builds the classes of the package of eClass, else the
 // factory instance of that package
-export function getClassFactory(owner: any, eClass: EClass): EFactory {
+export function getClassFactory(owner: any, eClass: EClass): EFactory | null {
     const ePackage = eClass.getEPackage()
     if (isEObjectFactory(owner)) {
         const factory = owner.eFactory()

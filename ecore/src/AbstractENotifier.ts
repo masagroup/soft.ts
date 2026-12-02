@@ -27,7 +27,7 @@ class AbstractENotifierNotification extends AbstractNotification {
         this._notifier = notifier
     }
 
-    getFeature(): EStructuralFeature {
+    getFeature(): EStructuralFeature | null {
         return null
     }
 
@@ -65,13 +65,13 @@ export class AbstractENotifierList extends BasicEList<EAdapter> {
 }
 
 export abstract class AbstractENotifier implements ENotifier {
-    protected eBasicAdapters(): EList<EAdapter> {
+    protected eBasicAdapters(): EList<EAdapter> | null {
         return null
     }
 
     protected eBasicHasAdapters(): boolean {
         const adapters = this.eBasicAdapters()
-        return adapters && !adapters.isEmpty()
+        return adapters != null && !adapters.isEmpty()
     }
 
     eAdapters(): EList<EAdapter> {
@@ -93,7 +93,8 @@ export abstract class AbstractENotifier implements ENotifier {
     eNotify(notification: ENotification): void {
         if (this.eNotificationRequired()) {
             // a snapshot: an adapter may remove itself, or another one, when notified
-            for (const adapter of [...this.eBasicAdapters().toArray()]) {
+            // eNotificationRequired: the adapters exist
+            for (const adapter of [...this.eBasicAdapters()!.toArray()]) {
                 adapter.notifyChanged(notification)
             }
         }

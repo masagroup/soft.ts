@@ -10,7 +10,7 @@
 import { AbstractENotifier, AbstractENotifierList, EAdapter, EList } from "./internal.js"
 
 export class ENotifierImpl extends AbstractENotifier {
-    private _adapters: EList<EAdapter> = null
+    private _adapters: EList<EAdapter> | null = null
     private _deliver: boolean = true
 
     eAdapters(): EList<EAdapter> {
@@ -20,7 +20,7 @@ export class ENotifierImpl extends AbstractENotifier {
         return this._adapters
     }
 
-    eBasicAdapters(): EList<EAdapter> {
+    eBasicAdapters(): EList<EAdapter> | null {
         return this._adapters
     }
 

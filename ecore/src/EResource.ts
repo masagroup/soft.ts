@@ -31,7 +31,7 @@ export class EResourceConstants {
 }
 
 export interface EResource extends ENotifier, EResourceListener {
-    getURI(): URI
+    getURI(): URI | null
     setURI(uri: URI): void
 
     getObjectIDManager(): EObjectIDManager | null
@@ -57,7 +57,7 @@ export interface EResource extends ENotifier, EResourceListener {
 
     saveSync(options?: Map<string, any>): void
     saveToString(options?: Map<string, any>): string
-    saveToBuffer(options?: Map<string, any>): Uint8Array
+    saveToBuffer(options?: Map<string, any>): Uint8Array | null
 
     getEObject(uriFragment: string): EObject | null
     getURIFragment(object: EObject): string

@@ -10,7 +10,7 @@ export class EEnumExt extends EEnumImpl {
     }
 
     // getEEnumLiteralByLiteral default implementation
-    getEEnumLiteralByLiteral(literal: string): EEnumLiteral {
+    getEEnumLiteralByLiteral(literal: string): EEnumLiteral | null {
         for (const eLiteral of this.getELiterals()) {
             if (eLiteral.getLiteral() == literal) {
                 return eLiteral
@@ -20,7 +20,7 @@ export class EEnumExt extends EEnumImpl {
     }
 
     // getEEnumLiteralByName default implementation
-    getEEnumLiteralByName(name: string): EEnumLiteral {
+    getEEnumLiteralByName(name: string): EEnumLiteral | null {
         for (const eLiteral of this.getELiterals()) {
             if (eLiteral.getName() == name) {
                 return eLiteral
@@ -30,7 +30,7 @@ export class EEnumExt extends EEnumImpl {
     }
 
     // getEEnumLiteralByValue default implementation
-    getEEnumLiteralByValue(value: number): EEnumLiteral {
+    getEEnumLiteralByValue(value: number): EEnumLiteral | null {
         for (const eLiteral of this.getELiterals()) {
             if (eLiteral.getValue() == value) {
                 return eLiteral

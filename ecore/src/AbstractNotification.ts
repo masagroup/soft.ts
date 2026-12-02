@@ -14,7 +14,7 @@ export abstract class AbstractNotification implements ENotification, ENotificati
     private _oldValue: any
     private _newValue: any
     private _position: number
-    private _next: ENotificationChain
+    private _next: ENotificationChain | null
 
     constructor(eventType: EventType, oldValue: any, newValue: any, position: number) {
         this._eventType = eventType
@@ -30,7 +30,7 @@ export abstract class AbstractNotification implements ENotification, ENotificati
 
     abstract getNotifier(): ENotifier
 
-    abstract getFeature(): EStructuralFeature
+    abstract getFeature(): EStructuralFeature | null
 
     abstract getFeatureID(): number
 

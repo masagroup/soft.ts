@@ -12,7 +12,7 @@ import { EList, ENotificationChain, ENotifier, EStructuralFeature, isEList } fro
 export interface ENotifyingList<E> extends EList<E> {
     getNotifier(): ENotifier
 
-    getFeature(): EStructuralFeature
+    getFeature(): EStructuralFeature | null
 
     getFeatureID(): number
 

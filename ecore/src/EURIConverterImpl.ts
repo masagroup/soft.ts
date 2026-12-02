@@ -12,7 +12,7 @@ import { BasicEList, EList, EURIConverter, EURIHandler, URI } from "./internal.j
 export class EURIConverterImpl implements EURIConverter {
     private _uriHandlers: EList<EURIHandler>
     private _uriMap: Map<URI, URI>
-    private _delegate: EURIConverter
+    private _delegate: EURIConverter | undefined
     private static _instance: EURIConverterImpl = new EURIConverterImpl()
 
     constructor(delegate?: EURIConverter) {
@@ -37,7 +37,7 @@ export class EURIConverterImpl implements EURIConverter {
         return uriHandler ? uriHandler.createWriteStream(normalized) : null
     }
 
-    readSync(uri: URI): Uint8Array {
+    readSync(uri: URI): Uint8Array | null {
         const normalized = this.normalize(uri)
         const uriHandler = this.getURIHandler(normalized)
         return uriHandler ? uriHandler.readSync(normalized) : null
@@ -51,7 +51,7 @@ export class EURIConverterImpl implements EURIConverter {
         }
     }
 
-    getURIHandler(uri: URI): EURIHandler {
+    getURIHandler(uri: URI): EURIHandler | null {
         for (const uriHandler of this._uriHandlers) {
             if (uriHandler.canHandle(uri)) {
                 return uriHandler
@@ -69,7 +69,7 @@ export class EURIConverterImpl implements EURIConverter {
 
     normalize(uri: URI): URI {
         // the uri is mapped until it does not change, or until a uri already met: a cycle of mappings
-        let visited: Set<string> = null
+        let visited: Set<string> | null = null
         let current = uri
         for (;;) {
             const normalized = this.getURIFromMap(current)
@@ -100,8 +100,8 @@ export class EURIConverterImpl implements EURIConverter {
 // replacePrefix maps uri with the longest prefix of uriMap matching it, as EMF does: the map
 // iteration order does not choose between overlapping prefixes. A prefix matches whole path
 // segments: it ends with '/', or the path of uri is the prefix or continues with '/'.
-function replacePrefix(uri: URI, uriMap: Map<URI, URI>): URI {
-    let result: URI = null
+function replacePrefix(uri: URI, uriMap: Map<URI, URI>): URI | null {
+    let result: URI | null = null
     let bestLength = -1
     let bestKey = ""
     const path = uri.path ?? ""

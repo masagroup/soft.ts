@@ -14,7 +14,7 @@ import { XMLDecoder } from "./XMLDecoder.js"
 export class XMIDecoder extends XMLDecoder {
     private _xmiVersion: string
 
-    constructor(resource: EResource, options: Map<string, any>) {
+    constructor(resource: EResource, options?: Map<string, any>) {
         super(resource, options)
         this._xmiVersion = "2.0"
         // as EMF and soft.go, an XMI document uses ExtendedMetaData only when the options give one
@@ -33,7 +33,7 @@ export class XMIDecoder extends XMLDecoder {
         return this._xmiVersion
     }
 
-    protected getXSIType(): string {
+    protected getXSIType(): string | null {
         const xsiType = super.getXSIType()
         if ((xsiType == null || xsiType.length == 0) && this._attributes) {
             return this.getAttributeValue(XMIConstants.xmiURI, XMIConstants.typeAttrib)

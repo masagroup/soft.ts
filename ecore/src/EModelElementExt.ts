@@ -42,7 +42,7 @@ export class EModelElementExt extends EModelElementImpl {
         super()
     }
 
-    getEAnnotation(source: string): EAnnotation {
+    getEAnnotation(source: string): EAnnotation | null {
         if (this._eAnnotations) {
             for (const annotation of this._eAnnotations) {
                 if (annotation.getSource() == source) {

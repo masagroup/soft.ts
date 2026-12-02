@@ -7,10 +7,11 @@
 //
 // *****************************************************************************
 
-export class ETreeIterator<O, T> implements IterableIterator<T> {
+// the children of an element are elements whose children are read too: T extends O
+export class ETreeIterator<O, T extends O> implements IterableIterator<T> {
     private _obj: O
     private _getChildrenIterator: (o: O) => Iterator<T>
-    private _data: Iterator<T>[]
+    private _data: Iterator<T>[] | null
     private _root: boolean
 
     constructor(obj: O, root: boolean, getChildrenIterator: (o: O) => Iterator<T>) {

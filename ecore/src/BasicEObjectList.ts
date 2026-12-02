@@ -30,7 +30,8 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
     private _owner: EObjectInternal
     private _featureID: number
     private _inverseFeatureID: number
-    private _oppositeFeature: EReference = undefined
+    // undefined until computed, null when the feature has no opposite
+    private _oppositeFeature: EReference | null | undefined = undefined
     private _containment: boolean
     private _inverse: boolean
     private _opposite: boolean
@@ -66,7 +67,7 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
         return this._unset
     }
 
-    getFeature(): EStructuralFeature {
+    getFeature(): EStructuralFeature | null {
         return this._owner != null ? this._owner.eClass().getEStructuralFeature(this._featureID) : null
     }
 
@@ -87,7 +88,7 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
                       return this._delegate.getNotifier()
                   }
 
-                  getFeature(): EStructuralFeature {
+                  getFeature(): EStructuralFeature | null {
                       return this._delegate.getFeature()
                   }
 

@@ -18,11 +18,11 @@ export interface EResourceSet extends ENotifier {
 
     getResources(): EList<EResource>
 
-    getResource(uri: URI, loadOnDemand: boolean): EResource
-    getResourceAsync(uri: URI, loadOnDemand: boolean): Promise<EResource>
+    getResource(uri: URI, loadOnDemand: boolean): EResource | null
+    getResourceAsync(uri: URI, loadOnDemand: boolean): Promise<EResource | null>
 
     getEObject(uri: URI, loadOnDemand: boolean): EObject | null
-    getEObjectAsync(uri: URI, loadOnDemand: boolean): Promise<EObject>
+    getEObjectAsync(uri: URI, loadOnDemand: boolean): Promise<EObject | null>
 
     getURIConverter(): EURIConverter
     setURIConverter(uriConverter: EURIConverter): void
@@ -33,8 +33,8 @@ export interface EResourceSet extends ENotifier {
     getCodecRegistry(): ECodecRegistry
     setCodecRegistry(resourceCodecRegistry: ECodecRegistry): void
 
-    getURIResourceMap(): Map<string, EResource>
-    setURIResourceMap(uriMap: Map<string, EResource>): void
+    getURIResourceMap(): Map<string, EResource> | null
+    setURIResourceMap(uriMap: Map<string, EResource> | null): void
 }
 
 export function isEResourceSet(o: any): o is EResourceSet {

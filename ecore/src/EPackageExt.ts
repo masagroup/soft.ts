@@ -51,8 +51,8 @@ class EPackageExtAdapter extends AbstractEAdapter {
 }
 
 export class EPackageExt extends EPackageImpl {
-    _nameToClassifier: Map<string, EClassifier> = null
-    _adapter: EAdapter = null
+    _nameToClassifier: Map<string, EClassifier> | null = null
+    _adapter: EAdapter | null = null
 
     constructor() {
         super()
@@ -61,17 +61,19 @@ export class EPackageExt extends EPackageImpl {
         this.eAdapters().add(this._adapter)
     }
 
-    getEClassifier(name: string): EClassifier {
+    // getEClassifier returns undefined for a name of no classifier (EPackage declares null)
+    getEClassifier(name: string): EClassifier | null {
         // a classifier renamed since the map was built is found by its new name after a rebuild
         const classifier = this._nameToClassifier?.get(name)
         if (classifier && classifier.getName() == name) {
             return classifier
         }
-        this._nameToClassifier = new Map<string, EClassifier>()
+        const nameToClassifier = new Map<string, EClassifier>()
+        this._nameToClassifier = nameToClassifier
         for (const classifier of this.getEClassifiers()) {
-            this._nameToClassifier.set(classifier.getName(), classifier)
+            nameToClassifier.set(classifier.getName(), classifier)
         }
-        return this._nameToClassifier.get(name)
+        return nameToClassifier.get(name) as EClassifier | null
     }
 
     protected createResource(): EResource {
@@ -195,7 +197,7 @@ export class EPackageExt extends EPackageImpl {
 
     protected initEOperation(
         aOperation: EOperation,
-        aType: EClassifier,
+        aType: EClassifier | null,
         name: string,
         lowerBound: number,
         upperBound: number,
@@ -212,7 +214,7 @@ export class EPackageExt extends EPackageImpl {
 
     protected addEParameter(
         aOperation: EOperation,
-        aType: EClassifier,
+        aType: EClassifier | null,
         name: string,
         lowerBound: number,
         upperBound: number,
@@ -238,7 +240,8 @@ export class EPackageExt extends EPackageImpl {
         aDataType.setSerializable(isSerializable)
         if (defaultValue.length > 0) {
             const aDataTypeInternal = aDataType as EDataTypeInternal
-            aDataTypeInternal.setDefaultValue(this._eFactoryInstance.createFromString(aDataType, defaultValue))
+            // the factory instance is set by the constructor
+            aDataTypeInternal.setDefaultValue(this._eFactoryInstance!.createFromString(aDataType, defaultValue))
         }
     }
 
