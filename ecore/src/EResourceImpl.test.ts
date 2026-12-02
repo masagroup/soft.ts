@@ -1,6 +1,6 @@
 import { instance, mock, verify, when } from "ts-mockito"
 import { describe, expect, test } from "vitest"
-import { EObject, EObjectList, EResourceImpl, EResourceListener, ImmutableEList, isEResource } from "./internal.js"
+import { EObject, EResourceImpl, EResourceListener, getEcorePackage, isEResource } from "./internal.js"
 
 describe("EResourceImpl", () => {
     test("isEResource", () => {
@@ -18,12 +18,10 @@ describe("EResourceImpl", () => {
         const object = instance(mockObject)
         const mockListener = mock<EResourceListener>()
         const listener = instance(mockListener)
-        const mockObjectList = mock<EObjectList<EObject>>()
-        const objectList = instance(mockObjectList)
         r.getResourceListeners().add(listener)
 
-        when(mockObject.eContents()).thenReturn(objectList)
-        when(mockObjectList.getUnResolvedList()).thenReturn(new ImmutableEList())
+        // an object of no containment: the walk of its contents reads the features of its class
+        when(mockObject.eClass()).thenReturn(getEcorePackage().getEObject())
         r.attached(object)
         verify(mockListener.attached(object)).once()
         r.detached(object)

@@ -13,6 +13,7 @@ import { getCodecRegistry } from "./ECodecRegistry.js"
 import { EEncoder } from "./EEncoder.js"
 import {
     AbstractNotification,
+    EAllContentsIterator,
     AbstractNotifyingList,
     BasicEList,
     BufferLike,
@@ -37,7 +38,6 @@ import {
     EResourceListener,
     EResourceSet,
     EStructuralFeature,
-    ETreeIterator,
     EURIConverter,
     EventType,
     getURIConverterRegistry,
@@ -637,12 +637,12 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         return notifications
     }
 
-    private eAllContentsResolve(root: any, resolve: boolean): IterableIterator<EObject> {
-        return new ETreeIterator<any, EObject>(root, false, function (o: any): Iterator<EObject> {
-            let contents: EList<EObject> = o.eContents()
-            if (!resolve) contents = (contents as EObjectList<EObject>).getUnResolvedList()
-            return contents[Symbol.iterator]()
-        })
+    // eAllContentsResolve walks the roots of this resource and their contents, or the contents of an
+    // object of it
+    private eAllContentsResolve(root: EResource | EObject, resolve: boolean): IterableIterator<EObject> {
+        return root === this
+            ? EAllContentsIterator.ofRoots(this.eContents(), resolve)
+            : EAllContentsIterator.ofObject(root as EObject, resolve)
     }
 
     private getObjectByID(id: string): EObject | null {

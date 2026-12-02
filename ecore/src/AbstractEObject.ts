@@ -14,6 +14,7 @@ import {
     BasicEObjectMap,
     checkSameImplementation,
     EClass,
+    EAllContentsIterator,
     EcoreUtils,
     EDynamicProperties,
     EList,
@@ -26,7 +27,6 @@ import {
     EReference,
     EResource,
     EStructuralFeature,
-    ETreeIterator,
     EventType,
     getEcorePackage,
     ImmutableEList,
@@ -251,9 +251,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
     abstract eCrossReferences(): EList<EObject>
 
     eAllContents(): IterableIterator<EObject> {
-        return new ETreeIterator<EObject, EObject>(this, false, function (o: EObject): Iterator<EObject> {
-            return o.eContents()[Symbol.iterator]()
-        })
+        return EAllContentsIterator.ofObject(this, true)
     }
 
     // eFeatureID returns the id of feature in the class of this object, as go does: no scan of the
