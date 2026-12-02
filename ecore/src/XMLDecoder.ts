@@ -855,11 +855,17 @@ export class XMLDecoder implements EDecoder {
             const eFeature = this.getFeature(eObject, local)
             if (eFeature) {
                 const featureKind = this.getLoadFeatureKind(eFeature)
-                if (featureKind == LoadFeatureKind.Single || featureKind == LoadFeatureKind.Many) {
+                const isNil = this.getAttributeValue(XMLConstants.xsiURI, XMLConstants.nilAttrib) == "true"
+                if (isNil && (featureKind == LoadFeatureKind.Single || featureKind == LoadFeatureKind.Many)) {
+                    // a data type value set to nil: null, not the text of the element ("")
+                    this.setFeatureValue(eObject, eFeature, null, -1)
+                    this._types.push(LOAD_ERROR_TYPE)
+                    this._objects.push(null)
+                } else if (featureKind == LoadFeatureKind.Single || featureKind == LoadFeatureKind.Many) {
                     this._text = ""
                     this._types.push(eFeature)
                     this._objects.push(null)
-                } else if (this.getAttributeValue(XMLConstants.xsiURI, XMLConstants.nilAttrib) == "true") {
+                } else if (isNil) {
                     // an unsettable object feature set to nil, as the encoder writes it: no object is
                     // created, and a placeholder keeps the stack of objects in step with the elements
                     if (!eFeature.isMany()) {

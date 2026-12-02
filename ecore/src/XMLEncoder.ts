@@ -795,6 +795,9 @@ export class XMLEncoder implements EEncoder {
 
     private saveNil(eObject: EObject, eFeature: EStructuralFeature) {
         this._str.addNil(this.getFeatureQName(eFeature))
+        // xsi:nil needs the xsi namespace, as EMF's XMLSaveImpl.saveNil declares it
+        this._uriToPrefixes.set(XMLConstants.xsiURI, [XMLConstants.xsiNS])
+        this._prefixesToURI.set(XMLConstants.xsiNS, XMLConstants.xsiURI)
     }
 
     private saveContainedSingle(eObject: EObject, eFeature: EStructuralFeature) {
