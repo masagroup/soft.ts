@@ -88,7 +88,7 @@ describe("BasicEObject contents", () => {
         expect(contents.size()).toBe(3)
         expect(contents.get(0)).toBe(a1)
         expect(contents.get(2)).toBe(attribute)
-        expect(contents.get(3)).toBeUndefined()
+        expect(() => contents.get(3)).toThrow(RangeError)
         expect(contents.indexOf(attribute)).toBe(2)
         expect([...contents]).toEqual(contents.toArray())
 
