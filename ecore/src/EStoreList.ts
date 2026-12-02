@@ -160,11 +160,11 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
         }
     }
 
-    getEStore(): EStore {
+    getEStore(): EStore | null {
         return this._s.store
     }
 
-    setEStore(newStore: EStore): void {
+    setEStore(newStore: EStore | null): void {
         const state = this._s
         const oldStore = state.store
         if (oldStore !== newStore) {
@@ -278,7 +278,7 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
         }
         this.didClear(elements)
         this.didChange()
-        let notifications: ENotificationChain = new NotificationChain()
+        let notifications: ENotificationChain | null = new NotificationChain()
         for (const e of elements) {
             notifications = this.inverseRemove(e, notifications)
         }
@@ -387,7 +387,7 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
             this.didAdd(index + i, elements[i])
             this.didChange()
         }
-        let notifications: ENotificationChain = new NotificationChain()
+        let notifications: ENotificationChain | null = new NotificationChain()
         for (const e of elements) {
             notifications = this.inverseAdd(e, notifications)
         }
@@ -402,7 +402,7 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
     protected doSet(index: number, newObject: E): E {
         const oldObject = this.basicSet(index, newObject)
         if (newObject != oldObject) {
-            let notifications: ENotificationChain = null
+            let notifications: ENotificationChain | null = null
             notifications = this.inverseRemove(oldObject, notifications)
             notifications = this.inverseAdd(newObject, notifications)
             this.createAndDispatchNotification(notifications, EventType.SET, oldObject, newObject, index)
@@ -476,7 +476,7 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
         return oldObject
     }
 
-    protected inverseAdd(e: E, notifications: ENotificationChain): ENotificationChain {
+    protected inverseAdd(e: E, notifications: ENotificationChain | null): ENotificationChain | null {
         checkSameImplementation(this._owner, e)
         if ((this._s.flags & INVERSE) != 0 && isEObjectInternal(e)) {
             if ((this._s.flags & OPPOSITE) != 0) {
@@ -490,7 +490,7 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
         return notifications
     }
 
-    protected inverseRemove(e: E, notifications: ENotificationChain): ENotificationChain {
+    protected inverseRemove(e: E, notifications: ENotificationChain | null): ENotificationChain | null {
         if ((this._s.flags & INVERSE) != 0 && isEObjectInternal(e)) {
             if ((this._s.flags & OPPOSITE) != 0) {
                 const inverseReference = (this._s.feature as EReference).getEOpposite()
@@ -511,7 +511,7 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
                 if (this._v) {
                     this._v[index] = resolved
                 }
-                let notifications: ENotificationChain = null
+                let notifications: ENotificationChain | null = null
                 if ((this._s.flags & CONTAINMENT) != 0) {
                     notifications = this.inverseRemove(object, notifications)
                     if (isEObjectInternal(resolved) && resolved.eInternalContainer() == null) {

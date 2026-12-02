@@ -14,9 +14,9 @@ import { Linkable } from "./internal.js"
 
 export interface Anchor extends ecore.EObject {
     // linked
-    getLinked(): Linkable
-    getLinkedAsync(): Promise<Linkable>
-    setLinked(newLinked: Linkable): void
+    getLinked(): Linkable | null
+    getLinkedAsync(): Promise<Linkable | null>
+    setLinked(newLinked: Linkable | null): void
     unSetLinked(): void
     isSetLinked(): boolean
 }

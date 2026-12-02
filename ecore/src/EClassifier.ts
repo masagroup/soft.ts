@@ -28,7 +28,7 @@ export interface EClassifier extends ENamedElement {
     getDefaultValue(): any
 
     // ePackage
-    getEPackage(): EPackage
+    getEPackage(): EPackage | null
 
     // classifierID
     getClassifierID(): number

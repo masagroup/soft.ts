@@ -104,8 +104,8 @@ export class GroupImpl extends NamedElementImpl implements Group {
     eBasicInverseAdd(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case TournamentConstants.GROUP__TEAMS: {
                 const list = this.getTeams() as ecore.ENotifyingList<Team>
@@ -121,8 +121,8 @@ export class GroupImpl extends NamedElementImpl implements Group {
     eBasicInverseRemove(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case TournamentConstants.GROUP__TEAMS: {
                 const list = this.getTeams() as ecore.ENotifyingList<Team>

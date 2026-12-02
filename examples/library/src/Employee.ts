@@ -13,5 +13,5 @@ import { Person } from "./internal.js"
 
 export interface Employee extends Person {
     // manager property
-    manager: Employee
+    manager: Employee | null
 }

@@ -13,8 +13,8 @@ import * as ecore from "@masagroup/ecore"
 import { AudioVisualItemImpl, BookOnTape, LibraryConstants, Person, Writer, getLibraryPackage } from "./internal.js"
 
 export class BookOnTapeImpl extends AudioVisualItemImpl implements BookOnTape {
-    protected _author: Writer
-    protected _reader: Person
+    protected _author: Writer | null
+    protected _reader: Person | null
 
     constructor() {
         super()
@@ -27,30 +27,30 @@ export class BookOnTapeImpl extends AudioVisualItemImpl implements BookOnTape {
     }
 
     // get the value of author
-    get author(): Writer {
+    get author(): Writer | null {
         return this.getAuthor()
     }
 
     // set the value of author
-    set author(newAuthor: Writer) {
+    set author(newAuthor: Writer | null) {
         this.setAuthor(newAuthor)
     }
 
     // get the value of reader
-    get reader(): Person {
+    get reader(): Person | null {
         return this.getReader()
     }
 
     // set the value of reader
-    set reader(newReader: Person) {
+    set reader(newReader: Person | null) {
         this.setReader(newReader)
     }
 
     // get the value of author
-    getAuthor(): Writer {
+    getAuthor(): Writer | null {
         if (this._author != null && this._author.eIsProxy()) {
             const oldAuthor = this._author
-            const newAuthor = this.eResolveProxy(oldAuthor) as Writer
+            const newAuthor = this.eResolveProxy(oldAuthor) as Writer | null
             if (newAuthor != oldAuthor) {
                 this._author = newAuthor
                 if (this.eNotificationRequired()) {
@@ -70,10 +70,10 @@ export class BookOnTapeImpl extends AudioVisualItemImpl implements BookOnTape {
     }
 
     // get the value of author asynchronously
-    async getAuthorAsync(): Promise<Writer> {
+    async getAuthorAsync(): Promise<Writer | null> {
         if (this._author != null && this._author.eIsProxy()) {
             const oldAuthor = this._author
-            const newAuthor = (await this.eResolveProxyAsync(oldAuthor)) as Writer
+            const newAuthor = (await this.eResolveProxyAsync(oldAuthor)) as Writer | null
             if (newAuthor != oldAuthor) {
                 this._author = newAuthor
                 if (this.eNotificationRequired()) {
@@ -93,7 +93,7 @@ export class BookOnTapeImpl extends AudioVisualItemImpl implements BookOnTape {
     }
 
     // set the value of author
-    setAuthor(newAuthor: Writer): void {
+    setAuthor(newAuthor: Writer | null): void {
         const oldAuthor = this._author
         this._author = newAuthor
         if (this.eNotificationRequired()) {
@@ -110,15 +110,15 @@ export class BookOnTapeImpl extends AudioVisualItemImpl implements BookOnTape {
     }
 
     // get the basic value of author with no proxy resolution
-    basicGetAuthor(): Writer {
+    basicGetAuthor(): Writer | null {
         return this._author
     }
 
     // get the value of reader
-    getReader(): Person {
+    getReader(): Person | null {
         if (this._reader != null && this._reader.eIsProxy()) {
             const oldReader = this._reader
-            const newReader = this.eResolveProxy(oldReader) as Person
+            const newReader = this.eResolveProxy(oldReader) as Person | null
             if (newReader != oldReader) {
                 this._reader = newReader
                 if (this.eNotificationRequired()) {
@@ -138,10 +138,10 @@ export class BookOnTapeImpl extends AudioVisualItemImpl implements BookOnTape {
     }
 
     // get the value of reader asynchronously
-    async getReaderAsync(): Promise<Person> {
+    async getReaderAsync(): Promise<Person | null> {
         if (this._reader != null && this._reader.eIsProxy()) {
             const oldReader = this._reader
-            const newReader = (await this.eResolveProxyAsync(oldReader)) as Person
+            const newReader = (await this.eResolveProxyAsync(oldReader)) as Person | null
             if (newReader != oldReader) {
                 this._reader = newReader
                 if (this.eNotificationRequired()) {
@@ -161,7 +161,7 @@ export class BookOnTapeImpl extends AudioVisualItemImpl implements BookOnTape {
     }
 
     // set the value of reader
-    setReader(newReader: Person): void {
+    setReader(newReader: Person | null): void {
         const oldReader = this._reader
         this._reader = newReader
         if (this.eNotificationRequired()) {
@@ -178,7 +178,7 @@ export class BookOnTapeImpl extends AudioVisualItemImpl implements BookOnTape {
     }
 
     // get the basic value of reader with no proxy resolution
-    basicGetReader(): Person {
+    basicGetReader(): Person | null {
         return this._reader
     }
 
@@ -211,11 +211,11 @@ export class BookOnTapeImpl extends AudioVisualItemImpl implements BookOnTape {
     eSetFromID(featureID: number, newValue: any) {
         switch (featureID) {
             case LibraryConstants.BOOK_ON_TAPE__AUTHOR: {
-                this.setAuthor(newValue as Writer)
+                this.setAuthor(newValue as Writer | null)
                 break
             }
             case LibraryConstants.BOOK_ON_TAPE__READER: {
-                this.setReader(newValue as Person)
+                this.setReader(newValue as Person | null)
                 break
             }
             default: {

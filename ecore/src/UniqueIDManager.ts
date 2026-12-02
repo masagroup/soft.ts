@@ -80,7 +80,7 @@ export abstract class UniqueIDManager<ID, K extends Primitive> implements EObjec
         return this._objectToID.get(eObject)
     }
 
-    getEObject(aid: any): EObject {
+    getEObject(aid: any): EObject | null {
         let id: ID
         try {
             id = this.toID(aid)

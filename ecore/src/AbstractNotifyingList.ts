@@ -79,7 +79,7 @@ export abstract class AbstractNotifyingList<E> extends BasicEList<E> implements 
 
     // addWithNotification adds e and returns notifications with its notification, without inverse:
     // it is the inverse of a change of e.
-    addWithNotification(e: E, notifications: ENotificationChain): ENotificationChain {
+    addWithNotification(e: E, notifications: ENotificationChain | null): ENotificationChain | null {
         const index = this.size()
         this.performAdd(e)
         return this.createAndAddNotification(notifications, EventType.ADD, null, e, index)
@@ -87,7 +87,7 @@ export abstract class AbstractNotifyingList<E> extends BasicEList<E> implements 
 
     // removeWithNotification removes e and returns notifications with its notification, without
     // inverse: it is the inverse of a change of e.
-    removeWithNotification(e: E, notifications: ENotificationChain): ENotificationChain {
+    removeWithNotification(e: E, notifications: ENotificationChain | null): ENotificationChain | null {
         const index = this.indexOf(e)
         if (index != -1) {
             const old = this.performRemove(index)
@@ -98,24 +98,24 @@ export abstract class AbstractNotifyingList<E> extends BasicEList<E> implements 
 
     // setWithNotification sets e at index and returns notifications with its notification,
     // without inverse.
-    setWithNotification(index: number, e: E, notifications: ENotificationChain): ENotificationChain {
+    setWithNotification(index: number, e: E, notifications: ENotificationChain | null): ENotificationChain | null {
         const old = this.performSet(index, e)
         return this.createAndAddNotification(notifications, EventType.SET, old, e, index)
     }
 
     public removeAt(index: number): E {
         const oldObject = this.performRemove(index)
-        let notifications: ENotificationChain = null
+        let notifications: ENotificationChain | null = null
         notifications = this.inverseRemove(oldObject, notifications)
         this.createAndDispatchNotification(notifications, EventType.REMOVE, oldObject, null, index)
         return oldObject
     }
 
-    protected inverseAdd(e: E, notifications: ENotificationChain): ENotificationChain {
+    protected inverseAdd(e: E, notifications: ENotificationChain | null): ENotificationChain | null {
         return notifications
     }
 
-    protected inverseRemove(e: E, notifications: ENotificationChain): ENotificationChain {
+    protected inverseRemove(e: E, notifications: ENotificationChain | null): ENotificationChain | null {
         return notifications
     }
 
@@ -142,7 +142,7 @@ export abstract class AbstractNotifyingList<E> extends BasicEList<E> implements 
         }
 
         const result = this.performInsertAll(index, c)
-        let notifications: ENotificationChain = new NotificationChain()
+        let notifications: ENotificationChain | null = new NotificationChain()
         for (const e of c) {
             notifications = this.inverseAdd(e, notifications)
         }
@@ -159,7 +159,7 @@ export abstract class AbstractNotifyingList<E> extends BasicEList<E> implements 
     protected doSet(index: number, newObject: E): E {
         const oldObject = this.performSet(index, newObject)
         if (newObject != oldObject) {
-            let notifications: ENotificationChain = null
+            let notifications: ENotificationChain | null = null
             notifications = this.inverseRemove(oldObject, notifications)
             notifications = this.inverseAdd(newObject, notifications)
             this.createAndDispatchNotification(notifications, EventType.SET, oldObject, newObject, index)
@@ -172,7 +172,7 @@ export abstract class AbstractNotifyingList<E> extends BasicEList<E> implements 
         if (oldData.length == 0) {
             this.createAndDispatchNotification(null, EventType.REMOVE_MANY, [], null, -1)
         } else {
-            let notifications: ENotificationChain = new NotificationChain()
+            let notifications: ENotificationChain | null = new NotificationChain()
             for (const e of oldData) {
                 notifications = this.inverseRemove(e, notifications)
             }
@@ -250,12 +250,12 @@ export abstract class AbstractNotifyingList<E> extends BasicEList<E> implements 
     }
 
     protected createAndAddNotification(
-        nc: ENotificationChain,
+        nc: ENotificationChain | null,
         eventType: EventType,
         oldValue: any,
         newValue: any,
         position: number = -1
-    ): ENotificationChain {
+    ): ENotificationChain | null {
         let notifications = nc
         if (this.isNotificationRequired()) {
             const notification = this.createNotification(eventType, oldValue, newValue, position)
@@ -269,7 +269,7 @@ export abstract class AbstractNotifyingList<E> extends BasicEList<E> implements 
     }
 
     protected createAndDispatchNotification(
-        notifications: ENotificationChain,
+        notifications: ENotificationChain | null,
         eventType: EventType,
         oldValue: any,
         newValue: any,
@@ -280,7 +280,7 @@ export abstract class AbstractNotifyingList<E> extends BasicEList<E> implements 
         })
     }
 
-    private createAndDispatchNotificationFn(notifications: ENotificationChain, createNotification: () => ENotification) {
+    private createAndDispatchNotificationFn(notifications: ENotificationChain | null, createNotification: () => ENotification) {
         if (this.isNotificationRequired()) {
             const notification = createNotification()
             if (notifications != null) {

@@ -150,8 +150,8 @@ export class WriterImpl extends PersonImpl implements Writer {
     eBasicInverseAdd(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case LibraryConstants.WRITER__BOOKS: {
                 const list = this.getBooks() as ecore.ENotifyingList<Book>
@@ -167,8 +167,8 @@ export class WriterImpl extends PersonImpl implements Writer {
     eBasicInverseRemove(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case LibraryConstants.WRITER__BOOKS: {
                 const list = this.getBooks() as ecore.ENotifyingList<Book>

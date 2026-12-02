@@ -48,7 +48,7 @@ export class EFactoryImpl extends EModelElementExt implements EFactory {
             newEPackage != this.eInternalContainer() ||
             (newEPackage != null && this.eContainerFeatureID() != EcoreConstants.EFACTORY__EPACKAGE)
         ) {
-            let notifications: ENotificationChain = null
+            let notifications: ENotificationChain | null = null
             if (this.eInternalContainer() != null) {
                 notifications = this.eBasicRemoveFromContainer(notifications)
             }
@@ -64,7 +64,7 @@ export class EFactoryImpl extends EModelElementExt implements EFactory {
         }
     }
 
-    basicSetEPackage(newEPackage: EPackage, msgs: ENotificationChain): ENotificationChain {
+    basicSetEPackage(newEPackage: EPackage, msgs: ENotificationChain | null): ENotificationChain | null {
         return this.eBasicSetContainer(newEPackage, EcoreConstants.EFACTORY__EPACKAGE, msgs)
     }
 
@@ -150,7 +150,7 @@ export class EFactoryImpl extends EModelElementExt implements EFactory {
         }
     }
 
-    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.EFACTORY__EPACKAGE: {
                 let msgs = notifications
@@ -165,7 +165,7 @@ export class EFactoryImpl extends EModelElementExt implements EFactory {
         }
     }
 
-    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.EFACTORY__EPACKAGE: {
                 return this.basicSetEPackage(null, notifications)

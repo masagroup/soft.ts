@@ -16,7 +16,7 @@ export interface EEnum extends EDataType {
     getELiterals(): EList<EEnumLiteral>
 
     // operations
-    getEEnumLiteralByName(name: string): EEnumLiteral
-    getEEnumLiteralByValue(value: number): EEnumLiteral
-    getEEnumLiteralByLiteral(literal: string): EEnumLiteral
+    getEEnumLiteralByName(name: string): EEnumLiteral | null
+    getEEnumLiteralByValue(value: number): EEnumLiteral | null
+    getEEnumLiteralByLiteral(literal: string): EEnumLiteral | null
 }

@@ -30,17 +30,17 @@ export interface EObjectInternal extends EObject {
 
     eDynamicProperties(): EDynamicProperties
 
-    eInternalResource(): EResource
-    eInternalContainer(): EObject
+    eInternalResource(): EResource | null
+    eInternalContainer(): EObject | null
     eInternalContainerFeatureID(): number
-    eSetInternalContainer(container: EObject, containerFeatureID: number): void
-    eSetInternalResource(resource: EResource): void
-    eSetResource(resource: EResource, notifications: ENotificationChain): ENotificationChain
+    eSetInternalContainer(container: EObject | null, containerFeatureID: number): void
+    eSetInternalResource(resource: EResource | null): void
+    eSetResource(resource: EResource | null, notifications: ENotificationChain | null): ENotificationChain | null
 
-    eInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain
-    eInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain
-    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain
-    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain
+    eInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null
+    eInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null
+    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null
+    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null
 
     eDerivedFeatureID(container: EObject, featureID: number): number
     eDerivedOperationID(container: EObject, operationID: number): number
@@ -52,7 +52,7 @@ export interface EObjectInternal extends EObject {
     eIsSetFromID(featureID: number): boolean
     eInvokeFromID(operationID: number, args: EList<any>): any
 
-    eObjectForFragmentSegment(fragment: string): EObject
+    eObjectForFragmentSegment(fragment: string): EObject | null
     eURIFragmentSegment(feature: EStructuralFeature, o: EObject): string
 
     eProxyURI(): URI

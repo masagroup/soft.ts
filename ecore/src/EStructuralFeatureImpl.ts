@@ -79,9 +79,9 @@ export class EStructuralFeatureImpl extends ETypedElementExt implements EStructu
     }
 
     // get the value of eContainingClass
-    getEContainingClass(): EClass {
+    getEContainingClass(): EClass | null {
         if (this.eContainerFeatureID() == EcoreConstants.ESTRUCTURAL_FEATURE__ECONTAINING_CLASS) {
-            return this.eContainer() as EClass
+            return this.eContainer() as EClass | null
         }
         return null
     }
@@ -344,7 +344,7 @@ export class EStructuralFeatureImpl extends ETypedElementExt implements EStructu
         }
     }
 
-    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.ESTRUCTURAL_FEATURE__ECONTAINING_CLASS: {
                 let msgs = notifications
@@ -359,7 +359,7 @@ export class EStructuralFeatureImpl extends ETypedElementExt implements EStructu
         }
     }
 
-    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.ESTRUCTURAL_FEATURE__ECONTAINING_CLASS: {
                 return this.eBasicSetContainer(null, EcoreConstants.ESTRUCTURAL_FEATURE__ECONTAINING_CLASS, notifications)

@@ -13,14 +13,14 @@ import * as ecore from "@masagroup/ecore"
 import { InheritanceConstants, InheritanceFactory, InheritancePackage, getInheritanceFactory } from "./internal.js"
 
 export class InheritancePackageImpl extends ecore.EPackageExt implements InheritancePackage {
-    private static _instance: InheritancePackageImpl = null
-    private _anchorClass: ecore.EClass
-    private _childClass: ecore.EClass
-    private _leafClass: ecore.EClass
-    private _linkableClass: ecore.EClass
-    private _namedClass: ecore.EClass
-    private _nodeClass: ecore.EClass
-    private _parentClass: ecore.EClass
+    private static _instance: InheritancePackageImpl | null = null
+    private _anchorClass!: ecore.EClass
+    private _childClass!: ecore.EClass
+    private _leafClass!: ecore.EClass
+    private _linkableClass!: ecore.EClass
+    private _namedClass!: ecore.EClass
+    private _nodeClass!: ecore.EClass
+    private _parentClass!: ecore.EClass
 
     public static getInstance(): InheritancePackageImpl {
         if (!this._instance) {

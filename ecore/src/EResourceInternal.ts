@@ -10,6 +10,6 @@
 import { ENotificationChain, EResource, EResourceSet } from "./internal.js"
 
 export interface EResourceInternal extends EResource {
-    basicSetLoaded(isLoaded: boolean, msgs: ENotificationChain): ENotificationChain
-    basicSetResourceSet(resourceSet: EResourceSet, msgs: ENotificationChain): ENotificationChain
+    basicSetLoaded(isLoaded: boolean, msgs: ENotificationChain | null): ENotificationChain | null
+    basicSetResourceSet(resourceSet: EResourceSet, msgs: ENotificationChain | null): ENotificationChain | null
 }

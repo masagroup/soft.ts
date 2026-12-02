@@ -14,7 +14,7 @@ import { BookIndex, LibraryConstants, getLibraryPackage } from "./internal.js"
 
 export class BookIndexImpl extends ecore.EObjectImpl implements BookIndex {
     protected _key: string
-    protected _value: ecore.EList<number>
+    protected _value!: ecore.EList<number>
 
     constructor() {
         super()

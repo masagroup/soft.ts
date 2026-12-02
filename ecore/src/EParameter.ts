@@ -13,5 +13,5 @@ import { EOperation, ETypedElement } from "./internal.js"
 
 export interface EParameter extends ETypedElement {
     // eOperation
-    getEOperation(): EOperation
+    getEOperation(): EOperation | null
 }

@@ -86,7 +86,7 @@ export class TeamImpl extends NamedElementImpl implements Team {
     ecore.checkSameImplementation(this, newGroup);
     const oldGroup = this._group;
     if (newGroup != oldGroup) {
-      let notifications: ecore.ENotificationChain = null;
+      let notifications: ecore.ENotificationChain | null = null;
       if (ecore.isEObjectInternal(oldGroup)) {
         notifications = oldGroup.eInverseRemove(
           this,
@@ -119,8 +119,8 @@ export class TeamImpl extends NamedElementImpl implements Team {
 
   basicSetGroup(
     newGroup: Group,
-    msgs: ecore.ENotificationChain,
-  ): ecore.ENotificationChain {
+    msgs: ecore.ENotificationChain | null,
+  ): ecore.ENotificationChain | null {
     const oldGroup = this._group;
     this._group = newGroup;
     let notifications = msgs;
@@ -200,8 +200,8 @@ export class TeamImpl extends NamedElementImpl implements Team {
   eBasicInverseAdd(
     otherEnd: ecore.EObject,
     featureID: number,
-    notifications: ecore.ENotificationChain,
-  ): ecore.ENotificationChain {
+    notifications: ecore.ENotificationChain | null,
+  ): ecore.ENotificationChain | null {
     switch (featureID) {
       case TournamentConstants.TEAM__GROUP: {
         let msgs = notifications;
@@ -226,8 +226,8 @@ export class TeamImpl extends NamedElementImpl implements Team {
   eBasicInverseRemove(
     otherEnd: ecore.EObject,
     featureID: number,
-    notifications: ecore.ENotificationChain,
-  ): ecore.ENotificationChain {
+    notifications: ecore.ENotificationChain | null,
+  ): ecore.ENotificationChain | null {
     switch (featureID) {
       case TournamentConstants.TEAM__GROUP: {
         return this.basicSetGroup(null, notifications);

@@ -20,8 +20,8 @@ export interface EAnnotation extends EModelElement {
     getDetails(): EMap<string, string>
 
     // eModelElement
-    getEModelElement(): EModelElement
-    setEModelElement(newEModelElement: EModelElement): void
+    getEModelElement(): EModelElement | null
+    setEModelElement(newEModelElement: EModelElement | null): void
 
     // contents
     getContents(): EList<EObject>

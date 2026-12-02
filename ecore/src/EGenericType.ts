@@ -13,8 +13,8 @@ import { EClassifier, EList, EObject, ETypeParameter } from "./internal.js"
 
 export interface EGenericType extends EObject {
     // eUpperBound
-    getEUpperBound(): EGenericType
-    setEUpperBound(newEUpperBound: EGenericType): void
+    getEUpperBound(): EGenericType | null
+    setEUpperBound(newEUpperBound: EGenericType | null): void
 
     // eTypeArguments
     getETypeArguments(): EList<EGenericType>
@@ -24,17 +24,17 @@ export interface EGenericType extends EObject {
     getERawTypeAsync(): Promise<EClassifier>
 
     // eLowerBound
-    getELowerBound(): EGenericType
-    setELowerBound(newELowerBound: EGenericType): void
+    getELowerBound(): EGenericType | null
+    setELowerBound(newELowerBound: EGenericType | null): void
 
     // eTypeParameter
-    getETypeParameter(): ETypeParameter
-    setETypeParameter(newETypeParameter: ETypeParameter): void
+    getETypeParameter(): ETypeParameter | null
+    setETypeParameter(newETypeParameter: ETypeParameter | null): void
 
     // eClassifier
-    getEClassifier(): EClassifier
-    getEClassifierAsync(): Promise<EClassifier>
-    setEClassifier(newEClassifier: EClassifier): void
+    getEClassifier(): EClassifier | null
+    getEClassifierAsync(): Promise<EClassifier | null>
+    setEClassifier(newEClassifier: EClassifier | null): void
 
     // operations
     isInstance(object: any): boolean

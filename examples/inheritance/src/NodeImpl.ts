@@ -13,7 +13,7 @@ import * as ecore from "@masagroup/ecore"
 import { Anchor, InheritanceConstants, NamedImpl, Node, getInheritancePackage } from "./internal.js"
 
 export class NodeImpl extends NamedImpl implements Node {
-    protected _link: Anchor
+    protected _link: Anchor | null
 
     constructor() {
         super()
@@ -25,10 +25,10 @@ export class NodeImpl extends NamedImpl implements Node {
     }
 
     // get the value of link
-    getLink(): Anchor {
+    getLink(): Anchor | null {
         if (this._link != null && this._link.eIsProxy()) {
             const oldLink = this._link
-            const newLink = this.eResolveProxy(oldLink) as Anchor
+            const newLink = this.eResolveProxy(oldLink) as Anchor | null
             if (newLink != oldLink) {
                 this._link = newLink
                 if (this.eNotificationRequired()) {
@@ -48,10 +48,10 @@ export class NodeImpl extends NamedImpl implements Node {
     }
 
     // get the value of link asynchronously
-    async getLinkAsync(): Promise<Anchor> {
+    async getLinkAsync(): Promise<Anchor | null> {
         if (this._link != null && this._link.eIsProxy()) {
             const oldLink = this._link
-            const newLink = (await this.eResolveProxyAsync(oldLink)) as Anchor
+            const newLink = (await this.eResolveProxyAsync(oldLink)) as Anchor | null
             if (newLink != oldLink) {
                 this._link = newLink
                 if (this.eNotificationRequired()) {
@@ -71,10 +71,10 @@ export class NodeImpl extends NamedImpl implements Node {
     }
 
     // set the value of link
-    setLink(newLink: Anchor): void {
+    setLink(newLink: Anchor | null): void {
         const oldLink = this._link
         if (newLink != oldLink) {
-            let notifications: ecore.ENotificationChain = null
+            let notifications: ecore.ENotificationChain | null = null
             if (ecore.isEObjectInternal(oldLink)) {
                 notifications = oldLink.eInverseRemove(
                     this,
@@ -97,11 +97,11 @@ export class NodeImpl extends NamedImpl implements Node {
     }
 
     // get the basic value of link with no proxy resolution
-    basicGetLink(): Anchor {
+    basicGetLink(): Anchor | null {
         return this._link
     }
 
-    basicSetLink(newLink: Anchor, msgs: ecore.ENotificationChain): ecore.ENotificationChain {
+    basicSetLink(newLink: Anchor | null, msgs: ecore.ENotificationChain | null): ecore.ENotificationChain | null {
         const oldLink = this._link
         this._link = newLink
         let notifications = msgs
@@ -161,7 +161,7 @@ export class NodeImpl extends NamedImpl implements Node {
     eSetFromID(featureID: number, newValue: any) {
         switch (featureID) {
             case InheritanceConstants.NODE__LINK: {
-                this.setLink(newValue as Anchor)
+                this.setLink(newValue as Anchor | null)
                 break
             }
             default: {
@@ -196,8 +196,8 @@ export class NodeImpl extends NamedImpl implements Node {
     eBasicInverseAdd(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case InheritanceConstants.NODE__LINK: {
                 let msgs = notifications
@@ -209,7 +209,7 @@ export class NodeImpl extends NamedImpl implements Node {
                         msgs
                     )
                 }
-                return this.basicSetLink(otherEnd as Anchor, msgs)
+                return this.basicSetLink(otherEnd as Anchor | null, msgs)
             }
             default: {
                 return super.eBasicInverseAdd(otherEnd, featureID, notifications)
@@ -220,8 +220,8 @@ export class NodeImpl extends NamedImpl implements Node {
     eBasicInverseRemove(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case InheritanceConstants.NODE__LINK: {
                 return this.basicSetLink(null, notifications)

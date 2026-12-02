@@ -15,10 +15,10 @@ export interface EObject extends ENotifier {
     // operations
     eClass(): EClass
     eIsProxy(): boolean
-    eResource(): EResource
-    eContainer(): EObject
-    eContainingFeature(): EStructuralFeature
-    eContainmentFeature(): EReference
+    eResource(): EResource | null
+    eContainer(): EObject | null
+    eContainingFeature(): EStructuralFeature | null
+    eContainmentFeature(): EReference | null
     eContents(): EList<EObject>
     eAllContents(): IterableIterator<EObject>
     eCrossReferences(): EList<EObject>

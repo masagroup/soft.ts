@@ -13,7 +13,7 @@ import { AudioVisualItem, Person, Writer } from "./internal.js"
 
 export interface BookOnTape extends AudioVisualItem {
     // reader property
-    reader: Person
+    reader: Person | null
     // author property
-    author: Writer
+    author: Writer | null
 }

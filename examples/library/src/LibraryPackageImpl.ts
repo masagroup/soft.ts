@@ -13,25 +13,25 @@ import * as ecore from "@masagroup/ecore"
 import { LibraryConstants, LibraryFactory, LibraryPackage, getLibraryFactory } from "./internal.js"
 
 export class LibraryPackageImpl extends ecore.EPackageExt implements LibraryPackage {
-    private static _instance: LibraryPackageImpl = null
-    private _addressableClass: ecore.EClass
-    private _audioVisualItemClass: ecore.EClass
-    private _bookClass: ecore.EClass
-    private _bookIndexClass: ecore.EClass
-    private _bookOnTapeClass: ecore.EClass
-    private _borrowerClass: ecore.EClass
-    private _circulatingItemClass: ecore.EClass
-    private _documentRootClass: ecore.EClass
-    private _employeeClass: ecore.EClass
-    private _itemClass: ecore.EClass
-    private _lendableClass: ecore.EClass
-    private _libraryClass: ecore.EClass
-    private _periodicalClass: ecore.EClass
-    private _personClass: ecore.EClass
-    private _videoCassetteClass: ecore.EClass
-    private _writerClass: ecore.EClass
+    private static _instance: LibraryPackageImpl | null = null
+    private _addressableClass!: ecore.EClass
+    private _audioVisualItemClass!: ecore.EClass
+    private _bookClass!: ecore.EClass
+    private _bookIndexClass!: ecore.EClass
+    private _bookOnTapeClass!: ecore.EClass
+    private _borrowerClass!: ecore.EClass
+    private _circulatingItemClass!: ecore.EClass
+    private _documentRootClass!: ecore.EClass
+    private _employeeClass!: ecore.EClass
+    private _itemClass!: ecore.EClass
+    private _lendableClass!: ecore.EClass
+    private _libraryClass!: ecore.EClass
+    private _periodicalClass!: ecore.EClass
+    private _personClass!: ecore.EClass
+    private _videoCassetteClass!: ecore.EClass
+    private _writerClass!: ecore.EClass
 
-    private _bookCategoryType: ecore.EEnum
+    private _bookCategoryType!: ecore.EEnum
 
     public static getInstance(): LibraryPackageImpl {
         if (!this._instance) {

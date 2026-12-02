@@ -24,7 +24,7 @@ import {
 } from "./internal.js"
 
 export class InheritanceFactoryImpl extends ecore.EFactoryExt implements InheritanceFactory {
-    private static _instance: InheritanceFactoryImpl = null
+    private static _instance: InheritanceFactoryImpl | null = null
 
     public static getInstance(): InheritanceFactoryImpl {
         if (!this._instance) {

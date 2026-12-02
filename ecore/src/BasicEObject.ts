@@ -188,7 +188,7 @@ export class BasicEObject extends AbstractEObject {
         return this._adapters
     }
 
-    eInternalContainer(): EObject {
+    eInternalContainer(): EObject | null {
         return this._eContainer
     }
 
@@ -196,15 +196,15 @@ export class BasicEObject extends AbstractEObject {
         return this._eContainerFeatureID
     }
 
-    eInternalResource(): EResource {
+    eInternalResource(): EResource | null {
         return this._eResource
     }
 
-    eSetInternalResource(eResource: EResource): void {
+    eSetInternalResource(eResource: EResource | null): void {
         this._eResource = eResource
     }
 
-    eSetInternalContainer(container: EObject, containerFeatureID: number): void {
+    eSetInternalContainer(container: EObject | null, containerFeatureID: number): void {
         this._eContainer = container
         this._eContainerFeatureID = containerFeatureID
     }

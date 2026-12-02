@@ -25,7 +25,7 @@ export class TournamentFactoryImpl
   extends ecore.EFactoryExt
   implements TournamentFactory
 {
-  private static _instance: TournamentFactoryImpl = null;
+  private static _instance: TournamentFactoryImpl | null = null;
 
   // the factory of this implementation, whose package is the shared package
   public static getInstance(): TournamentFactoryImpl {

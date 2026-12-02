@@ -14,6 +14,6 @@ import { Parent } from "./internal.js"
 
 export interface Child extends ecore.EObject {
     // parent
-    getParent(): Parent
-    setParent(newParent: Parent): void
+    getParent(): Parent | null
+    setParent(newParent: Parent | null): void
 }

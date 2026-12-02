@@ -25,5 +25,5 @@ export interface EEnumLiteral extends ENamedElement {
     setLiteral(newLiteral: string): void
 
     // eEnum
-    getEEnum(): EEnum
+    getEEnum(): EEnum | null
 }

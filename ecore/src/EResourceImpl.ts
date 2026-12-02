@@ -104,14 +104,14 @@ class ResourceContents extends AbstractNotifyingList<EObject> implements EObject
         return this
     }
 
-    protected inverseAdd(eObject: EObject, notifications: ENotificationChain): ENotificationChain {
+    protected inverseAdd(eObject: EObject, notifications: ENotificationChain | null): ENotificationChain | null {
         checkSameRootImplementation(this.toArray(), eObject)
         const n = (eObject as EObjectInternal).eSetResource(this._resource, notifications)
         this._resource.attached(eObject)
         return n
     }
 
-    protected inverseRemove(eObject: EObject, notifications: ENotificationChain): ENotificationChain {
+    protected inverseRemove(eObject: EObject, notifications: ENotificationChain | null): ENotificationChain | null {
         this._resource.detached(eObject)
         const n = (eObject as EObjectInternal).eSetResource(null, notifications)
         return n
@@ -220,7 +220,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         this._mutex.release()
     }
 
-    eResourceSet(): EResourceSet {
+    eResourceSet(): EResourceSet | null {
         return this._resourceSet
     }
 
@@ -233,7 +233,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         return this.eAllContentsResolve(this, true)
     }
 
-    getEObject(uriFragment: string): EObject {
+    getEObject(uriFragment: string): EObject | null {
         let id = uriFragment
         if (uriFragment.length > 0) {
             if (uriFragment.charAt(0) == "/") {
@@ -585,7 +585,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         }
     }
 
-    basicSetLoaded(isLoaded: boolean, msgs: ENotificationChain): ENotificationChain {
+    basicSetLoaded(isLoaded: boolean, msgs: ENotificationChain | null): ENotificationChain | null {
         let notifications = msgs
         const oldLoaded = this._isLoaded
         this._isLoaded = isLoaded
@@ -600,7 +600,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         return notifications
     }
 
-    basicSetResourceSet(resourceSet: EResourceSet, msgs: ENotificationChain): ENotificationChain {
+    basicSetResourceSet(resourceSet: EResourceSet, msgs: ENotificationChain | null): ENotificationChain | null {
         let notifications = msgs
         const oldResourseSet = this._resourceSet
         if (oldResourseSet) {

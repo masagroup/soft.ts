@@ -25,7 +25,7 @@ import {
 
 export class EReferenceImpl extends EStructuralFeatureExt implements EReference {
     protected _eKeys: EList<EAttribute>
-    protected _eOpposite: EReference
+    protected _eOpposite: EReference | null
     protected _isContainment: boolean
     protected _isResolveProxies: boolean
 
@@ -57,10 +57,10 @@ export class EReferenceImpl extends EStructuralFeatureExt implements EReference 
     }
 
     // get the value of eOpposite
-    getEOpposite(): EReference {
+    getEOpposite(): EReference | null {
         if (this._eOpposite != null && this._eOpposite.eIsProxy()) {
             const oldEOpposite = this._eOpposite
-            const newEOpposite = this.eResolveProxy(oldEOpposite) as EReference
+            const newEOpposite = this.eResolveProxy(oldEOpposite) as EReference | null
             if (newEOpposite != oldEOpposite) {
                 this._eOpposite = newEOpposite
                 if (this.eNotificationRequired()) {
@@ -74,10 +74,10 @@ export class EReferenceImpl extends EStructuralFeatureExt implements EReference 
     }
 
     // get the value of eOpposite asynchronously
-    async getEOppositeAsync(): Promise<EReference> {
+    async getEOppositeAsync(): Promise<EReference | null> {
         if (this._eOpposite != null && this._eOpposite.eIsProxy()) {
             const oldEOpposite = this._eOpposite
-            const newEOpposite = (await this.eResolveProxyAsync(oldEOpposite)) as EReference
+            const newEOpposite = (await this.eResolveProxyAsync(oldEOpposite)) as EReference | null
             if (newEOpposite != oldEOpposite) {
                 this._eOpposite = newEOpposite
                 if (this.eNotificationRequired()) {
@@ -91,7 +91,7 @@ export class EReferenceImpl extends EStructuralFeatureExt implements EReference 
     }
 
     // set the value of eOpposite
-    setEOpposite(newEOpposite: EReference): void {
+    setEOpposite(newEOpposite: EReference | null): void {
         const oldEOpposite = this._eOpposite
         this._eOpposite = newEOpposite
         if (this.eNotificationRequired()) {
@@ -100,7 +100,7 @@ export class EReferenceImpl extends EStructuralFeatureExt implements EReference 
     }
 
     // get the basic value of eOpposite with no proxy resolution
-    basicGetEOpposite(): EReference {
+    basicGetEOpposite(): EReference | null {
         return this._eOpposite
     }
 
@@ -210,7 +210,7 @@ export class EReferenceImpl extends EStructuralFeatureExt implements EReference 
                 break
             }
             case EcoreConstants.EREFERENCE__EOPPOSITE: {
-                this.setEOpposite(newValue as EReference)
+                this.setEOpposite(newValue as EReference | null)
                 break
             }
             case EcoreConstants.EREFERENCE__RESOLVE_PROXIES: {

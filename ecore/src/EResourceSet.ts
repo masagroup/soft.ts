@@ -21,7 +21,7 @@ export interface EResourceSet extends ENotifier {
     getResource(uri: URI, loadOnDemand: boolean): EResource
     getResourceAsync(uri: URI, loadOnDemand: boolean): Promise<EResource>
 
-    getEObject(uri: URI, loadOnDemand: boolean): EObject
+    getEObject(uri: URI, loadOnDemand: boolean): EObject | null
     getEObjectAsync(uri: URI, loadOnDemand: boolean): Promise<EObject>
 
     getURIConverter(): EURIConverter

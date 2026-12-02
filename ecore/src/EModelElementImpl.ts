@@ -51,7 +51,7 @@ export class EModelElementImpl extends EObjectImpl implements EModelElement {
     }
 
     // getEAnnotation default implementation
-    getEAnnotation(source: string): EAnnotation {
+    getEAnnotation(source: string): EAnnotation | null {
         throw new Error("getEAnnotation not implemented")
     }
 
@@ -131,7 +131,7 @@ export class EModelElementImpl extends EObjectImpl implements EModelElement {
         }
     }
 
-    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS: {
                 const list = this.getEAnnotations() as ENotifyingList<EAnnotation>
@@ -144,7 +144,7 @@ export class EModelElementImpl extends EObjectImpl implements EModelElement {
         }
     }
 
-    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS: {
                 const list = this.getEAnnotations() as ENotifyingList<EAnnotation>

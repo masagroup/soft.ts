@@ -27,7 +27,7 @@ import {
 } from "./internal.js"
 
 export class TournamentFactoryImpl extends ecore.EFactoryExt implements TournamentFactory {
-    private static _instance: TournamentFactoryImpl = null
+    private static _instance: TournamentFactoryImpl | null = null
 
     public static getInstance(): TournamentFactoryImpl {
         if (!this._instance) {

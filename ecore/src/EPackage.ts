@@ -31,8 +31,8 @@ export interface EPackage extends ENamedElement {
     getESubPackages(): EList<EPackage>
 
     // eSuperPackage
-    getESuperPackage(): EPackage
+    getESuperPackage(): EPackage | null
 
     // operations
-    getEClassifier(name: string): EClassifier
+    getEClassifier(name: string): EClassifier | null
 }

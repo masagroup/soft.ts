@@ -41,7 +41,7 @@ export interface EStructuralFeature extends ETypedElement {
     setDerived(newIsDerived: boolean): void
 
     // eContainingClass
-    getEContainingClass(): EClass
+    getEContainingClass(): EClass | null
 
     // featureID
     getFeatureID(): number

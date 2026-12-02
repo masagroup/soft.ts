@@ -22,20 +22,20 @@ export class LeafImpl extends NamedImpl implements Leaf {
     }
 
     // get the value of parent
-    getParent(): Parent {
+    getParent(): Parent | null {
         if (this.eContainerFeatureID() == InheritanceConstants.LEAF__PARENT) {
-            return this.eContainer() as Parent
+            return this.eContainer() as Parent | null
         }
         return null
     }
 
     // set the value of parent
-    setParent(newParent: Parent): void {
+    setParent(newParent: Parent | null): void {
         if (
             newParent != this.eInternalContainer() ||
             (newParent != null && this.eContainerFeatureID() != InheritanceConstants.LEAF__PARENT)
         ) {
-            let notifications: ecore.ENotificationChain = null
+            let notifications: ecore.ENotificationChain | null = null
             if (this.eInternalContainer() != null) {
                 notifications = this.eBasicRemoveFromContainer(notifications)
             }
@@ -63,7 +63,7 @@ export class LeafImpl extends NamedImpl implements Leaf {
         }
     }
 
-    basicSetParent(newParent: Parent, msgs: ecore.ENotificationChain): ecore.ENotificationChain {
+    basicSetParent(newParent: Parent | null, msgs: ecore.ENotificationChain | null): ecore.ENotificationChain | null {
         return this.eBasicSetContainer(newParent, InheritanceConstants.LEAF__PARENT, msgs)
     }
 
@@ -100,7 +100,7 @@ export class LeafImpl extends NamedImpl implements Leaf {
     eSetFromID(featureID: number, newValue: any) {
         switch (featureID) {
             case InheritanceConstants.LEAF__PARENT: {
-                this.setParent(newValue as Parent)
+                this.setParent(newValue as Parent | null)
                 break
             }
             default: {
@@ -135,15 +135,15 @@ export class LeafImpl extends NamedImpl implements Leaf {
     eBasicInverseAdd(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case InheritanceConstants.LEAF__PARENT: {
                 let msgs = notifications
                 if (this.eContainer() != null) {
                     msgs = this.eBasicRemoveFromContainer(msgs)
                 }
-                return this.basicSetParent(otherEnd as Parent, msgs)
+                return this.basicSetParent(otherEnd as Parent | null, msgs)
             }
             default: {
                 return super.eBasicInverseAdd(otherEnd, featureID, notifications)
@@ -154,8 +154,8 @@ export class LeafImpl extends NamedImpl implements Leaf {
     eBasicInverseRemove(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case InheritanceConstants.LEAF__PARENT: {
                 return this.basicSetParent(null, notifications)

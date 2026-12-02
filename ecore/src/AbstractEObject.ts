@@ -174,7 +174,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         return resource
     }
 
-    eSetResource(newResource: EResource, n: ENotificationChain): ENotificationChain {
+    eSetResource(newResource: EResource | null, n: ENotificationChain | null): ENotificationChain | null {
         let notifications = n
         const oldResource = this.eInternalResource()
         if (oldResource && newResource) {
@@ -383,7 +383,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                     if (oldValue != newValue) {
                         properties.eDynamicSet(dynamicFeatureID, newValue)
                         if (isContains(dynamicFeature)) {
-                            let notifications: ENotificationChain = null
+                            let notifications: ENotificationChain | null = null
                             if (!isBidirectional(dynamicFeature)) {
                                 const featureID = this.eClass().getFeatureID(dynamicFeature)
                                 if (oldValue) {
@@ -461,7 +461,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                     if (oldValue != newValue) {
                         properties.eDynamicSet(dynamicFeatureID, newValue)
                         if (isContains(dynamicFeature)) {
-                            let notifications: ENotificationChain = null
+                            let notifications: ENotificationChain | null = null
                             if (!isBidirectional(dynamicFeature)) {
                                 const featureID = this.eClass().getFeatureID(dynamicFeature)
                                 if (oldValue) {
@@ -633,7 +633,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
             const [newStored] = eDynamicStoredValue(properties, dynamicFeature, newValue)
             // null set to an unset unsettable reference sets it: it has no inverse to update
             if (oldValue != newValue || oldStored != newStored) {
-                let notifications: ENotificationChain = null
+                let notifications: ENotificationChain | null = null
                 const oldObject = isEObjectInternal(oldValue) ? oldValue : null
                 const newObject = isEObjectInternal(newValue) ? newValue : null
 
@@ -791,7 +791,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
             // inverse - opposite
             const oldStored = properties.eDynamicGet(dynamicFeatureID)
             const oldValue = oldStored === NIL || oldStored === undefined ? null : oldStored
-            let notifications: ENotificationChain = null
+            let notifications: ENotificationChain | null = null
             if (isEObjectInternal(oldValue)) {
                 if (!isBidirectional(dynamicFeature)) {
                     const featureID = this.eClass().getFeatureID(dynamicFeature)
@@ -852,7 +852,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         }
     }
 
-    eInverseAdd(otherEnd: EObject, featureID: number, n: ENotificationChain): ENotificationChain {
+    eInverseAdd(otherEnd: EObject, featureID: number, n: ENotificationChain | null): ENotificationChain | null {
         let notifications = n
         if (featureID >= 0) {
             return this.eBasicInverseAdd(otherEnd, featureID, notifications)
@@ -862,7 +862,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         }
     }
 
-    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         const feature = this.eClass().getEStructuralFeature(featureID)
         const dynamicFeatureID = featureID - this.eStaticFeatureCount()
         if (dynamicFeatureID >= 0) {
@@ -881,8 +881,8 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         otherEnd: EObject,
         dynamicFeature: EStructuralFeature,
         dynamicFeatureID: number,
-        notifications: ENotificationChain
-    ): ENotificationChain {
+        notifications: ENotificationChain | null
+    ): ENotificationChain | null {
         if (dynamicFeature.isMany()) {
             const list = this.eDynamicPropertiesGetList(properties, dynamicFeature, dynamicFeatureID) as ENotifyingList<EObject>
             return list.addWithNotification(otherEnd, notifications)
@@ -926,13 +926,13 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         return notifications
     }
 
-    eInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         return featureID >= 0
             ? this.eBasicInverseRemove(otherEnd, featureID, notifications)
             : this.eBasicSetContainer(null, featureID, notifications)
     }
 
-    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         const feature = this.eClass().getEStructuralFeature(featureID)
         const dynamicFeatureID = featureID - this.eStaticFeatureCount()
         if (dynamicFeatureID >= 0) {
@@ -951,8 +951,8 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         otherEnd: EObject,
         dynamicFeature: EStructuralFeature,
         dynamicFeatureID: number,
-        notifications: ENotificationChain
-    ): ENotificationChain {
+        notifications: ENotificationChain | null
+    ): ENotificationChain | null {
         if (dynamicFeature.isMany()) {
             const value = properties.eDynamicGet(dynamicFeatureID)
             if (value) {
@@ -980,7 +980,11 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         return notifications
     }
 
-    protected eBasicSetContainer(newContainer: EObject, newContainerFeatureID: number, n: ENotificationChain): ENotificationChain {
+    protected eBasicSetContainer(
+        newContainer: EObject | null,
+        newContainerFeatureID: number,
+        n: ENotificationChain | null
+    ): ENotificationChain | null {
         checkSameImplementation(newContainer, this)
         let notifications = n
         let oldResource = this.eInternalResource()
@@ -1045,7 +1049,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         return notifications
     }
 
-    protected eBasicRemoveFromContainer(notifications: ENotificationChain): ENotificationChain {
+    protected eBasicRemoveFromContainer(notifications: ENotificationChain | null): ENotificationChain | null {
         if (this.eInternalContainerFeatureID() >= 0) return this.eBasicRemoveFromContainerFeature(notifications)
         else {
             const eContainer = this.eInternalContainer()
@@ -1055,7 +1059,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         return notifications
     }
 
-    protected eBasicRemoveFromContainerFeature(notifications: ENotificationChain): ENotificationChain {
+    protected eBasicRemoveFromContainerFeature(notifications: ENotificationChain | null): ENotificationChain | null {
         const feature = this.eClass().getEStructuralFeature(this.eInternalContainerFeatureID())
         if (isEReference(feature)) {
             const inverseFeature = feature.getEOpposite()
@@ -1071,7 +1075,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         return notifications
     }
 
-    eObjectForFragmentSegment(uriSegment: string): EObject {
+    eObjectForFragmentSegment(uriSegment: string): EObject | null {
         const lastIndex = uriSegment.length - 1
         if (lastIndex == -1 || uriSegment[0] != "@") {
             throw new Error("Expecting @ at index 0 of '" + uriSegment + "'")

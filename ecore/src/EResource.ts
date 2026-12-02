@@ -34,10 +34,10 @@ export interface EResource extends ENotifier, EResourceListener {
     getURI(): URI
     setURI(uri: URI): void
 
-    getObjectIDManager(): EObjectIDManager
+    getObjectIDManager(): EObjectIDManager | null
     setObjectIDManager(objectIDManager: EObjectIDManager): void
 
-    eResourceSet(): EResourceSet
+    eResourceSet(): EResourceSet | null
     eContents(): EList<EObject>
     eAllContents(): IterableIterator<EObject>
 
@@ -59,7 +59,7 @@ export interface EResource extends ENotifier, EResourceListener {
     saveToString(options?: Map<string, any>): string
     saveToBuffer(options?: Map<string, any>): Uint8Array
 
-    getEObject(uriFragment: string): EObject
+    getEObject(uriFragment: string): EObject | null
     getURIFragment(object: EObject): string
 
     getErrors(): EList<EDiagnostic>

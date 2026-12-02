@@ -25,10 +25,10 @@ export interface EPackageRegistry {
     // unregisterFactory is removeFactory keyed by the nsURI of the package of factory
     unregisterFactory(factory: EFactory): void
 
-    getPackage(nsURI: string): EPackage
+    getPackage(nsURI: string): EPackage | null
     // getFactory returns the factory registered for nsURI, else the factory instance of the
     // package nsURI, else the factory of the delegate registry
-    getFactory(nsURI: string): EFactory
+    getFactory(nsURI: string): EFactory | null
 }
 
 export function getPackageRegistry(): EPackageRegistry {

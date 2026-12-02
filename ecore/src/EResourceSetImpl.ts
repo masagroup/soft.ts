@@ -49,11 +49,11 @@ class ResourcesList extends AbstractNotifyingList<EResource> {
         return EResourceSetConstants.RESOURCE_SET__RESOURCES
     }
 
-    protected inverseAdd(e: EResource, notifications: ENotificationChain): ENotificationChain {
+    protected inverseAdd(e: EResource, notifications: ENotificationChain | null): ENotificationChain | null {
         return (e as EResourceInternal).basicSetResourceSet(this._resourceSet, notifications)
     }
 
-    protected inverseRemove(e: EResource, notifications: ENotificationChain): ENotificationChain {
+    protected inverseRemove(e: EResource, notifications: ENotificationChain | null): ENotificationChain | null {
         return (e as EResourceInternal).basicSetResourceSet(null, notifications)
     }
 
@@ -216,7 +216,7 @@ export class EResourceSetImpl extends ENotifierImpl implements EResourceSet {
         return null
     }
 
-    getEObject(uri: URI, loadOnDemand: boolean): EObject {
+    getEObject(uri: URI, loadOnDemand: boolean): EObject | null {
         const uriStr = uri.toString()
         const ndxHash = uriStr.lastIndexOf("#")
         const resource = this.getResource(ndxHash != -1 ? new URI(uriStr.slice(0, ndxHash)) : uri, loadOnDemand)

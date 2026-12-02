@@ -182,8 +182,8 @@ export class CirculatingItemImpl extends ItemImpl implements CirculatingItem {
     eBasicInverseAdd(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case LibraryConstants.CIRCULATING_ITEM__BORROWERS: {
                 const list = this.getBorrowers() as ecore.ENotifyingList<Borrower>
@@ -199,8 +199,8 @@ export class CirculatingItemImpl extends ItemImpl implements CirculatingItem {
     eBasicInverseRemove(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case LibraryConstants.CIRCULATING_ITEM__BORROWERS: {
                 const list = this.getBorrowers() as ecore.ENotifyingList<Borrower>

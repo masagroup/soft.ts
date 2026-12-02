@@ -21,7 +21,7 @@ import {
 } from "./internal.js"
 
 export class ETypedElementImpl extends ENamedElementImpl implements ETypedElement {
-    protected _eType: EClassifier
+    protected _eType: EClassifier | null
     protected _eTypeESet: boolean = false
     protected _isOrdered: boolean
     protected _isUnique: boolean
@@ -42,10 +42,10 @@ export class ETypedElementImpl extends ENamedElementImpl implements ETypedElemen
     }
 
     // get the value of eType
-    getEType(): EClassifier {
+    getEType(): EClassifier | null {
         if (this._eType != null && this._eType.eIsProxy()) {
             const oldEType = this._eType
-            const newEType = this.eResolveProxy(oldEType) as EClassifier
+            const newEType = this.eResolveProxy(oldEType) as EClassifier | null
             if (newEType != oldEType) {
                 this._eType = newEType
                 if (this.eNotificationRequired()) {
@@ -57,10 +57,10 @@ export class ETypedElementImpl extends ENamedElementImpl implements ETypedElemen
     }
 
     // get the value of eType asynchronously
-    async getETypeAsync(): Promise<EClassifier> {
+    async getETypeAsync(): Promise<EClassifier | null> {
         if (this._eType != null && this._eType.eIsProxy()) {
             const oldEType = this._eType
-            const newEType = (await this.eResolveProxyAsync(oldEType)) as EClassifier
+            const newEType = (await this.eResolveProxyAsync(oldEType)) as EClassifier | null
             if (newEType != oldEType) {
                 this._eType = newEType
                 if (this.eNotificationRequired()) {
@@ -72,7 +72,7 @@ export class ETypedElementImpl extends ENamedElementImpl implements ETypedElemen
     }
 
     // set the value of eType
-    setEType(newEType: EClassifier): void {
+    setEType(newEType: EClassifier | null): void {
         const oldEType = this._eType
         this._eType = newEType
         this._eTypeESet = true
@@ -92,7 +92,7 @@ export class ETypedElementImpl extends ENamedElementImpl implements ETypedElemen
     }
 
     // get the basic value of eType with no proxy resolution
-    basicGetEType(): EClassifier {
+    basicGetEType(): EClassifier | null {
         return this._eType
     }
 
@@ -209,7 +209,7 @@ export class ETypedElementImpl extends ENamedElementImpl implements ETypedElemen
     eSetFromID(featureID: number, newValue: any) {
         switch (featureID) {
             case EcoreConstants.ETYPED_ELEMENT__ETYPE: {
-                this.setEType(newValue as EClassifier)
+                this.setEType(newValue as EClassifier | null)
                 break
             }
             case EcoreConstants.ETYPED_ELEMENT__LOWER_BOUND: {
