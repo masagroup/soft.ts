@@ -14,7 +14,7 @@ import { describe, expect, test } from "vitest"
 import { createFileURI, FileURIHandler, getURIConverterRegistry, URI } from "./internal.js"
 
 describe("FileURIHandler", () => {
-    const uriHandler = getURIConverterRegistry().getURIHandler(new URI({ scheme: "file" }))
+    const uriHandler = getURIConverterRegistry().getURIHandler(new URI({ scheme: "file" }))!
     expect(uriHandler).toBeDefined()
 
     test("canHandle", () => {
@@ -54,10 +54,10 @@ describe("FileURIHandler sync", () => {
         const handler = new FileURIHandler()
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ecore-"))
         try {
-            const uri = createFileURI(path.join(dir, "my file.txt"))
+            const uri = createFileURI(path.join(dir, "my file.txt"))!
             handler.writeSync(uri, new Uint8Array([1, 2, 3]))
-            expect(Array.from(handler.readSync(uri))).toEqual([1, 2, 3])
-            expect(handler.readSync(createFileURI(path.join(dir, "missing.txt")))).toBeNull()
+            expect(Array.from(handler.readSync(uri)!)).toEqual([1, 2, 3])
+            expect(handler.readSync(createFileURI(path.join(dir, "missing.txt"))!)).toBeNull()
         } finally {
             fs.rmSync(dir, { recursive: true, force: true })
         }

@@ -50,7 +50,7 @@ describe("XMLResource", () => {
         const xmlProcessor = new XMLProcessor([ePackage])
         expect(xmlProcessor).not.toBeNull()
         const resourceURI = new URI("testdata/library.noroot.xml")
-        let resource: EResource = null
+        let resource: EResource = null!
 
         afterEach(() => {
             expect(resource).not.toBeNull()
@@ -140,7 +140,7 @@ describe("XMLResource", () => {
         const xmlProcessor = new XMLProcessor([ePackage])
         expect(xmlProcessor).not.toBeNull()
         const resourceURI = new URI("testdata/library.complex.xml")
-        let resource: EResource = null
+        let resource: EResource = null!
 
         afterEach(() => {
             expect(resource).not.toBeNull()
@@ -151,7 +151,7 @@ describe("XMLResource", () => {
             const eDocumentRoot = resource.eContents().get(0)
 
             // check library name
-            const eLibrary = eDocumentRoot.eGet(eLibraryAttribure) as EClass
+            const eLibrary = eDocumentRoot.eGet(eLibraryAttribure!) as EClass
             expect(eLibrary).not.toBeNull()
             expect(eLibrary.eGet(eLibraryNameAttribute)).toBe("My Library")
 
@@ -228,7 +228,7 @@ describe("XMLResource", () => {
         const xmlProcessor = new XMLProcessor([ePackage])
         expect(xmlProcessor).not.toBeNull()
         const resourceURI = new URI("testdata/library.complex.noroot.xml")
-        let resource: EResource = null
+        let resource: EResource = null!
         const options = new Map<string, any>([
             [XMLOptions.EXTENDED_META_DATA, new ExtendedMetaData()],
             [XMLOptions.SUPPRESS_DOCUMENT_ROOT, true]
@@ -275,9 +275,9 @@ describe("XMLResource", () => {
         const eResourceSet = new EResourceSetImpl()
         eResourceSet.getPackageRegistry().registerPackage(ePackage)
         const eResource = eResourceSet.createResource(new URI("file://$tmp.xml"))
-        let eObject: EObject = null
+        let eObject: EObject = null!
         const eObjectURI = new URI("testdata/book.simple.xml")
-        const decoder = new XMLDecoder(eResource, null)
+        const decoder = new XMLDecoder(eResource)
 
         test("decodeObject", () => {
             const path = uriToFilePath(eObjectURI)
@@ -327,14 +327,14 @@ describe("XMLResource", () => {
 
             const eObject = eResource.getEObject("//@library/@employees.0")
             expect(eObject).not.toBeNull()
-            const eContainer = eObject.eContainer()
+            const eContainer = eObject!.eContainer()
             expect(eContainer).not.toBeNull()
 
             // create a new resource
             const subURI = new URI("testdata/library.complex.sub.xml")
-            const eNewResource = eResource.eResourceSet().createResource(subURI)
+            const eNewResource = eResource.eResourceSet()!.createResource(subURI)
             // add object to new resource
-            eNewResource.eContents().add(eObject)
+            eNewResource.eContents().add(eObject!)
             // save it
             const result = xmlProcessor.saveToString(eNewResource)
             const expected = fs
@@ -356,11 +356,11 @@ describe("XMLResource", () => {
         function encode(options: Map<string, any>): string {
             const result = new XMLEncoder(eResource, options).encodeObject(eBook)
             expect(result.isOk()).toBeTruthy()
-            return new TextDecoder().decode(Buffer.from(result.unwrapOr(null)))
+            return new TextDecoder().decode(Buffer.from(result.unwrapOr(null)!))
         }
 
         test("withoutOption", () => {
-            expect(encode(null)).not.toContain(`pages=`)
+            expect(encode(null!)).not.toContain(`pages=`)
             expect(encode(new Map<string, any>([[XMLOptions.KEEP_DEFAULTS, false]]))).not.toContain(`pages=`)
         })
 
@@ -392,12 +392,12 @@ describe("XMLResource", () => {
         const eLibrary = eResource.eContents().get(0)
         expect(eLibrary).not.toBeNull()
 
-        const eBooks = eLibrary.eGet(libraryBooksFeature) as EList<EObject>
+        const eBooks = eLibrary.eGet(libraryBooksFeature!) as EList<EObject>
         expect(eBooks).not.toBeNull()
         expect(eBooks.size()).toBe(4)
         const eBook = eBooks.get(1)
 
-        const xmlEncoder = new XMLEncoder(eResource, null)
+        const xmlEncoder = new XMLEncoder(eResource)
         const expected = fs
             .readFileSync("testdata/book.simple.xml")
             .toString()

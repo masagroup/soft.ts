@@ -134,7 +134,7 @@ class MemoryStore implements EStore {
         this.containers.set(object, [container, feature])
     }
     getContainer(object: EObject): [EObject, EStructuralFeature] {
-        return this.containers.get(object) ?? [null, null]
+        return this.containers.get(object) ?? [null!, null!]
     }
     toArray(object: EObject, feature: EStructuralFeature): any[] {
         return [...this.list(object, feature)]
@@ -198,7 +198,7 @@ function createModel(): Model {
     return { parent, child, name, count, tags, children, owner }
 }
 
-function newObject(eClass: EClass, store: EStore): TestObject {
+function newObject(eClass: EClass, store: EStore | null): TestObject {
     const o = new TestObject()
     o.setEClass(eClass)
     o.setEStore(store)
@@ -425,7 +425,7 @@ function hasState(list: EStoreList<any>, state: EStoreListSharedState): boolean 
 describe("EStoreListSharedState", () => {
     test("needsAStore", () => {
         const m = createModel()
-        expect(() => newEStoreListSharedState(null, m.tags)).toThrow()
+        expect(() => newEStoreListSharedState(null!, m.tags)).toThrow()
     })
 
     test("read", () => {

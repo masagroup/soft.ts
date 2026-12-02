@@ -53,7 +53,7 @@ class EncodingModel {
     // resource and the value of single
     decode(document: Uint8Array): { decoder: XMLDecoder; eResource: EResource; value: any } {
         const eResource = this.eResourceSet.createResource(new URI("file:///encoding.xml"))
-        const decoder = new XMLDecoder(eResource, null)
+        const decoder = new XMLDecoder(eResource)
         decoder.decode(document)
         expect(
             eResource
@@ -69,7 +69,7 @@ class EncodingModel {
     // the value of single
     async decodeAsync(document: Uint8Array, size: number): Promise<{ decoder: XMLDecoder; value: any }> {
         const eResource = this.eResourceSet.createResource(new URI("file:///encoding-async.xml"))
-        const decoder = new XMLDecoder(eResource, null)
+        const decoder = new XMLDecoder(eResource)
         const stream = new ReadableStream<Uint8Array>({
             start(controller) {
                 for (let i = 0; i < document.length; i += size) {
@@ -86,7 +86,7 @@ class EncodingModel {
     // decodeError reads document into a new resource and returns its first error, "" for none
     decodeError(document: Uint8Array): string {
         const eResource = this.eResourceSet.createResource(new URI("file:///encoding-error.xml"))
-        new XMLDecoder(eResource, null).decode(document)
+        new XMLDecoder(eResource).decode(document)
         return eResource.getErrors().isEmpty() ? "" : eResource.getErrors().get(0).message
     }
 }

@@ -85,7 +85,7 @@ class ENotifierTest extends AbstractENotifier {}
 
 class ENotifierTestImpl extends ENotifierTest {
     deliver: boolean
-    adapters: EList<EAdapter>
+    adapters: EList<EAdapter> | null
 
     constructor() {
         super()
@@ -101,7 +101,7 @@ class ENotifierTestImpl extends ENotifierTest {
         this.deliver = eDeliver
     }
 
-    protected eBasicAdapters(): EList<EAdapter> {
+    protected eBasicAdapters(): EList<EAdapter> | null {
         return this.adapters
     }
 }

@@ -98,7 +98,7 @@ describe("XMICodec", () => {
         })
 
         test("loadFromStream", async () => {
-            const path = uriToFilePath(resource.getURI())
+            const path = uriToFilePath(resource.getURI()!)
             const stream = fs.createReadStream(path)
             await resource.loadFromStream(stream)
         })
@@ -141,7 +141,7 @@ describe("XMICodec", () => {
             expect(eWriterClass.getEAnnotations().isEmpty()).toBeFalsy()
             const eAnnotation = eWriterClass.getEAnnotation("http://net.masagroup/soft/2020/GenTS")
             expect(eAnnotation).not.toBeNull()
-            expect(eAnnotation.getDetails().getValue("extension")).toBe("true")
+            expect(eAnnotation!.getDetails().getValue("extension")).toBe("true")
         })
 
         test("load", async () => {
@@ -149,7 +149,7 @@ describe("XMICodec", () => {
         })
 
         test("loadFromStream", async () => {
-            const path = uriToFilePath(resource.getURI())
+            const path = uriToFilePath(resource.getURI()!)
             const stream = fs.createReadStream(path)
             await resource.loadFromStream(stream)
         })
@@ -184,8 +184,8 @@ describe("XMICodec", () => {
 
             const eType = eXMNLSPrefixFeature.getEType()
             expect(eType).not.toBeNull()
-            expect(eType.getName()).toBe("EStringToStringMapEntry")
-            expect(eType.eIsProxy()).toBeFalsy()
+            expect(eType!.getName()).toBe("EStringToStringMapEntry")
+            expect(eType!.eIsProxy()).toBeFalsy()
         })
 
         test("load", async () => {
@@ -193,13 +193,13 @@ describe("XMICodec", () => {
         })
 
         test("loadFromStream", async () => {
-            const path = uriToFilePath(resource.getURI())
+            const path = uriToFilePath(resource.getURI()!)
             const stream = fs.createReadStream(path)
             await resource.loadFromStream(stream)
         })
 
         test("loadFromString", () => {
-            const path = uriToFilePath(resource.getURI())
+            const path = uriToFilePath(resource.getURI()!)
             const buffer = fs.readFileSync(path)
             resource.loadFromString(buffer.toString())
         })
@@ -213,7 +213,7 @@ describe("XMICodec", () => {
 
             const result = resource.saveToString(xmiStyle)
             const expected = fs
-                .readFileSync(uriToFilePath(resource.getURI()))
+                .readFileSync(uriToFilePath(resource.getURI()!))
                 .toString()
                 .replace(/\r?\n|\r/g, "\n")
 
@@ -229,7 +229,7 @@ describe("XMICodec", () => {
 
             const result = resource.saveToString(xmiStyle)
             const expected = fs
-                .readFileSync(uriToFilePath(resource.getURI()))
+                .readFileSync(uriToFilePath(resource.getURI()!))
                 .toString()
                 .replace(/\r?\n|\r/g, "\n")
 
@@ -245,7 +245,7 @@ describe("XMICodec", () => {
             expect(resource.getErrors().isEmpty()).toBeTruthy()
 
             const expected = fs
-                .readFileSync(uriToFilePath(resource.getURI()))
+                .readFileSync(uriToFilePath(resource.getURI()!))
                 .toString()
                 .replace(/\r?\n|\r/g, "\n")
 
@@ -289,7 +289,7 @@ describe("XMICodec", () => {
             await resource.load()
 
             // the XMI codec itself saves href elements
-            const result = new TextDecoder().decode(new XMICodec().newEncoder(resource, null).encode(resource).unwrapOr(null))
+            const result = new TextDecoder().decode(new XMICodec().newEncoder(resource)!.encode(resource).unwrapOr(undefined))
             expect(result).toContain('<eSuperTypes href="library.simple.ecore#//Book"/>')
         })
     })

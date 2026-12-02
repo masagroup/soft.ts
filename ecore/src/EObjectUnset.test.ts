@@ -292,7 +292,7 @@ describe.each(unsetTestKinds)("EObject unset $name", (kind) => {
 describe("unsettable lists", () => {
     test("BasicEDataTypeList", () => {
         // not unsettable: set when not empty
-        let l = new BasicEDataTypeList<number>(null, 1, true, false)
+        let l = new BasicEDataTypeList<number>(null!, 1, true, false)
         expect(l.isSet()).toBeFalsy()
         l.add(1)
         expect(l.isSet()).toBeTruthy()
@@ -301,7 +301,7 @@ describe("unsettable lists", () => {
         expect(l.isEmpty()).toBeTruthy()
 
         // unsettable: set from its first change
-        l = new BasicEDataTypeList<number>(null, 1, true, true)
+        l = new BasicEDataTypeList<number>(null!, 1, true, true)
         expect(l.isSet()).toBeFalsy()
         l.clear()
         expect(l.isSet()).toBeTruthy()

@@ -137,7 +137,7 @@ describe("shared package", () => {
         expect(() => registry.registerFactory(new EFactoryExt())).toThrow("the factory has no package")
 
         // the global registry is untouched
-        expect(getRegistryFactory(null, m.ePackage)).toBe(m.ePackage.getEFactoryInstance())
+        expect(getRegistryFactory(null!, m.ePackage)).toBe(m.ePackage.getEFactoryInstance())
         expect(getRegistryFactory(registry, m.ePackage)).toBe(m.ePackage.getEFactoryInstance())
     })
 
@@ -190,7 +190,7 @@ describe("shared package", () => {
         if (ext == "xml") {
             target.loadFromString(source.saveToString())
         } else {
-            target.loadFromBuffer(source.saveToBuffer())
+            target.loadFromBuffer(source.saveToBuffer()!)
         }
         expect(target.getErrors().isEmpty()).toBeTruthy()
 

@@ -85,7 +85,7 @@ describe("XMLDecoder go parity", () => {
     test("an invalid literal is reported and not set", () => {
         const m = model("http://p1")
         const r = m.rs.createResource(new URI("file:///c.xml"))
-        new XMLDecoder(r, null).decode(encoder.encode(`<p:C xmlns:p="http://p1" count="12x" s="n"/>`))
+        new XMLDecoder(r).decode(encoder.encode(`<p:C xmlns:p="http://p1" count="12x" s="n"/>`))
         expect(r.getErrors().size()).toBe(1)
         // a refused value is told from the other diagnostics (soft.go #253)
         const illegal = r.getErrors().get(0)
@@ -111,7 +111,7 @@ describe("XMLDecoder go parity", () => {
         counts.setUpperBound(UNBOUNDED_MULTIPLICITY)
         m.c.getEStructuralFeatures().add(counts)
         const r = m.rs.createResource(new URI("file:///c.xml"))
-        new XMLDecoder(r, null).decode(encoder.encode(`<p:C xmlns:p="http://p1l" counts="1 x 3 y"/>`))
+        new XMLDecoder(r).decode(encoder.encode(`<p:C xmlns:p="http://p1l" counts="1 x 3 y"/>`))
         const refused = r
             .getErrors()
             .toArray()
@@ -127,7 +127,7 @@ describe("XMLDecoder go parity", () => {
     test("an invalid enum literal does not lose the resource", () => {
         const m = model("http://p2")
         const r = m.rs.createResource(new URI("file:///c.xml"))
-        new XMLDecoder(r, null).decode(encoder.encode(`<p:C xmlns:p="http://p2" e="zz" s="n"/>`))
+        new XMLDecoder(r).decode(encoder.encode(`<p:C xmlns:p="http://p2" e="zz" s="n"/>`))
         expect(r.getErrors().size()).toBe(1)
         expect(r.eContents().size()).toBe(1)
         expect(r.eContents().get(0).eGet(m.s)).toBe("n")
@@ -151,8 +151,8 @@ describe("XMLDecoder go parity", () => {
         const rs = new EResourceSetImpl()
         rs.getPackageRegistry().registerPackage(p)
 
-        const r = rs.createResource(null)
-        new XMLDecoder(r, null).decode(encoder.encode(`<q:Unknown xmlns:q="http://q"/>`))
+        const r = rs.createResource(null!)
+        new XMLDecoder(r).decode(encoder.encode(`<q:Unknown xmlns:q="http://q"/>`))
         expect(r.getErrors().size()).toBe(1)
         expect(r.getErrors().get(0).location).toBe("")
     })
@@ -166,7 +166,7 @@ describe("XMLDecoder go parity", () => {
         for (const withIDManager of [false, true]) {
             const r = new EResourceSetImpl().createResource(new URI("file:///p.ecore"))
             if (withIDManager) r.setObjectIDManager(new (class extends IncrementalIDManager {})())
-            new XMIDecoder(r, null).decode(encoder.encode(doc))
+            new XMIDecoder(r).decode(encoder.encode(doc))
             expect(r.getErrors().isEmpty()).toBeTruthy()
             const ePackage = r.eContents().get(0) as EPackage
             const a = ePackage.getEClassifier("A") as EClass
@@ -182,11 +182,11 @@ describe("XMLEncoder go parity", () => {
         o.eSet(m.s, "a\nb\tc\r<&>")
         const r = m.rs.createResource(new URI("file:///e.xml"))
         r.eContents().add(o)
-        const str = new TextDecoder().decode(new XMLEncoder(r, null).encode(r).unwrap())
+        const str = new TextDecoder().decode(new XMLEncoder(r).encode(r).unwrap())
         expect(str).toContain(`s="a&#xA;b&#x9;c&#13;&lt;&amp;&gt;"`)
 
         const r2 = m.rs.createResource(new URI("file:///e2.xml"))
-        new XMLDecoder(r2, null).decode(encoder.encode(str))
+        new XMLDecoder(r2).decode(encoder.encode(str))
         expect(r2.eContents().get(0).eGet(m.s)).toBe("a\nb\tc\r<&>")
     })
 })
@@ -199,12 +199,12 @@ describe("Binary go parity", () => {
         o.eSet(m1.features["b"], 42)
         const r = m1.rs.createResource(new URI("file:///o.bin"))
         r.eContents().add(o)
-        const bytes = new BinaryEncoder(r, null).encode(r).unwrap()
+        const bytes = new BinaryEncoder(r).encode(r).unwrap()
 
         // the reader numbers its features differently
         const m2 = model("http://pb", ["b", "a"])
         const r2 = m2.rs.createResource(new URI("file:///o2.bin"))
-        expect(new BinaryDecoder(r2, null).decode(bytes).isOk()).toBeTruthy()
+        expect(new BinaryDecoder(r2).decode(bytes).isOk()).toBeTruthy()
         const d = r2.eContents().get(0)
         expect(d.eGet(m2.features["a"])).toBe("hello")
         expect(d.eGet(m2.features["b"])).toBe(42)
@@ -215,13 +215,13 @@ describe("Binary go parity", () => {
         const o = m.p.getEFactoryInstance().create(m.c)
         const r = m.rs.createResource(new URI("file:///o.bin"))
         r.eContents().add(o)
-        const bytes = new BinaryEncoder(r, null).encode(r).unwrap()
+        const bytes = new BinaryEncoder(r).encode(r).unwrap()
         // signature (9 bytes), version, number of objects, then the id of the first object
         const corrupt = Uint8Array.from(bytes)
         expect(corrupt[12]).toBe(0)
         corrupt[12] = 0xfb
         const r2 = m.rs.createResource(new URI("file:///o2.bin"))
-        const result = new BinaryDecoder(r2, null).decode(corrupt)
+        const result = new BinaryDecoder(r2).decode(corrupt)
         expect(result.isErr()).toBeTruthy()
         expect(result.isErr() && result.error.message).toBe("invalid object id -5")
     })
@@ -263,9 +263,9 @@ describe("Binary go parity", () => {
             o.eSet(values, value)
             const r = rs.createResource(new URI("file:///l.bin"))
             r.eContents().add(o)
-            const bytes = new BinaryEncoder(r, null).encode(r).unwrap()
+            const bytes = new BinaryEncoder(r).encode(r).unwrap()
             const r2 = rs.createResource(new URI("file:///l2.bin"))
-            expect(new BinaryDecoder(r2, null).decode(bytes).isOk()).toBeTruthy()
+            expect(new BinaryDecoder(r2).decode(bytes).isOk()).toBeTruthy()
             expect(BigInt(r2.eContents().get(0).eGet(values))).toBe(value)
             rs.getResources().clear()
         }

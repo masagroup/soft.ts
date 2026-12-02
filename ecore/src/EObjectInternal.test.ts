@@ -8,7 +8,7 @@ describe("EObjectInternal", () => {
     test("isEObject", () => {
         const mockObject = mock<EObject>()
         const object = instance(mockObject)
-        when(mockObject.eClass()).thenReturn(null)
+        when(mockObject.eClass()).thenReturn(null!)
         expect(isEObject(object)).toBeTruthy()
 
         const mockNotifier = mock<ENotifier>()
@@ -23,13 +23,13 @@ describe("EObjectInternal", () => {
     test("isEObjectInternal", () => {
         const mockObjectInternal = mock<EObjectInternal>()
         const objectInternal = instance(mockObjectInternal)
-        when(mockObjectInternal.eClass()).thenReturn(null)
-        when(mockObjectInternal.eStaticClass()).thenReturn(null)
+        when(mockObjectInternal.eClass()).thenReturn(null!)
+        when(mockObjectInternal.eStaticClass()).thenReturn(null!)
         expect(isEObjectInternal(objectInternal)).toBeTruthy()
 
         const mockObject = mock<EObject>()
         const object = instance(mockObject)
-        when(mockObject.eClass()).thenReturn(null)
+        when(mockObject.eClass()).thenReturn(null!)
         expect(isEObjectInternal(object)).toBeFalsy()
 
         const primitives = [42, "string", true, false, null, undefined, Symbol("sym"), 100n]

@@ -8,7 +8,7 @@
 // *****************************************************************************
 
 import { describe, expect, test } from "vitest"
-import { EcoreConstants, EEnumExt, EEnumLiteralExt } from "./internal.js"
+import { EcoreConstants, EEnumExt, EEnumLiteral, EEnumLiteralExt, ImmutableEList } from "./internal.js"
 
 describe("EEnumLiteralExt", () => {
     test("literal", () => {
@@ -52,7 +52,7 @@ describe("EEnumLiteralExt", () => {
         empty.setLiteral("")
         const unset = new EEnumLiteralExt()
         unset.setName("Unset")
-        e.getELiterals().addAll([empty, unset])
+        e.getELiterals().addAll(new ImmutableEList<EEnumLiteral>([empty, unset]))
 
         expect(e.getEEnumLiteralByLiteral("")).toBe(empty)
         expect(e.getEEnumLiteralByLiteral("_")).toBeNull()

@@ -109,7 +109,7 @@ function list(o: EObject, feature: any): EList<EObject> {
 // newProxy returns a proxy to o, contained in resource
 function newProxy(m: ReturnType<typeof newMetaModel>, resource: EResource, o: EObject): EObject {
     const proxy = m.newB() as EObject as EObjectInternal
-    proxy.eSetProxyURI(new URI(resource.getURI().toString() + "#" + resource.getURIFragment(o)))
+    proxy.eSetProxyURI(new URI(resource.getURI()!.toString() + "#" + resource.getURIFragment(o)))
     return proxy
 }
 

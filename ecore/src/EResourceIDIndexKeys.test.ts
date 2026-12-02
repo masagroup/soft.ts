@@ -33,7 +33,7 @@ function newModel(): { eClass: EClass; eID: EAttribute; eChildren: any } {
 }
 
 function newItem(eClass: EClass, eID: EAttribute, id: string): EObject {
-    const o = eClass.getEPackage().getEFactoryInstance().create(eClass)
+    const o = eClass.getEPackage()!.getEFactoryInstance().create(eClass)
     o.eSet(eID, id)
     return o
 }

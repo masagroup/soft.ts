@@ -45,7 +45,7 @@ describe("Notification", () => {
             expect(n.getFeatureID()).toBe(1)
         }
         {
-            const n = new Notification(o, EventType.ADD, null, 1, 2, 3)
+            const n = new Notification(o, EventType.ADD, null!, 1, 2, 3)
             expect(n.getNotifier()).toBe(o)
             expect(n.getEventType()).toBe(EventType.ADD)
             expect(n.getOldValue()).toBe(1)
@@ -132,7 +132,7 @@ describe("Notification", () => {
         const o = instance(mockObject)
         {
             const n = new Notification(o, EventType.SET, 1, 1, 2)
-            expect(n.add(null)).toBeFalsy()
+            expect(n.add(null!)).toBeFalsy()
         }
         {
             // create 2 identical set notifications

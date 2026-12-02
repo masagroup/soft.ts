@@ -133,7 +133,7 @@ describe("BinaryDecoder bounds", () => {
         new BinaryDecoder(eResource).decode(newChain(3))
         expect(eResource.getErrors().size()).toBe(0)
         const root = eResource.eContents().get(0)
-        const child = root.eGet(root.eClass().getEStructuralFeatureFromName("child"))
+        const child = root.eGet(root.eClass().getEStructuralFeatureFromName("child")!)
         expect(child).not.toBeNull()
         expect(child.eGet(root.eClass().getEStructuralFeatureFromName("child"))).not.toBeNull()
     })

@@ -35,7 +35,7 @@ describe("EAttributeExt", () => {
 
         const mockAttribute = mock<EAttribute>()
         const mockAttributeInstance = instance(mockAttribute)
-        when(mockAttribute.getEAttributeType()).thenReturn(null)
+        when(mockAttribute.getEAttributeType()).thenReturn(null!)
         expect(isEAttribute(mockAttributeInstance)).toBeTruthy()
 
         const primitives = [42, "string", true, false, null, undefined, Symbol("sym"), 100n]

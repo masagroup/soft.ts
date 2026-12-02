@@ -51,7 +51,7 @@ describe("ImmutableEList", () => {
 
     test("insertAll", () => {
         const l = new ImmutableEList()
-        expect(() => l.insertAll(0, null)).toThrowError(Error)
+        expect(() => l.insertAll(0, null!)).toThrowError(Error)
     })
 
     test("removeAt", () => {
@@ -71,7 +71,7 @@ describe("ImmutableEList", () => {
 
     test("addAll", () => {
         const l = new ImmutableEList()
-        expect(() => l.addAll(null)).toThrowError(Error)
+        expect(() => l.addAll(null!)).toThrowError(Error)
     })
 
     test("clear", () => {
@@ -86,12 +86,12 @@ describe("ImmutableEList", () => {
 
     test("removeAll", () => {
         const l = new ImmutableEList()
-        expect(() => l.removeAll(null)).toThrowError(Error)
+        expect(() => l.removeAll(null!)).toThrowError(Error)
     })
 
     test("retainAll", () => {
         const l = new ImmutableEList()
-        expect(() => l.retainAll(null)).toThrowError(Error)
+        expect(() => l.retainAll(null!)).toThrowError(Error)
     })
 
     test("getNonDuplicates", () => {

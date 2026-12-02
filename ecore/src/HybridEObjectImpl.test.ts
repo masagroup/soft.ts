@@ -112,7 +112,7 @@ class CountingStore implements EStore {
     }
     containers = new Map<EObject, [EObject, EStructuralFeature]>()
     getContainer(object: EObject): [EObject, EStructuralFeature] {
-        return this.containers.get(object) ?? [null, null]
+        return this.containers.get(object) ?? [null!, null!]
     }
     setContainer(object: EObject, container: EObject, feature: EStructuralFeature): void {
         this.containers.set(object, [container, feature])
@@ -154,16 +154,16 @@ const ITEMS = 3
 // HybridTest is a class as soft.gen generates it with storage=hybrid.
 class HybridTest extends HybridEObjectImpl {
     private _h0 = 0
-    private _name: string = null
+    private _name: string | null = null
     private _count: number = 0
-    private _ref: EObject = null
-    private _items: EList<string> = null
+    private _ref: EObject | null = null
+    private _items: EList<string> | null = null
 
     eStaticClass(): EClass {
         return hybridClass
     }
 
-    getName(): string {
+    getName(): string | null {
         if (this._h0 & 0x1) {
             return this._name
         }
@@ -189,7 +189,7 @@ class HybridTest extends HybridEObjectImpl {
         this.eSetFromID(COUNT, newCount)
     }
 
-    getRef(): EObject {
+    getRef(): EObject | null {
         if (this._h0 & 0x4 && !this._ref?.eIsProxy()) {
             return this._ref
         }
@@ -206,7 +206,7 @@ class HybridTest extends HybridEObjectImpl {
 
     getItems(): EList<string> {
         if (this._h0 & 0x8) {
-            return this._items
+            return this._items!
         }
         const value = this.eBaseGetFromID(ITEMS, true) as EList<string>
         this._items = value
@@ -289,7 +289,7 @@ const nodeClass: EClass = (() => {
 // the container one, parent, read from the container of the object.
 class HybridNode extends HybridEObjectImpl {
     private _h0 = 0
-    private _refs: EObject[] = [null, null, null, null]
+    private _refs: (EObject | null)[] = [null, null, null, null]
 
     eStaticClass(): EClass {
         return nodeClass
@@ -353,7 +353,7 @@ describe("HybridEObjectImpl", () => {
     test("a getter reads the store once", () => {
         const store = new CountingStore()
         const o = newHybrid(store)
-        store.set(o, hybridClass.getEStructuralFeature(NAME), NO_INDEX, "a")
+        store.set(o, hybridClass.getEStructuralFeature(NAME)!, NO_INDEX, "a")
         expect(o.getName()).toBe("a")
         expect(o.getName()).toBe("a")
         expect(store.gets).toBe(1)
@@ -365,7 +365,7 @@ describe("HybridEObjectImpl", () => {
         const store = new CountingStore()
         const o = newHybrid(store)
         o.setCount(3)
-        expect(store.values.get(o).get(hybridClass.getEStructuralFeature(COUNT)), "in the store").toBe(3)
+        expect(store.values.get(o)!.get(hybridClass.getEStructuralFeature(COUNT)!), "in the store").toBe(3)
         expect(o.getCount()).toBe(3)
         o.setCount(4)
         expect(o.getCount(), "the field cleared by the set").toBe(4)
@@ -379,7 +379,7 @@ describe("HybridEObjectImpl", () => {
         const o = newHybrid(store)
         o.setName("a")
         expect(o.getName()).toBe("a")
-        store.values.get(o).set(hybridClass.getEStructuralFeature(NAME), "changed in the store")
+        store.values.get(o)!.set(hybridClass.getEStructuralFeature(NAME)!, "changed in the store")
         expect(o.getName(), "the field until the cache is cleared").toBe("a")
         o.clearCache()
         expect(o.getName()).toBe("changed in the store")
@@ -390,9 +390,9 @@ describe("HybridEObjectImpl", () => {
         const o = newHybrid(store)
         o.setName("a")
         expect(o.getName()).toBe("a")
-        o.eUnset(hybridClass.getEStructuralFeature(NAME))
+        o.eUnset(hybridClass.getEStructuralFeature(NAME)!)
         expect(o.getName(), "the default value of a string").toBeNull()
-        expect(o.eIsSet(hybridClass.getEStructuralFeature(NAME))).toBe(false)
+        expect(o.eIsSet(hybridClass.getEStructuralFeature(NAME)!)).toBe(false)
     })
 
     test("a new store, or a change of caching, clears the fields", () => {
@@ -411,8 +411,8 @@ describe("HybridEObjectImpl", () => {
     test("the reflective methods go through the typed fields", () => {
         const store = new CountingStore()
         const o = newHybrid(store)
-        const name = hybridClass.getEStructuralFeature(NAME)
-        const items = hybridClass.getEStructuralFeature(ITEMS)
+        const name = hybridClass.getEStructuralFeature(NAME)!
+        const items = hybridClass.getEStructuralFeature(ITEMS)!
         o.eSet(name, "b")
         expect(o.getName()).toBe("b")
         expect(o.eGet(name)).toBe("b")
@@ -478,7 +478,7 @@ describe("HybridEObjectImpl", () => {
             ["a", "b"]
         ])
         expect(o.getName()).toBe("b")
-        o.eUnset(hybridClass.getEStructuralFeature(NAME))
+        o.eUnset(hybridClass.getEStructuralFeature(NAME)!)
         expect(notifications.length).toBe(4)
         expect(o.getName()).toBeNull()
     })
@@ -498,7 +498,7 @@ describe("HybridEObjectImpl", () => {
             o.setName("n")
             o.eSet(extra, "e")
             expect(o.getName(), `store ${withStore}`).toBe("n")
-            expect(o.eGet(sub.getEStructuralFeatureFromName("name"))).toBe("n")
+            expect(o.eGet(sub.getEStructuralFeatureFromName("name")!)).toBe("n")
             expect(o.eGet(extra), `store ${withStore}`).toBe("e")
             expect(o.eIsSet(extra)).toBe(true)
             o.eUnset(extra)
@@ -518,12 +518,12 @@ describe("HybridEObjectImpl", () => {
         expect(o.getItems().toArray()).toEqual(["x"])
         o.setName("b")
         expect(o.getName()).toBe("b")
-        expect(store.values.get(o).get(hybridClass.getEStructuralFeature(NAME)), "the store is left").toBe("a")
+        expect(store.values.get(o)!.get(hybridClass.getEStructuralFeature(NAME)!), "the store is left").toBe("a")
     })
 
     test("a list is unset and set reflectively", () => {
         const o = newHybrid(new CountingStore())
-        const items = hybridClass.getEStructuralFeature(ITEMS)
+        const items = hybridClass.getEStructuralFeature(ITEMS)!
         const list = o.getItems()
         list.add("x")
         o.eUnset(items)
@@ -542,7 +542,7 @@ describe("HybridEObjectImpl", () => {
         o.setCache(false)
         o.setName("a")
         expect(o.getName()).toBe("a")
-        store.values.get(o).set(hybridClass.getEStructuralFeature(NAME), "changed in the store")
+        store.values.get(o)!.set(hybridClass.getEStructuralFeature(NAME)!, "changed in the store")
         expect(o.getName(), "the field").toBe("a")
         o.clearCache()
         expect(o.getName()).toBe("changed in the store")
@@ -552,7 +552,7 @@ describe("HybridEObjectImpl", () => {
         for (const withStore of [false, true]) {
             const store = withStore ? new CountingStore() : null
             const [a, b, c] = [newNode(store), newNode(store), newNode(store)]
-            const feature = (name: string) => nodeClass.getEStructuralFeatureFromName(name)
+            const feature = (name: string) => nodeClass.getEStructuralFeatureFromName(name)!
             expect(a.getChild()).toBeNull()
             expect(b.getChild()).toBeNull()
             expect(b.getPeerOf()).toBeNull()
