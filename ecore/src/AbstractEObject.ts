@@ -617,6 +617,11 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
             const oldContainer = this.eInternalContainer()
             const newContainer = isEObjectInternal(newValue) ? newValue : null
             if (newContainer != oldContainer || (newContainer && this.eInternalContainerFeatureID() != featureID)) {
+                // the new container must not be this object or one of its contents, as EMF: a
+                // containment cycle makes eResource() overflow the stack and eAllContents() endless
+                if (newContainer && EcoreUtils.isAncestor(this, newContainer)) {
+                    throw new Error("Recursive containment not allowed")
+                }
                 let notifications: ENotificationChain | null = null
                 if (oldContainer) {
                     notifications = this.eBasicRemoveFromContainer(notifications)
