@@ -39,7 +39,7 @@ import {
 } from "./internal.js"
 
 export class LibraryFactoryImpl extends ecore.EFactoryExt implements LibraryFactory {
-    private static _instance: LibraryFactoryImpl = null
+    private static _instance: LibraryFactoryImpl | null = null
 
     public static getInstance(): LibraryFactoryImpl {
         if (!this._instance) {

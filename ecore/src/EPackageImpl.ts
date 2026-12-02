@@ -72,7 +72,7 @@ export class EPackageImpl extends ENamedElementImpl implements EPackage {
     setEFactoryInstance(newEFactoryInstance: EFactory): void {
         const oldEFactoryInstance = this._eFactoryInstance
         if (newEFactoryInstance != oldEFactoryInstance) {
-            let notifications: ENotificationChain = null
+            let notifications: ENotificationChain | null = null
             if (isEObjectInternal(oldEFactoryInstance)) {
                 notifications = oldEFactoryInstance.eInverseRemove(this, EcoreConstants.EFACTORY__EPACKAGE, notifications)
             }
@@ -86,7 +86,7 @@ export class EPackageImpl extends ENamedElementImpl implements EPackage {
         }
     }
 
-    basicSetEFactoryInstance(newEFactoryInstance: EFactory, msgs: ENotificationChain): ENotificationChain {
+    basicSetEFactoryInstance(newEFactoryInstance: EFactory, msgs: ENotificationChain | null): ENotificationChain | null {
         const oldEFactoryInstance = this._eFactoryInstance
         this._eFactoryInstance = newEFactoryInstance
         let notifications = msgs
@@ -123,9 +123,9 @@ export class EPackageImpl extends ENamedElementImpl implements EPackage {
     }
 
     // get the value of eSuperPackage
-    getESuperPackage(): EPackage {
+    getESuperPackage(): EPackage | null {
         if (this.eContainerFeatureID() == EcoreConstants.EPACKAGE__ESUPER_PACKAGE) {
-            return this.eContainer() as EPackage
+            return this.eContainer() as EPackage | null
         }
         return null
     }
@@ -159,7 +159,7 @@ export class EPackageImpl extends ENamedElementImpl implements EPackage {
     }
 
     // getEClassifier default implementation
-    getEClassifier(name: string): EClassifier {
+    getEClassifier(name: string): EClassifier | null {
         throw new Error("getEClassifier not implemented")
     }
 
@@ -315,7 +315,7 @@ export class EPackageImpl extends ENamedElementImpl implements EPackage {
         }
     }
 
-    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.EPACKAGE__ECLASSIFIERS: {
                 const list = this.getEClassifiers() as ENotifyingList<EClassifier>
@@ -348,7 +348,7 @@ export class EPackageImpl extends ENamedElementImpl implements EPackage {
         }
     }
 
-    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.EPACKAGE__ECLASSIFIERS: {
                 const list = this.getEClassifiers() as ENotifyingList<EClassifier>

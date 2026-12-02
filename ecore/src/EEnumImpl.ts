@@ -51,17 +51,17 @@ export class EEnumImpl extends EDataTypeExt implements EEnum {
     }
 
     // getEEnumLiteralByLiteral default implementation
-    getEEnumLiteralByLiteral(literal: string): EEnumLiteral {
+    getEEnumLiteralByLiteral(literal: string): EEnumLiteral | null {
         throw new Error("getEEnumLiteralByLiteral not implemented")
     }
 
     // getEEnumLiteralByName default implementation
-    getEEnumLiteralByName(name: string): EEnumLiteral {
+    getEEnumLiteralByName(name: string): EEnumLiteral | null {
         throw new Error("getEEnumLiteralByName not implemented")
     }
 
     // getEEnumLiteralByValue default implementation
-    getEEnumLiteralByValue(value: number): EEnumLiteral {
+    getEEnumLiteralByValue(value: number): EEnumLiteral | null {
         throw new Error("getEEnumLiteralByValue not implemented")
     }
 
@@ -147,7 +147,7 @@ export class EEnumImpl extends EDataTypeExt implements EEnum {
         }
     }
 
-    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.EENUM__ELITERALS: {
                 const list = this.getELiterals() as ENotifyingList<EEnumLiteral>
@@ -160,7 +160,7 @@ export class EEnumImpl extends EDataTypeExt implements EEnum {
         }
     }
 
-    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.EENUM__ELITERALS: {
                 const list = this.getELiterals() as ENotifyingList<EEnumLiteral>

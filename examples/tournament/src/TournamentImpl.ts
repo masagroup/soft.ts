@@ -195,8 +195,8 @@ export class TournamentImpl extends NamedElementImpl implements Tournament {
     eBasicInverseRemove(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case TournamentConstants.TOURNAMENT__GROUPS: {
                 const list = this.getGroups() as ecore.ENotifyingList<Group>

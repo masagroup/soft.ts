@@ -158,7 +158,7 @@ export class EPackageExt extends EPackageImpl {
     protected initEReference(
         aReference: EReference,
         aType: EClassifier,
-        aOtherEnd: EReference,
+        aOtherEnd: EReference | null,
         name: string,
         defaultValue: string,
         lowerBound: number,

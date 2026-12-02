@@ -13,7 +13,7 @@ import * as ecore from "@masagroup/ecore"
 import { Child, InheritanceConstants, Parent, getInheritancePackage } from "./internal.js"
 
 export class ParentImpl extends ecore.EObjectImpl implements Parent {
-    protected _child: Child
+    protected _child: Child | null
 
     constructor() {
         super()
@@ -25,15 +25,15 @@ export class ParentImpl extends ecore.EObjectImpl implements Parent {
     }
 
     // get the value of child
-    getChild(): Child {
+    getChild(): Child | null {
         return this._child
     }
 
     // set the value of child
-    setChild(newChild: Child): void {
+    setChild(newChild: Child | null): void {
         const oldChild = this._child
         if (newChild != oldChild) {
-            let notifications: ecore.ENotificationChain = null
+            let notifications: ecore.ENotificationChain | null = null
             if (ecore.isEObjectInternal(oldChild)) {
                 notifications = oldChild.eInverseRemove(
                     this,
@@ -55,7 +55,7 @@ export class ParentImpl extends ecore.EObjectImpl implements Parent {
         }
     }
 
-    basicSetChild(newChild: Child, msgs: ecore.ENotificationChain): ecore.ENotificationChain {
+    basicSetChild(newChild: Child | null, msgs: ecore.ENotificationChain | null): ecore.ENotificationChain | null {
         const oldChild = this._child
         this._child = newChild
         let notifications = msgs
@@ -94,7 +94,7 @@ export class ParentImpl extends ecore.EObjectImpl implements Parent {
     eSetFromID(featureID: number, newValue: any) {
         switch (featureID) {
             case InheritanceConstants.PARENT__CHILD: {
-                this.setChild(newValue as Child)
+                this.setChild(newValue as Child | null)
                 break
             }
             default: {
@@ -129,8 +129,8 @@ export class ParentImpl extends ecore.EObjectImpl implements Parent {
     eBasicInverseAdd(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case InheritanceConstants.PARENT__CHILD: {
                 let msgs = notifications
@@ -142,7 +142,7 @@ export class ParentImpl extends ecore.EObjectImpl implements Parent {
                         msgs
                     )
                 }
-                return this.basicSetChild(otherEnd as Child, msgs)
+                return this.basicSetChild(otherEnd as Child | null, msgs)
             }
             default: {
                 return super.eBasicInverseAdd(otherEnd, featureID, notifications)
@@ -153,8 +153,8 @@ export class ParentImpl extends ecore.EObjectImpl implements Parent {
     eBasicInverseRemove(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case InheritanceConstants.PARENT__CHILD: {
                 return this.basicSetChild(null, notifications)

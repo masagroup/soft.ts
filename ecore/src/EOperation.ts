@@ -13,7 +13,7 @@ import { EClass, EClassifier, EList, EParameter, ETypedElement } from "./interna
 
 export interface EOperation extends ETypedElement {
     // eContainingClass
-    getEContainingClass(): EClass
+    getEContainingClass(): EClass | null
 
     // eParameters
     getEParameters(): EList<EParameter>

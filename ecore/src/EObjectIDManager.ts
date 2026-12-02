@@ -18,7 +18,7 @@ export interface EObjectIDManager {
     setID(object: EObject, newID: any): void
 
     getID(object: EObject): any
-    getEObject(id: any): EObject
+    getEObject(id: any): EObject | null
 
     getDetachedID(object: EObject): any
 }

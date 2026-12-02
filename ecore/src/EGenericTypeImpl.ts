@@ -29,12 +29,12 @@ import {
 } from "./internal.js"
 
 export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
-    protected _eClassifier: EClassifier
-    protected _eLowerBound: EGenericType
+    protected _eClassifier: EClassifier | null
+    protected _eLowerBound: EGenericType | null
     protected _eRawType: EClassifier
     protected _eTypeArguments: EList<EGenericType>
-    protected _eTypeParameter: ETypeParameter
-    protected _eUpperBound: EGenericType
+    protected _eTypeParameter: ETypeParameter | null
+    protected _eUpperBound: EGenericType | null
 
     constructor() {
         super()
@@ -51,10 +51,10 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
     }
 
     // get the value of eClassifier
-    getEClassifier(): EClassifier {
+    getEClassifier(): EClassifier | null {
         if (this._eClassifier != null && this._eClassifier.eIsProxy()) {
             const oldEClassifier = this._eClassifier
-            const newEClassifier = this.eResolveProxy(oldEClassifier) as EClassifier
+            const newEClassifier = this.eResolveProxy(oldEClassifier) as EClassifier | null
             if (newEClassifier != oldEClassifier) {
                 this._eClassifier = newEClassifier
                 if (this.eNotificationRequired()) {
@@ -68,10 +68,10 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
     }
 
     // get the value of eClassifier asynchronously
-    async getEClassifierAsync(): Promise<EClassifier> {
+    async getEClassifierAsync(): Promise<EClassifier | null> {
         if (this._eClassifier != null && this._eClassifier.eIsProxy()) {
             const oldEClassifier = this._eClassifier
-            const newEClassifier = (await this.eResolveProxyAsync(oldEClassifier)) as EClassifier
+            const newEClassifier = (await this.eResolveProxyAsync(oldEClassifier)) as EClassifier | null
             if (newEClassifier != oldEClassifier) {
                 this._eClassifier = newEClassifier
                 if (this.eNotificationRequired()) {
@@ -85,7 +85,7 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
     }
 
     // set the value of eClassifier
-    setEClassifier(newEClassifier: EClassifier): void {
+    setEClassifier(newEClassifier: EClassifier | null): void {
         const oldEClassifier = this._eClassifier
         this._eClassifier = newEClassifier
         if (this.eNotificationRequired()) {
@@ -94,20 +94,20 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
     }
 
     // get the basic value of eClassifier with no proxy resolution
-    basicGetEClassifier(): EClassifier {
+    basicGetEClassifier(): EClassifier | null {
         return this._eClassifier
     }
 
     // get the value of eLowerBound
-    getELowerBound(): EGenericType {
+    getELowerBound(): EGenericType | null {
         return this._eLowerBound
     }
 
     // set the value of eLowerBound
-    setELowerBound(newELowerBound: EGenericType): void {
+    setELowerBound(newELowerBound: EGenericType | null): void {
         const oldELowerBound = this._eLowerBound
         if (newELowerBound != oldELowerBound) {
-            let notifications: ENotificationChain = null
+            let notifications: ENotificationChain | null = null
             if (isEObjectInternal(oldELowerBound)) {
                 notifications = oldELowerBound.eInverseRemove(
                     this,
@@ -129,7 +129,7 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
         }
     }
 
-    basicSetELowerBound(newELowerBound: EGenericType, msgs: ENotificationChain): ENotificationChain {
+    basicSetELowerBound(newELowerBound: EGenericType | null, msgs: ENotificationChain | null): ENotificationChain | null {
         const oldELowerBound = this._eLowerBound
         this._eLowerBound = newELowerBound
         let notifications = msgs
@@ -210,12 +210,12 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
     }
 
     // get the value of eTypeParameter
-    getETypeParameter(): ETypeParameter {
+    getETypeParameter(): ETypeParameter | null {
         return this._eTypeParameter
     }
 
     // set the value of eTypeParameter
-    setETypeParameter(newETypeParameter: ETypeParameter): void {
+    setETypeParameter(newETypeParameter: ETypeParameter | null): void {
         const oldETypeParameter = this._eTypeParameter
         this._eTypeParameter = newETypeParameter
         if (this.eNotificationRequired()) {
@@ -226,15 +226,15 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
     }
 
     // get the value of eUpperBound
-    getEUpperBound(): EGenericType {
+    getEUpperBound(): EGenericType | null {
         return this._eUpperBound
     }
 
     // set the value of eUpperBound
-    setEUpperBound(newEUpperBound: EGenericType): void {
+    setEUpperBound(newEUpperBound: EGenericType | null): void {
         const oldEUpperBound = this._eUpperBound
         if (newEUpperBound != oldEUpperBound) {
-            let notifications: ENotificationChain = null
+            let notifications: ENotificationChain | null = null
             if (isEObjectInternal(oldEUpperBound)) {
                 notifications = oldEUpperBound.eInverseRemove(
                     this,
@@ -256,7 +256,7 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
         }
     }
 
-    basicSetEUpperBound(newEUpperBound: EGenericType, msgs: ENotificationChain): ENotificationChain {
+    basicSetEUpperBound(newEUpperBound: EGenericType | null, msgs: ENotificationChain | null): ENotificationChain | null {
         const oldEUpperBound = this._eUpperBound
         this._eUpperBound = newEUpperBound
         let notifications = msgs
@@ -327,11 +327,11 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
     eSetFromID(featureID: number, newValue: any) {
         switch (featureID) {
             case EcoreConstants.EGENERIC_TYPE__ECLASSIFIER: {
-                this.setEClassifier(newValue as EClassifier)
+                this.setEClassifier(newValue as EClassifier | null)
                 break
             }
             case EcoreConstants.EGENERIC_TYPE__ELOWER_BOUND: {
-                this.setELowerBound(newValue as EGenericType)
+                this.setELowerBound(newValue as EGenericType | null)
                 break
             }
             case EcoreConstants.EGENERIC_TYPE__ETYPE_ARGUMENTS: {
@@ -341,11 +341,11 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
                 break
             }
             case EcoreConstants.EGENERIC_TYPE__ETYPE_PARAMETER: {
-                this.setETypeParameter(newValue as ETypeParameter)
+                this.setETypeParameter(newValue as ETypeParameter | null)
                 break
             }
             case EcoreConstants.EGENERIC_TYPE__EUPPER_BOUND: {
-                this.setEUpperBound(newValue as EGenericType)
+                this.setEUpperBound(newValue as EGenericType | null)
                 break
             }
             default: {
@@ -419,7 +419,7 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
         }
     }
 
-    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.EGENERIC_TYPE__ELOWER_BOUND: {
                 return this.basicSetELowerBound(null, notifications)

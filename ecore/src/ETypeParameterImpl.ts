@@ -106,7 +106,7 @@ export class ETypeParameterImpl extends ENamedElementImpl implements ETypeParame
         }
     }
 
-    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.ETYPE_PARAMETER__EBOUNDS: {
                 const list = this.getEBounds() as ENotifyingList<EGenericType>

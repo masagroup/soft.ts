@@ -28,9 +28,9 @@ export interface Library extends Addressable {
     // branches property
     readonly branches: ecore.EList<Library>
     // parentBranch property
-    parentBranch: Library
+    parentBranch: Library | null
     // people property
     readonly people: ecore.EList<any>
     // proprietary property
-    proprietary: Person
+    proprietary: Person | null
 }

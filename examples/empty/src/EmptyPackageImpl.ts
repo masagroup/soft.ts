@@ -13,7 +13,7 @@ import * as ecore from "@masagroup/ecore"
 import { EmptyConstants, EmptyFactory, EmptyPackage, getEmptyFactory } from "./internal.js"
 
 export class EmptyPackageImpl extends ecore.EPackageExt implements EmptyPackage {
-    private static _instance: EmptyPackageImpl = null
+    private static _instance: EmptyPackageImpl | null = null
 
     public static getInstance(): EmptyPackageImpl {
         if (!this._instance) {

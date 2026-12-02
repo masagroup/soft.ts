@@ -79,20 +79,20 @@ export class EAnnotationImpl extends EModelElementExt implements EAnnotation {
     }
 
     // get the value of eModelElement
-    getEModelElement(): EModelElement {
+    getEModelElement(): EModelElement | null {
         if (this.eContainerFeatureID() == EcoreConstants.EANNOTATION__EMODEL_ELEMENT) {
-            return this.eContainer() as EModelElement
+            return this.eContainer() as EModelElement | null
         }
         return null
     }
 
     // set the value of eModelElement
-    setEModelElement(newEModelElement: EModelElement): void {
+    setEModelElement(newEModelElement: EModelElement | null): void {
         if (
             newEModelElement != this.eInternalContainer() ||
             (newEModelElement != null && this.eContainerFeatureID() != EcoreConstants.EANNOTATION__EMODEL_ELEMENT)
         ) {
-            let notifications: ENotificationChain = null
+            let notifications: ENotificationChain | null = null
             if (this.eInternalContainer() != null) {
                 notifications = this.eBasicRemoveFromContainer(notifications)
             }
@@ -110,7 +110,7 @@ export class EAnnotationImpl extends EModelElementExt implements EAnnotation {
         }
     }
 
-    basicSetEModelElement(newEModelElement: EModelElement, msgs: ENotificationChain): ENotificationChain {
+    basicSetEModelElement(newEModelElement: EModelElement | null, msgs: ENotificationChain | null): ENotificationChain | null {
         return this.eBasicSetContainer(newEModelElement, EcoreConstants.EANNOTATION__EMODEL_ELEMENT, msgs)
     }
 
@@ -202,7 +202,7 @@ export class EAnnotationImpl extends EModelElementExt implements EAnnotation {
                 break
             }
             case EcoreConstants.EANNOTATION__EMODEL_ELEMENT: {
-                this.setEModelElement(newValue as EModelElement)
+                this.setEModelElement(newValue as EModelElement | null)
                 break
             }
             case EcoreConstants.EANNOTATION__REFERENCES: {
@@ -272,14 +272,14 @@ export class EAnnotationImpl extends EModelElementExt implements EAnnotation {
         }
     }
 
-    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.EANNOTATION__EMODEL_ELEMENT: {
                 let msgs = notifications
                 if (this.eContainer() != null) {
                     msgs = this.eBasicRemoveFromContainer(msgs)
                 }
-                return this.basicSetEModelElement(otherEnd as EModelElement, msgs)
+                return this.basicSetEModelElement(otherEnd as EModelElement | null, msgs)
             }
             default: {
                 return super.eBasicInverseAdd(otherEnd, featureID, notifications)
@@ -287,7 +287,7 @@ export class EAnnotationImpl extends EModelElementExt implements EAnnotation {
         }
     }
 
-    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.EANNOTATION__CONTENTS: {
                 const list = this.getContents() as ENotifyingList<EObject>

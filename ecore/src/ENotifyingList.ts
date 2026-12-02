@@ -16,11 +16,11 @@ export interface ENotifyingList<E> extends EList<E> {
 
     getFeatureID(): number
 
-    addWithNotification(e: E, notifications: ENotificationChain): ENotificationChain
+    addWithNotification(e: E, notifications: ENotificationChain | null): ENotificationChain | null
 
-    removeWithNotification(e: E, notifications: ENotificationChain): ENotificationChain
+    removeWithNotification(e: E, notifications: ENotificationChain | null): ENotificationChain | null
 
-    setWithNotification(index: number, e: E, notifications: ENotificationChain): ENotificationChain
+    setWithNotification(index: number, e: E, notifications: ENotificationChain | null): ENotificationChain | null
 }
 
 // EUnsettableList is the list of a many-valued feature, which tells whether the feature is set and

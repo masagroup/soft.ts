@@ -52,9 +52,9 @@ export interface EStore {
 }
 
 export interface EStoreProvider {
-    setEStore(store: EStore): void
+    setEStore(store: EStore | null): void
 
-    getEStore(): EStore
+    getEStore(): EStore | null
 }
 
 export function isEStoreProvider(o: any): o is EStoreProvider {

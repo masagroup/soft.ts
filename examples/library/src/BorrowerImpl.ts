@@ -116,8 +116,8 @@ export class BorrowerImpl extends PersonImpl implements Borrower {
     eBasicInverseAdd(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case LibraryConstants.BORROWER__BORROWED: {
                 const list = this.getBorrowed() as ecore.ENotifyingList<Lendable>
@@ -133,8 +133,8 @@ export class BorrowerImpl extends PersonImpl implements Borrower {
     eBasicInverseRemove(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case LibraryConstants.BORROWER__BORROWED: {
                 const list = this.getBorrowed() as ecore.ENotifyingList<Lendable>

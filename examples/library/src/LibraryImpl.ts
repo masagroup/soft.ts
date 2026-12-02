@@ -29,8 +29,8 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
     protected _branches: ecore.EList<Library>
     protected _employees: ecore.EList<Employee>
     protected _name: string
-    protected _people: ecore.EList<any>
-    protected _proprietary: Person
+    protected _people!: ecore.EList<any>
+    protected _proprietary: Person | null
     protected _stock: ecore.EList<Item>
     protected _writers: ecore.EList<Writer>
 
@@ -120,12 +120,12 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
     }
 
     // get the value of parentBranch
-    get parentBranch(): Library {
+    get parentBranch(): Library | null {
         return this.getParentBranch()
     }
 
     // set the value of parentBranch
-    set parentBranch(newParentBranch: Library) {
+    set parentBranch(newParentBranch: Library | null) {
         this.setParentBranch(newParentBranch)
     }
 
@@ -142,12 +142,12 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
     }
 
     // get the value of proprietary
-    get proprietary(): Person {
+    get proprietary(): Person | null {
         return this.getProprietary()
     }
 
     // set the value of proprietary
-    set proprietary(newProprietary: Person) {
+    set proprietary(newProprietary: Person | null) {
         this.setProprietary(newProprietary)
     }
 
@@ -310,20 +310,20 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
     }
 
     // get the value of parentBranch
-    getParentBranch(): Library {
+    getParentBranch(): Library | null {
         if (this.eContainerFeatureID() == LibraryConstants.LIBRARY__PARENT_BRANCH) {
-            return this.eContainer() as Library
+            return this.eContainer() as Library | null
         }
         return null
     }
 
     // set the value of parentBranch
-    setParentBranch(newParentBranch: Library): void {
+    setParentBranch(newParentBranch: Library | null): void {
         if (
             newParentBranch != this.eInternalContainer() ||
             (newParentBranch != null && this.eContainerFeatureID() != LibraryConstants.LIBRARY__PARENT_BRANCH)
         ) {
-            let notifications: ecore.ENotificationChain = null
+            let notifications: ecore.ENotificationChain | null = null
             if (this.eInternalContainer() != null) {
                 notifications = this.eBasicRemoveFromContainer(notifications)
             }
@@ -351,7 +351,10 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
         }
     }
 
-    basicSetParentBranch(newParentBranch: Library, msgs: ecore.ENotificationChain): ecore.ENotificationChain {
+    basicSetParentBranch(
+        newParentBranch: Library | null,
+        msgs: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         return this.eBasicSetContainer(newParentBranch, LibraryConstants.LIBRARY__PARENT_BRANCH, msgs)
     }
 
@@ -371,15 +374,15 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
     }
 
     // get the value of proprietary
-    getProprietary(): Person {
+    getProprietary(): Person | null {
         return this._proprietary
     }
 
     // set the value of proprietary
-    setProprietary(newProprietary: Person): void {
+    setProprietary(newProprietary: Person | null): void {
         const oldProprietary = this._proprietary
         if (newProprietary != oldProprietary) {
-            let notifications: ecore.ENotificationChain = null
+            let notifications: ecore.ENotificationChain | null = null
             if (ecore.isEObjectInternal(oldProprietary)) {
                 notifications = oldProprietary.eInverseRemove(
                     this,
@@ -401,7 +404,10 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
         }
     }
 
-    basicSetProprietary(newProprietary: Person, msgs: ecore.ENotificationChain): ecore.ENotificationChain {
+    basicSetProprietary(
+        newProprietary: Person | null,
+        msgs: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         const oldProprietary = this._proprietary
         this._proprietary = newProprietary
         let notifications = msgs
@@ -550,7 +556,7 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
                 break
             }
             case LibraryConstants.LIBRARY__PARENT_BRANCH: {
-                this.setParentBranch(newValue as Library)
+                this.setParentBranch(newValue as Library | null)
                 break
             }
             case LibraryConstants.LIBRARY__PEOPLE: {
@@ -560,7 +566,7 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
                 break
             }
             case LibraryConstants.LIBRARY__PROPRIETARY: {
-                this.setProprietary(newValue as Person)
+                this.setProprietary(newValue as Person | null)
                 break
             }
             case LibraryConstants.LIBRARY__STOCK: {
@@ -677,8 +683,8 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
     eBasicInverseAdd(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case LibraryConstants.LIBRARY__BRANCHES: {
                 const list = this.getBranches() as ecore.ENotifyingList<Library>
@@ -690,7 +696,7 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
                 if (this.eContainer() != null) {
                     msgs = this.eBasicRemoveFromContainer(msgs)
                 }
-                return this.basicSetParentBranch(otherEnd as Library, msgs)
+                return this.basicSetParentBranch(otherEnd as Library | null, msgs)
             }
             default: {
                 return super.eBasicInverseAdd(otherEnd, featureID, notifications)
@@ -701,8 +707,8 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
     eBasicInverseRemove(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case LibraryConstants.LIBRARY__BOOKS: {
                 const list = this.getBooks() as ecore.ENotifyingList<Book>

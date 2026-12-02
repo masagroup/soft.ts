@@ -35,9 +35,9 @@ export interface ETypedElement extends ENamedElement {
     isRequired(): boolean
 
     // eType
-    getEType(): EClassifier
-    getETypeAsync(): Promise<EClassifier>
-    setEType(newEType: EClassifier): void
+    getEType(): EClassifier | null
+    getETypeAsync(): Promise<EClassifier | null>
+    setEType(newEType: EClassifier | null): void
     unSetEType(): void
     isSetEType(): boolean
 }

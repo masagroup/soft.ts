@@ -39,9 +39,9 @@ export class EEnumLiteralImpl extends ENamedElementImpl implements EEnumLiteral 
     }
 
     // get the value of eEnum
-    getEEnum(): EEnum {
+    getEEnum(): EEnum | null {
         if (this.eContainerFeatureID() == EcoreConstants.EENUM_LITERAL__EENUM) {
-            return this.eContainer() as EEnum
+            return this.eContainer() as EEnum | null
         }
         return null
     }
@@ -172,7 +172,7 @@ export class EEnumLiteralImpl extends ENamedElementImpl implements EEnumLiteral 
         }
     }
 
-    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.EENUM_LITERAL__EENUM: {
                 let msgs = notifications
@@ -187,7 +187,7 @@ export class EEnumLiteralImpl extends ENamedElementImpl implements EEnumLiteral 
         }
     }
 
-    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.EENUM_LITERAL__EENUM: {
                 return this.eBasicSetContainer(null, EcoreConstants.EENUM_LITERAL__EENUM, notifications)

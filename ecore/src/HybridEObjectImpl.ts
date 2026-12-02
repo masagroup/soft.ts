@@ -56,7 +56,7 @@ export class HybridEObjectImpl extends EStoreEObjectImpl {
         this.eClearFields()
     }
 
-    setEStore(store: EStore): void {
+    setEStore(store: EStore | null): void {
         super.setEStore(store)
         this.eClearFields()
     }

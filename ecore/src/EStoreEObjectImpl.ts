@@ -67,11 +67,11 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
         return this
     }
 
-    getEStore(): EStore {
+    getEStore(): EStore | null {
         return this._store
     }
 
-    setEStore(store: EStore): void {
+    setEStore(store: EStore | null): void {
         this._store = store
     }
 
@@ -174,7 +174,7 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
         return new BasicEObjectMap<any, any>(eClass, this, this.eClass().getFeatureID(feature), reverseFeatureID, feature.isUnsettable())
     }
 
-    eInternalContainer(): EObject {
+    eInternalContainer(): EObject | null {
         this.initializeContainerFromStore()
         return super.eInternalContainer()
     }
@@ -184,7 +184,7 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
         return super.eInternalContainerFeatureID()
     }
 
-    eSetInternalContainer(container: EObject, containerFeatureID: number): void {
+    eSetInternalContainer(container: EObject | null, containerFeatureID: number): void {
         super.eSetInternalContainer(container, containerFeatureID)
         this._containerInitialized = true
         this.setContainerInStore(container, containerFeatureID)

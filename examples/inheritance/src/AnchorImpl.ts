@@ -13,7 +13,7 @@ import * as ecore from "@masagroup/ecore"
 import { Anchor, InheritanceConstants, Linkable, getInheritancePackage } from "./internal.js"
 
 export class AnchorImpl extends ecore.EObjectImpl implements Anchor {
-    protected _linked: Linkable
+    protected _linked: Linkable | null
     protected _linkedESet: boolean = false
 
     constructor() {
@@ -26,10 +26,10 @@ export class AnchorImpl extends ecore.EObjectImpl implements Anchor {
     }
 
     // get the value of linked
-    getLinked(): Linkable {
+    getLinked(): Linkable | null {
         if (this._linked != null && this._linked.eIsProxy()) {
             const oldLinked = this._linked
-            const newLinked = this.eResolveProxy(oldLinked) as Linkable
+            const newLinked = this.eResolveProxy(oldLinked) as Linkable | null
             if (newLinked != oldLinked) {
                 this._linked = newLinked
                 if (this.eNotificationRequired()) {
@@ -49,10 +49,10 @@ export class AnchorImpl extends ecore.EObjectImpl implements Anchor {
     }
 
     // get the value of linked asynchronously
-    async getLinkedAsync(): Promise<Linkable> {
+    async getLinkedAsync(): Promise<Linkable | null> {
         if (this._linked != null && this._linked.eIsProxy()) {
             const oldLinked = this._linked
-            const newLinked = (await this.eResolveProxyAsync(oldLinked)) as Linkable
+            const newLinked = (await this.eResolveProxyAsync(oldLinked)) as Linkable | null
             if (newLinked != oldLinked) {
                 this._linked = newLinked
                 if (this.eNotificationRequired()) {
@@ -72,10 +72,10 @@ export class AnchorImpl extends ecore.EObjectImpl implements Anchor {
     }
 
     // set the value of linked
-    setLinked(newLinked: Linkable): void {
+    setLinked(newLinked: Linkable | null): void {
         const oldLinked = this._linked
         if (newLinked != oldLinked) {
-            let notifications: ecore.ENotificationChain = null
+            let notifications: ecore.ENotificationChain | null = null
             if (ecore.isEObjectInternal(oldLinked)) {
                 notifications = oldLinked.eInverseRemove(
                     this,
@@ -102,7 +102,7 @@ export class AnchorImpl extends ecore.EObjectImpl implements Anchor {
     // unSetLinked unset the value of _linked
     unSetLinked(): void {
         if (this._linked != null) {
-            let notifications: ecore.ENotificationChain = null
+            let notifications: ecore.ENotificationChain | null = null
             if (ecore.isEObjectInternal(this._linked)) {
                 notifications = this._linked.eInverseRemove(
                     this,
@@ -125,11 +125,11 @@ export class AnchorImpl extends ecore.EObjectImpl implements Anchor {
     }
 
     // get the basic value of linked with no proxy resolution
-    basicGetLinked(): Linkable {
+    basicGetLinked(): Linkable | null {
         return this._linked
     }
 
-    basicSetLinked(newLinked: Linkable, msgs: ecore.ENotificationChain): ecore.ENotificationChain {
+    basicSetLinked(newLinked: Linkable | null, msgs: ecore.ENotificationChain | null): ecore.ENotificationChain | null {
         const oldLinked = this._linked
         this._linked = newLinked
         this._linkedESet = true
@@ -151,7 +151,7 @@ export class AnchorImpl extends ecore.EObjectImpl implements Anchor {
         return notifications
     }
 
-    basicUnSetLinked(msgs: ecore.ENotificationChain): ecore.ENotificationChain {
+    basicUnSetLinked(msgs: ecore.ENotificationChain | null): ecore.ENotificationChain | null {
         const oldLinked = this._linked
         let notifications = msgs
         this._linked = null
@@ -202,7 +202,7 @@ export class AnchorImpl extends ecore.EObjectImpl implements Anchor {
     eSetFromID(featureID: number, newValue: any) {
         switch (featureID) {
             case InheritanceConstants.ANCHOR__LINKED: {
-                this.setLinked(newValue as Linkable)
+                this.setLinked(newValue as Linkable | null)
                 break
             }
             default: {
@@ -237,8 +237,8 @@ export class AnchorImpl extends ecore.EObjectImpl implements Anchor {
     eBasicInverseAdd(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case InheritanceConstants.ANCHOR__LINKED: {
                 let msgs = notifications
@@ -250,7 +250,7 @@ export class AnchorImpl extends ecore.EObjectImpl implements Anchor {
                         msgs
                     )
                 }
-                return this.basicSetLinked(otherEnd as Linkable, msgs)
+                return this.basicSetLinked(otherEnd as Linkable | null, msgs)
             }
             default: {
                 return super.eBasicInverseAdd(otherEnd, featureID, notifications)
@@ -261,8 +261,8 @@ export class AnchorImpl extends ecore.EObjectImpl implements Anchor {
     eBasicInverseRemove(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case InheritanceConstants.ANCHOR__LINKED: {
                 return this.basicUnSetLinked(notifications)

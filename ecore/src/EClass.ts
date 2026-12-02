@@ -63,17 +63,17 @@ export interface EClass extends EClassifier {
     getEAllSuperTypes(): EList<EClass>
 
     // eIDAttribute
-    getEIDAttribute(): EAttribute
+    getEIDAttribute(): EAttribute | null
 
     // operations
     isSuperTypeOf(someClass: EClass): boolean
     getFeatureCount(): number
-    getEStructuralFeature(featureID: number): EStructuralFeature
-    getEStructuralFeatureFromName(featureName: string): EStructuralFeature
+    getEStructuralFeature(featureID: number): EStructuralFeature | null
+    getEStructuralFeatureFromName(featureName: string): EStructuralFeature | null
     getFeatureID(feature: EStructuralFeature): number
     getOperationCount(): number
-    getEOperation(operationID: number): EOperation
+    getEOperation(operationID: number): EOperation | null
     getOperationID(operation: EOperation): number
-    getOverride(operation: EOperation): EOperation
+    getOverride(operation: EOperation): EOperation | null
     getFeatureType(feature: EStructuralFeature): EClassifier
 }

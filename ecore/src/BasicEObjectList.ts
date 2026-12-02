@@ -99,11 +99,11 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
                       return this
                   }
 
-                  addWithNotification(o: O, notifications: ENotificationChain): ENotificationChain {
+                  addWithNotification(o: O, notifications: ENotificationChain | null): ENotificationChain | null {
                       return this._delegate.addWithNotification(o, notifications)
                   }
 
-                  removeWithNotification(o: O, notifications: ENotificationChain): ENotificationChain {
+                  removeWithNotification(o: O, notifications: ENotificationChain | null): ENotificationChain | null {
                       const index = this._delegate._v.indexOf(o)
                       if (index != -1) {
                           const old = this._delegate.performRemove(index)
@@ -112,7 +112,7 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
                       return notifications
                   }
 
-                  setWithNotification(index: number, o: O, notifications: ENotificationChain): ENotificationChain {
+                  setWithNotification(index: number, o: O, notifications: ENotificationChain | null): ENotificationChain | null {
                       return this._delegate.setWithNotification(index, o, notifications)
                   }
 
@@ -204,7 +204,7 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
         return this._inverseFeatureID
     }
 
-    inverseAdd(o: O, notifications: ENotificationChain): ENotificationChain {
+    inverseAdd(o: O, notifications: ENotificationChain | null): ENotificationChain | null {
         checkSameImplementation(this._owner, o)
         const internal = this.forceCast<EObjectInternal>(o)
         if (internal != null && this._owner != null && this._inverse) {
@@ -217,7 +217,7 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
         return notifications
     }
 
-    inverseRemove(o: O, notifications: ENotificationChain): ENotificationChain {
+    inverseRemove(o: O, notifications: ENotificationChain | null): ENotificationChain | null {
         const internal = this.forceCast<EObjectInternal>(o)
         if (internal != null && this._owner != null && this._inverse) {
             if (this._opposite) {
@@ -237,7 +237,7 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
         const resolved = this.resolveProxy(object)
         if (resolved != object) {
             this.performSet(index, resolved)
-            let notifications: ENotificationChain = null
+            let notifications: ENotificationChain | null = null
             if (this._containment) {
                 notifications = this.inverseRemove(object, notifications)
                 const resolvedInternal = this.forceCast<EObjectInternal>(resolved)

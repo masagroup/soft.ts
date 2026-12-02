@@ -18,5 +18,5 @@ export interface DocumentRoot extends ecore.EObject {
     // xSISchemaLocation property
     readonly xSISchemaLocation: ecore.EMap<string, string>
     // library property
-    library: Library
+    library: Library | null
 }

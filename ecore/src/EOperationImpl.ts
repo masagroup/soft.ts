@@ -44,9 +44,9 @@ export class EOperationImpl extends ETypedElementExt implements EOperation {
     }
 
     // get the value of eContainingClass
-    getEContainingClass(): EClass {
+    getEContainingClass(): EClass | null {
         if (this.eContainerFeatureID() == EcoreConstants.EOPERATION__ECONTAINING_CLASS) {
-            return this.eContainer() as EClass
+            return this.eContainer() as EClass | null
         }
         return null
     }
@@ -228,7 +228,7 @@ export class EOperationImpl extends ETypedElementExt implements EOperation {
         }
     }
 
-    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.EOPERATION__ECONTAINING_CLASS: {
                 let msgs = notifications
@@ -248,7 +248,7 @@ export class EOperationImpl extends ETypedElementExt implements EOperation {
         }
     }
 
-    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.EOPERATION__ECONTAINING_CLASS: {
                 return this.eBasicSetContainer(null, EcoreConstants.EOPERATION__ECONTAINING_CLASS, notifications)

@@ -24,9 +24,9 @@ export interface EReference extends EStructuralFeature {
     setResolveProxies(newIsResolveProxies: boolean): void
 
     // eOpposite
-    getEOpposite(): EReference
-    getEOppositeAsync(): Promise<EReference>
-    setEOpposite(newEOpposite: EReference): void
+    getEOpposite(): EReference | null
+    getEOppositeAsync(): Promise<EReference | null>
+    setEOpposite(newEOpposite: EReference | null): void
 
     // eReferenceType
     getEReferenceType(): EClass

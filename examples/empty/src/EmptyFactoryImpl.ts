@@ -13,7 +13,7 @@ import * as ecore from "@masagroup/ecore"
 import { EmptyFactory } from "./internal.js"
 
 export class EmptyFactoryImpl extends ecore.EFactoryExt implements EmptyFactory {
-    private static _instance: EmptyFactoryImpl = null
+    private static _instance: EmptyFactoryImpl | null = null
 
     public static getInstance(): EmptyFactoryImpl {
         if (!this._instance) {

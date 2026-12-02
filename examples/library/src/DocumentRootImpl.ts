@@ -13,7 +13,7 @@ import * as ecore from "@masagroup/ecore"
 import { DocumentRoot, Library, LibraryConstants, getLibraryPackage } from "./internal.js"
 
 export class DocumentRootImpl extends ecore.EObjectImpl implements DocumentRoot {
-    protected _library: Library
+    protected _library: Library | null
     protected _xMLNSPrefixMap: ecore.EMap<string, string>
     protected _xSISchemaLocation: ecore.EMap<string, string>
 
@@ -29,12 +29,12 @@ export class DocumentRootImpl extends ecore.EObjectImpl implements DocumentRoot 
     }
 
     // get the value of library
-    get library(): Library {
+    get library(): Library | null {
         return this.getLibrary()
     }
 
     // set the value of library
-    set library(newLibrary: Library) {
+    set library(newLibrary: Library | null) {
         this.setLibrary(newLibrary)
     }
 
@@ -63,15 +63,15 @@ export class DocumentRootImpl extends ecore.EObjectImpl implements DocumentRoot 
     }
 
     // get the value of library
-    getLibrary(): Library {
+    getLibrary(): Library | null {
         return this._library
     }
 
     // set the value of library
-    setLibrary(newLibrary: Library): void {
+    setLibrary(newLibrary: Library | null): void {
         const oldLibrary = this._library
         if (newLibrary != oldLibrary) {
-            let notifications: ecore.ENotificationChain = null
+            let notifications: ecore.ENotificationChain | null = null
             if (ecore.isEObjectInternal(oldLibrary)) {
                 notifications = oldLibrary.eInverseRemove(
                     this,
@@ -93,7 +93,10 @@ export class DocumentRootImpl extends ecore.EObjectImpl implements DocumentRoot 
         }
     }
 
-    basicSetLibrary(newLibrary: Library, msgs: ecore.ENotificationChain): ecore.ENotificationChain {
+    basicSetLibrary(
+        newLibrary: Library | null,
+        msgs: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         const oldLibrary = this._library
         this._library = newLibrary
         let notifications = msgs
@@ -180,7 +183,7 @@ export class DocumentRootImpl extends ecore.EObjectImpl implements DocumentRoot 
     eSetFromID(featureID: number, newValue: any) {
         switch (featureID) {
             case LibraryConstants.DOCUMENT_ROOT__LIBRARY: {
-                this.setLibrary(newValue as Library)
+                this.setLibrary(newValue as Library | null)
                 break
             }
             case LibraryConstants.DOCUMENT_ROOT__XMLNS_PREFIX_MAP: {
@@ -241,8 +244,8 @@ export class DocumentRootImpl extends ecore.EObjectImpl implements DocumentRoot 
     eBasicInverseRemove(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case LibraryConstants.DOCUMENT_ROOT__LIBRARY: {
                 return this.basicSetLibrary(null, notifications)

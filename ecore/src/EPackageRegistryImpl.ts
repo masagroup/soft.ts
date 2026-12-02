@@ -43,7 +43,7 @@ export class EPackageRegistryImpl implements EPackageRegistry {
         this._packages.delete(pack.getNsURI())
     }
 
-    getPackage(nsURI: string): EPackage {
+    getPackage(nsURI: string): EPackage | null {
         const p = this._packages.get(nsURI)
         if (p) {
             return p
@@ -74,7 +74,7 @@ export class EPackageRegistryImpl implements EPackageRegistry {
         this.removeFactory(factoryNsURI(factory))
     }
 
-    getFactory(nsURI: string): EFactory {
+    getFactory(nsURI: string): EFactory | null {
         const f = this._factories?.get(nsURI)
         if (f) {
             return f

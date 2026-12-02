@@ -18,7 +18,7 @@ export class BookImpl extends CirculatingItemImpl implements Book {
     protected _categoryESet: boolean = false
     protected _indexes: ecore.EMap<string, number>
     protected _pages: number
-    protected _tableOfContents: ecore.EList<string>
+    protected _tableOfContents!: ecore.EList<string>
     protected _title: string
 
     constructor() {
@@ -148,7 +148,7 @@ export class BookImpl extends CirculatingItemImpl implements Book {
     setAuthor(newAuthor: Writer): void {
         const oldAuthor = this._author
         if (newAuthor != oldAuthor) {
-            let notifications: ecore.ENotificationChain = null
+            let notifications: ecore.ENotificationChain | null = null
             if (ecore.isEObjectInternal(oldAuthor)) {
                 notifications = oldAuthor.eInverseRemove(
                     this,
@@ -175,7 +175,7 @@ export class BookImpl extends CirculatingItemImpl implements Book {
         return this._author
     }
 
-    basicSetAuthor(newAuthor: Writer, msgs: ecore.ENotificationChain): ecore.ENotificationChain {
+    basicSetAuthor(newAuthor: Writer, msgs: ecore.ENotificationChain | null): ecore.ENotificationChain | null {
         const oldAuthor = this._author
         this._author = newAuthor
         let notifications = msgs
@@ -444,8 +444,8 @@ export class BookImpl extends CirculatingItemImpl implements Book {
     eBasicInverseAdd(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case LibraryConstants.BOOK__AUTHOR: {
                 let msgs = notifications
@@ -468,8 +468,8 @@ export class BookImpl extends CirculatingItemImpl implements Book {
     eBasicInverseRemove(
         otherEnd: ecore.EObject,
         featureID: number,
-        notifications: ecore.ENotificationChain
-    ): ecore.ENotificationChain {
+        notifications: ecore.ENotificationChain | null
+    ): ecore.ENotificationChain | null {
         switch (featureID) {
             case LibraryConstants.BOOK__AUTHOR: {
                 return this.basicSetAuthor(null, notifications)

@@ -13,14 +13,14 @@ import * as ecore from "@masagroup/ecore"
 import { TournamentConstants, TournamentFactory, TournamentPackage, getTournamentFactory } from "./internal.js"
 
 export class TournamentPackageImpl extends ecore.EPackageExt implements TournamentPackage {
-    private static _instance: TournamentPackageImpl = null
-    private _groupClass: ecore.EClass
-    private _matchClass: ecore.EClass
-    private _namedElementClass: ecore.EClass
-    private _teamClass: ecore.EClass
-    private _tournamentClass: ecore.EClass
+    private static _instance: TournamentPackageImpl | null = null
+    private _groupClass!: ecore.EClass
+    private _matchClass!: ecore.EClass
+    private _namedElementClass!: ecore.EClass
+    private _teamClass!: ecore.EClass
+    private _tournamentClass!: ecore.EClass
 
-    private _matchKindType: ecore.EEnum
+    private _matchKindType!: ecore.EEnum
 
     public static getInstance(): TournamentPackageImpl {
         if (!this._instance) {

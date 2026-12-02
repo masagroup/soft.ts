@@ -53,7 +53,7 @@ export class EModelElementExt extends EModelElementImpl {
         return null
     }
 
-    eObjectForFragmentSegment(uriFragmentSegment: string): EObject {
+    eObjectForFragmentSegment(uriFragmentSegment: string): EObject | null {
         if (uriFragmentSegment && uriFragmentSegment.length > 0) {
             // Is the first character a special character, i.e., something other than '@'?
             const firstCharacter = uriFragmentSegment.charAt(0)

@@ -13,7 +13,7 @@ import * as ecore from "@masagroup/ecore"
 import { Employee, LibraryConstants, PersonImpl, getLibraryPackage } from "./internal.js"
 
 export class EmployeeImpl extends PersonImpl implements Employee {
-    protected _manager: Employee
+    protected _manager: Employee | null
 
     constructor() {
         super()
@@ -25,20 +25,20 @@ export class EmployeeImpl extends PersonImpl implements Employee {
     }
 
     // get the value of manager
-    get manager(): Employee {
+    get manager(): Employee | null {
         return this.getManager()
     }
 
     // set the value of manager
-    set manager(newManager: Employee) {
+    set manager(newManager: Employee | null) {
         this.setManager(newManager)
     }
 
     // get the value of manager
-    getManager(): Employee {
+    getManager(): Employee | null {
         if (this._manager != null && this._manager.eIsProxy()) {
             const oldManager = this._manager
-            const newManager = this.eResolveProxy(oldManager) as Employee
+            const newManager = this.eResolveProxy(oldManager) as Employee | null
             if (newManager != oldManager) {
                 this._manager = newManager
                 if (this.eNotificationRequired()) {
@@ -58,10 +58,10 @@ export class EmployeeImpl extends PersonImpl implements Employee {
     }
 
     // get the value of manager asynchronously
-    async getManagerAsync(): Promise<Employee> {
+    async getManagerAsync(): Promise<Employee | null> {
         if (this._manager != null && this._manager.eIsProxy()) {
             const oldManager = this._manager
-            const newManager = (await this.eResolveProxyAsync(oldManager)) as Employee
+            const newManager = (await this.eResolveProxyAsync(oldManager)) as Employee | null
             if (newManager != oldManager) {
                 this._manager = newManager
                 if (this.eNotificationRequired()) {
@@ -81,7 +81,7 @@ export class EmployeeImpl extends PersonImpl implements Employee {
     }
 
     // set the value of manager
-    setManager(newManager: Employee): void {
+    setManager(newManager: Employee | null): void {
         const oldManager = this._manager
         this._manager = newManager
         if (this.eNotificationRequired()) {
@@ -98,7 +98,7 @@ export class EmployeeImpl extends PersonImpl implements Employee {
     }
 
     // get the basic value of manager with no proxy resolution
-    basicGetManager(): Employee {
+    basicGetManager(): Employee | null {
         return this._manager
     }
 
@@ -126,7 +126,7 @@ export class EmployeeImpl extends PersonImpl implements Employee {
     eSetFromID(featureID: number, newValue: any) {
         switch (featureID) {
             case LibraryConstants.EMPLOYEE__MANAGER: {
-                this.setManager(newValue as Employee)
+                this.setManager(newValue as Employee | null)
                 break
             }
             default: {

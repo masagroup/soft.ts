@@ -62,9 +62,9 @@ export class EClassifierImpl extends ENamedElementImpl implements EClassifier {
     }
 
     // get the value of ePackage
-    getEPackage(): EPackage {
+    getEPackage(): EPackage | null {
         if (this.eContainerFeatureID() == EcoreConstants.ECLASSIFIER__EPACKAGE) {
-            return this.eContainer() as EPackage
+            return this.eContainer() as EPackage | null
         }
         return null
     }
@@ -241,7 +241,7 @@ export class EClassifierImpl extends ENamedElementImpl implements EClassifier {
         }
     }
 
-    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.ECLASSIFIER__EPACKAGE: {
                 let msgs = notifications
@@ -256,7 +256,7 @@ export class EClassifierImpl extends ENamedElementImpl implements EClassifier {
         }
     }
 
-    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.ECLASSIFIER__EPACKAGE: {
                 return this.eBasicSetContainer(null, EcoreConstants.ECLASSIFIER__EPACKAGE, notifications)

@@ -40,7 +40,7 @@ export class EClassImpl extends EClassifierExt implements EClass {
     protected _eAttributes: EList<EAttribute>
     protected _eContainmentFeatures: EList<EStructuralFeature>
     protected _eCrossReferenceFeatures: EList<EStructuralFeature>
-    protected _eIDAttribute: EAttribute
+    protected _eIDAttribute: EAttribute | null
     protected _eOperations: EList<EOperation>
     protected _eReferences: EList<EReference>
     protected _eStructuralFeatures: EList<EStructuralFeature>
@@ -204,13 +204,13 @@ export class EClassImpl extends EClassifierExt implements EClass {
     }
 
     // get the value of eIDAttribute
-    getEIDAttribute(): EAttribute {
+    getEIDAttribute(): EAttribute | null {
         this.initEIDAttribute()
         return this._eIDAttribute
     }
 
     // set the value of eIDAttribute
-    setEIDAttribute(newEIDAttribute: EAttribute) {
+    setEIDAttribute(newEIDAttribute: EAttribute | null) {
         this._eIDAttribute = newEIDAttribute
     }
 
@@ -301,17 +301,17 @@ export class EClassImpl extends EClassifierExt implements EClass {
     }
 
     // getEOperation default implementation
-    getEOperation(operationID: number): EOperation {
+    getEOperation(operationID: number): EOperation | null {
         throw new Error("getEOperation not implemented")
     }
 
     // getEStructuralFeature default implementation
-    getEStructuralFeature(featureID: number): EStructuralFeature {
+    getEStructuralFeature(featureID: number): EStructuralFeature | null {
         throw new Error("getEStructuralFeature not implemented")
     }
 
     // getEStructuralFeatureFromName default implementation
-    getEStructuralFeatureFromName(featureName: string): EStructuralFeature {
+    getEStructuralFeatureFromName(featureName: string): EStructuralFeature | null {
         throw new Error("getEStructuralFeatureFromName not implemented")
     }
 
@@ -341,7 +341,7 @@ export class EClassImpl extends EClassifierExt implements EClass {
     }
 
     // getOverride default implementation
-    getOverride(operation: EOperation): EOperation {
+    getOverride(operation: EOperation): EOperation | null {
         throw new Error("getOverride not implemented")
     }
 
@@ -729,7 +729,7 @@ export class EClassImpl extends EClassifierExt implements EClass {
         }
     }
 
-    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.ECLASS__EOPERATIONS: {
                 const list = this.getEOperations() as ENotifyingList<EOperation>
@@ -747,7 +747,7 @@ export class EClassImpl extends EClassifierExt implements EClass {
         }
     }
 
-    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain): ENotificationChain {
+    eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
         switch (featureID) {
             case EcoreConstants.ECLASS__EOPERATIONS: {
                 const list = this.getEOperations() as ENotifyingList<EOperation>

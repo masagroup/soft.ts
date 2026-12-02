@@ -16,5 +16,5 @@ export interface EModelElement extends EObject {
     getEAnnotations(): EList<EAnnotation>
 
     // operations
-    getEAnnotation(source: string): EAnnotation
+    getEAnnotation(source: string): EAnnotation | null
 }
