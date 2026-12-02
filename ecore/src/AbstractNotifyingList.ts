@@ -22,6 +22,29 @@ import {
     NotificationChain
 } from "./internal.js"
 
+// the notification of a change of a list, a class of its own: a class expression in
+// createNotification made a new class at each notification, which V8 could not optimize
+class ListNotification<E> extends AbstractNotification {
+    private _list: AbstractNotifyingList<E>
+
+    constructor(list: AbstractNotifyingList<E>, eventType: EventType, oldValue: any, newValue: any, position: number) {
+        super(eventType, oldValue, newValue, position)
+        this._list = list
+    }
+
+    getFeature(): EStructuralFeature | null {
+        return this._list.getFeature()
+    }
+
+    getFeatureID(): number {
+        return this._list.getFeatureID()
+    }
+
+    getNotifier(): ENotifier {
+        return this._list.getNotifier()
+    }
+}
+
 export abstract class AbstractNotifyingList<E> extends BasicEList<E> implements ENotifyingList<E>, EUnsettableList<E> {
     // _isSet tells whether the list of an unsettable feature changed since it was created or unset
     protected _isSet: boolean = false
@@ -230,23 +253,7 @@ export abstract class AbstractNotifyingList<E> extends BasicEList<E> implements 
     }
 
     protected createNotification(eventType: EventType, oldValue: any, newValue: any, position: number = -1): AbstractNotification {
-        return new (class extends AbstractNotification {
-            constructor(private list: AbstractNotifyingList<E>) {
-                super(eventType, oldValue, newValue, position)
-            }
-
-            getFeature(): EStructuralFeature | null {
-                return this.list.getFeature()
-            }
-
-            getFeatureID(): number {
-                return this.list.getFeatureID()
-            }
-
-            getNotifier(): ENotifier {
-                return this.list.getNotifier()
-            }
-        })(this)
+        return new ListNotification(this, eventType, oldValue, newValue, position)
     }
 
     protected createAndAddNotification(
