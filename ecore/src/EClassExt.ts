@@ -260,7 +260,8 @@ export class EClassExt extends EClassImpl implements EClassSubClasses {
         // inherited ones included, so that eContents / eCrossReferences visit inherited references
         const containments: EStructuralFeature[] = []
         const crossreferences: EStructuralFeature[] = []
-        // built by initEAllStructuralFeatures, unless the class is among its own super types
+        // built by initEAllStructuralFeatures, even in a cycle of super types: only a super type
+        // being built reads as having no features
         for (const eFeature of this._eAllStructuralFeatures!) {
             if (isEReference(eFeature)) {
                 if (eFeature.isContainment()) {
