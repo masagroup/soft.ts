@@ -9,6 +9,21 @@
 
 import { Collection, EList, getNonDuplicates } from "./internal.js"
 
+// the iterator of a list, a class of its own: a class expression in [Symbol.iterator] made a new
+// class at each iteration, which V8 could not optimize
+class EListIterator<E> implements Iterator<E> {
+    private _cursor = 0
+    private _list: AbstractEList<E>
+
+    constructor(list: AbstractEList<E>) {
+        this._list = list
+    }
+
+    next(): IteratorResult<E> {
+        return this._cursor < this._list.size() ? { value: this._list.get(this._cursor++), done: false } : { value: undefined, done: true }
+    }
+}
+
 export abstract class AbstractEList<E> implements EList<E> {
     protected _isUnique: boolean
 
@@ -137,20 +152,7 @@ export abstract class AbstractEList<E> implements EList<E> {
     abstract toArray(): E[]
 
     [Symbol.iterator](): Iterator<E> {
-        return new (class implements Iterator<E> {
-            private _cursor: number
-            private _list: AbstractEList<E>
-            constructor(list: AbstractEList<E>) {
-                this._cursor = 0
-                this._list = list
-            }
-
-            next(value?: any): IteratorResult<E> {
-                return this._cursor++ < this._list.size()
-                    ? { value: this._list.get(this._cursor - 1), done: false }
-                    : { value: undefined, done: true }
-            }
-        })(this)
+        return new EListIterator(this)
     }
 
     protected abstract doGet(index: number): E

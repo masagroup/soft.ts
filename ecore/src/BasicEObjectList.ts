@@ -27,6 +27,98 @@ import {
 } from "./internal.js"
 
 export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O> implements EObjectList<O>, ENotifyingList<O> {
+    // the unresolved view of a list with proxies: a static class, made once, which reads the
+    // private members of its list
+    private static readonly UnResolvedList = class<T extends EObject>
+        extends AbstractEList<T>
+        implements EObjectList<T>, ENotifyingList<T>
+    {
+        constructor(private _delegate: BasicEObjectList<T>) {
+            super(true)
+        }
+
+        getNotifier(): ENotifier {
+            return this._delegate.getNotifier()
+        }
+
+        getFeature(): EStructuralFeature | null {
+            return this._delegate.getFeature()
+        }
+
+        getFeatureID(): number {
+            return this._delegate.getFeatureID()
+        }
+
+        getUnResolvedList(): EList<T> {
+            return this
+        }
+
+        addWithNotification(o: T, notifications: ENotificationChain | null): ENotificationChain | null {
+            return this._delegate.addWithNotification(o, notifications)
+        }
+
+        removeWithNotification(o: T, notifications: ENotificationChain | null): ENotificationChain | null {
+            const index = this._delegate._v.indexOf(o)
+            if (index != -1) {
+                const old = this._delegate.performRemove(index)
+                return this._delegate.createAndAddNotification(notifications, EventType.REMOVE, old, null, index)
+            }
+            return notifications
+        }
+
+        setWithNotification(index: number, o: T, notifications: ENotificationChain | null): ENotificationChain | null {
+            return this._delegate.setWithNotification(index, o, notifications)
+        }
+
+        size(): number {
+            return this._delegate.size()
+        }
+
+        toArray(): T[] {
+            return this._delegate._v
+        }
+
+        indexOf(o: T): number {
+            return this._delegate._v.indexOf(o)
+        }
+
+        removeAt(index: number): T {
+            return this._delegate.removeAt(index)
+        }
+
+        moveTo(from: number, to: number): T {
+            return this._delegate.moveTo(from, to)
+        }
+
+        clear(): void {
+            this._delegate.clear()
+        }
+
+        protected doGet(index: number): T {
+            return this._delegate._v[index]
+        }
+
+        protected doAdd(o: T): void {
+            this._delegate.add(o)
+        }
+
+        protected doAddAll(c: Collection<T>): boolean {
+            return this._delegate.addAll(c)
+        }
+
+        protected doInsert(index: number, o: T): void {
+            this._delegate.insert(index, o)
+        }
+
+        protected doInsertAll(index: number, c: Collection<T>): boolean {
+            return this._delegate.insertAll(index, c)
+        }
+
+        protected doSet(index: number, o: T): T {
+            return this._delegate.doSet(index, o)
+        }
+    }
+
     private _owner: EObjectInternal
     private _featureID: number
     private _inverseFeatureID: number
@@ -78,94 +170,7 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
     // getUnResolvedList returns a view of the list whose elements are not resolved: it reads and
     // changes the elements of this list.
     getUnResolvedList(): EList<O> {
-        return this._proxies
-            ? new (class extends AbstractEList<O> implements EObjectList<O>, ENotifyingList<O> {
-                  constructor(private _delegate: BasicEObjectList<O>) {
-                      super(true)
-                  }
-
-                  getNotifier(): ENotifier {
-                      return this._delegate.getNotifier()
-                  }
-
-                  getFeature(): EStructuralFeature | null {
-                      return this._delegate.getFeature()
-                  }
-
-                  getFeatureID(): number {
-                      return this._delegate.getFeatureID()
-                  }
-
-                  getUnResolvedList(): EList<O> {
-                      return this
-                  }
-
-                  addWithNotification(o: O, notifications: ENotificationChain | null): ENotificationChain | null {
-                      return this._delegate.addWithNotification(o, notifications)
-                  }
-
-                  removeWithNotification(o: O, notifications: ENotificationChain | null): ENotificationChain | null {
-                      const index = this._delegate._v.indexOf(o)
-                      if (index != -1) {
-                          const old = this._delegate.performRemove(index)
-                          return this._delegate.createAndAddNotification(notifications, EventType.REMOVE, old, null, index)
-                      }
-                      return notifications
-                  }
-
-                  setWithNotification(index: number, o: O, notifications: ENotificationChain | null): ENotificationChain | null {
-                      return this._delegate.setWithNotification(index, o, notifications)
-                  }
-
-                  size(): number {
-                      return this._delegate.size()
-                  }
-
-                  toArray(): O[] {
-                      return this._delegate._v
-                  }
-
-                  indexOf(o: O): number {
-                      return this._delegate._v.indexOf(o)
-                  }
-
-                  removeAt(index: number): O {
-                      return this._delegate.removeAt(index)
-                  }
-
-                  moveTo(from: number, to: number): O {
-                      return this._delegate.moveTo(from, to)
-                  }
-
-                  clear(): void {
-                      this._delegate.clear()
-                  }
-
-                  protected doGet(index: number): O {
-                      return this._delegate._v[index]
-                  }
-
-                  protected doAdd(o: O): void {
-                      this._delegate.add(o)
-                  }
-
-                  protected doAddAll(c: Collection<O>): boolean {
-                      return this._delegate.addAll(c)
-                  }
-
-                  protected doInsert(index: number, o: O): void {
-                      this._delegate.insert(index, o)
-                  }
-
-                  protected doInsertAll(index: number, c: Collection<O>): boolean {
-                      return this._delegate.insertAll(index, c)
-                  }
-
-                  protected doSet(index: number, o: O): O {
-                      return this._delegate.doSet(index, o)
-                  }
-              })(this)
-            : this
+        return this._proxies ? new BasicEObjectList.UnResolvedList<O>(this) : this
     }
 
     indexOf(o: O): number {
