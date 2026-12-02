@@ -19,7 +19,7 @@ import {
 import { NamedElementImpl, getFactory } from "./internal.js";
 
 export class TeamImpl extends NamedElementImpl implements Team {
-  protected _group: Group;
+  protected _group: Group | null;
 
   constructor() {
     super();
@@ -55,7 +55,7 @@ export class TeamImpl extends NamedElementImpl implements Team {
         }
       }
     }
-    return this._group;
+    return this._group!;
   }
 
   // get the value of group asynchronously
@@ -78,11 +78,11 @@ export class TeamImpl extends NamedElementImpl implements Team {
         }
       }
     }
-    return this._group;
+    return this._group!;
   }
 
   // set the value of group
-  setGroup(newGroup: Group): void {
+  setGroup(newGroup: Group | null): void {
     ecore.checkSameImplementation(this, newGroup);
     const oldGroup = this._group;
     if (newGroup != oldGroup) {
@@ -114,11 +114,11 @@ export class TeamImpl extends NamedElementImpl implements Team {
 
   // get the basic value of group with no proxy resolution
   basicGetGroup(): Group {
-    return this._group;
+    return this._group!;
   }
 
   basicSetGroup(
-    newGroup: Group,
+    newGroup: Group | null,
     msgs: ecore.ENotificationChain | null,
   ): ecore.ENotificationChain | null {
     const oldGroup = this._group;

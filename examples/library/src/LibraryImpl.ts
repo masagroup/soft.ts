@@ -24,15 +24,15 @@ import {
 
 export class LibraryImpl extends ecore.EObjectImpl implements Library {
     protected _address: string
-    protected _books: ecore.EList<Book>
-    protected _borrowers: ecore.EList<Borrower>
-    protected _branches: ecore.EList<Library>
-    protected _employees: ecore.EList<Employee>
+    protected _books: ecore.EList<Book> | null
+    protected _borrowers: ecore.EList<Borrower> | null
+    protected _branches: ecore.EList<Library> | null
+    protected _employees: ecore.EList<Employee> | null
     protected _name: string
-    protected _people!: ecore.EList<any>
+    protected _people!: ecore.EList<any> | null
     protected _proprietary: Person | null
-    protected _stock: ecore.EList<Item>
-    protected _writers: ecore.EList<Writer>
+    protected _stock: ecore.EList<Item> | null
+    protected _writers: ecore.EList<Writer> | null
 
     constructor() {
         super()
@@ -363,7 +363,7 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
         if (this._people == null) {
             this._people = null
         }
-        return this._people
+        return this._people!
     }
 
     // set the value of people
@@ -645,16 +645,16 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
                 return this._address != ""
             }
             case LibraryConstants.LIBRARY__BOOKS: {
-                return this._books && !this._books.isEmpty()
+                return this._books != null && !this._books.isEmpty()
             }
             case LibraryConstants.LIBRARY__BORROWERS: {
-                return this._borrowers && !this._borrowers.isEmpty()
+                return this._borrowers != null && !this._borrowers.isEmpty()
             }
             case LibraryConstants.LIBRARY__BRANCHES: {
-                return this._branches && !this._branches.isEmpty()
+                return this._branches != null && !this._branches.isEmpty()
             }
             case LibraryConstants.LIBRARY__EMPLOYEES: {
-                return this._employees && !this._employees.isEmpty()
+                return this._employees != null && !this._employees.isEmpty()
             }
             case LibraryConstants.LIBRARY__NAME: {
                 return this._name != ""
@@ -663,16 +663,16 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
                 return this.getParentBranch() != null
             }
             case LibraryConstants.LIBRARY__PEOPLE: {
-                return this._people && !this._people.isEmpty()
+                return this._people != null && !this._people.isEmpty()
             }
             case LibraryConstants.LIBRARY__PROPRIETARY: {
                 return this._proprietary != null
             }
             case LibraryConstants.LIBRARY__STOCK: {
-                return this._stock && !this._stock.isEmpty()
+                return this._stock != null && !this._stock.isEmpty()
             }
             case LibraryConstants.LIBRARY__WRITERS: {
-                return this._writers && !this._writers.isEmpty()
+                return this._writers != null && !this._writers.isEmpty()
             }
             default: {
                 return super.eIsSetFromID(featureID)

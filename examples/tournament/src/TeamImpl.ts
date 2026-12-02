@@ -13,7 +13,7 @@ import * as ecore from "@masagroup/ecore"
 import { Group, NamedElementImpl, Team, TournamentConstants, getTournamentPackage } from "./internal.js"
 
 export class TeamImpl extends NamedElementImpl implements Team {
-    protected _group: Group
+    protected _group: Group | null
 
     constructor() {
         super()
@@ -44,7 +44,7 @@ export class TeamImpl extends NamedElementImpl implements Team {
                 }
             }
         }
-        return this._group
+        return this._group!
     }
 
     // get the value of group asynchronously
@@ -67,11 +67,11 @@ export class TeamImpl extends NamedElementImpl implements Team {
                 }
             }
         }
-        return this._group
+        return this._group!
     }
 
     // set the value of group
-    setGroup(newGroup: Group): void {
+    setGroup(newGroup: Group | null): void {
         const oldGroup = this._group
         if (newGroup != oldGroup) {
             let notifications: ecore.ENotificationChain | null = null
@@ -98,10 +98,10 @@ export class TeamImpl extends NamedElementImpl implements Team {
 
     // get the basic value of group with no proxy resolution
     basicGetGroup(): Group {
-        return this._group
+        return this._group!
     }
 
-    basicSetGroup(newGroup: Group, msgs: ecore.ENotificationChain | null): ecore.ENotificationChain | null {
+    basicSetGroup(newGroup: Group | null, msgs: ecore.ENotificationChain | null): ecore.ENotificationChain | null {
         const oldGroup = this._group
         this._group = newGroup
         let notifications = msgs

@@ -67,7 +67,7 @@ describe("TeamImpl", () => {
     const mockURI = new ecore.URI("test:///uri");
     const mockResolved = mock<GroupInternal>();
     const resolved = instance(mockResolved);
-    when(mockResolved.eProxyURI()).thenReturn(null);
+    when(mockResolved.eProxyURI()).thenReturn(null!);
     when(mockResource.eResourceSet()).thenReturn(resourceSet);
     when(mockResourceSet.getEObject(mockURI, true)).thenReturn(resolved);
     when(mockValue.eIsProxy()).thenReturn(true);
@@ -87,7 +87,7 @@ describe("TeamImpl", () => {
     const mockValue = mock<GroupInternal>();
     const value = instance(mockValue);
     when(mockValue.eClass()).thenReturn(getTournamentPackage().getGroup());
-    when(mockValue.eStaticClass()).thenReturn(null);
+    when(mockValue.eStaticClass()).thenReturn(null!);
     when(
       mockValue.eInverseAdd(o, TournamentConstants.GROUP__TEAMS, null),
     ).thenReturn(null);
@@ -106,9 +106,9 @@ describe("TeamImpl", () => {
     reset(mockAdapter);
     reset(mockValue);
     when(mockOther.eClass()).thenReturn(getTournamentPackage().getGroup());
-    when(mockOther.eStaticClass()).thenReturn(null);
+    when(mockOther.eStaticClass()).thenReturn(null!);
     when(mockValue.eClass()).thenReturn(getTournamentPackage().getGroup());
-    when(mockValue.eStaticClass()).thenReturn(null);
+    when(mockValue.eStaticClass()).thenReturn(null!);
     when(
       mockValue.eInverseRemove(o, TournamentConstants.GROUP__TEAMS, null),
     ).thenReturn(null);
@@ -170,7 +170,7 @@ describe("TeamImpl", () => {
       const mockValue = mock<GroupInternal>();
       const value = instance(mockValue);
       when(mockValue.eClass()).thenReturn(getTournamentPackage().getGroup());
-      when(mockValue.eStaticClass()).thenReturn(null);
+      when(mockValue.eStaticClass()).thenReturn(null!);
       when(
         mockValue.eInverseAdd(o, TournamentConstants.GROUP__TEAMS, null),
       ).thenReturn(null);
@@ -209,8 +209,8 @@ describe("TeamImpl", () => {
     {
       const mockValue = mock<GroupInternal>();
       const value = instance(mockValue);
-      when(mockValue.eClass()).thenReturn(null);
-      when(mockValue.eStaticClass()).thenReturn(null);
+      when(mockValue.eClass()).thenReturn(null!);
+      when(mockValue.eStaticClass()).thenReturn(null!);
       when(mockValue.eIsProxy()).thenReturn(false);
       o.eBasicInverseAdd(value, TournamentConstants.TEAM__GROUP, null);
       expect(o.getGroup()).toBe(value);

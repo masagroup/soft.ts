@@ -13,7 +13,7 @@ import * as ecore from "@masagroup/ecore"
 import { Borrower, Lendable, LibraryConstants, PersonImpl, getLibraryPackage } from "./internal.js"
 
 export class BorrowerImpl extends PersonImpl implements Borrower {
-    protected _borrowed: ecore.EList<Lendable>
+    protected _borrowed: ecore.EList<Lendable> | null
 
     constructor() {
         super()
@@ -105,7 +105,7 @@ export class BorrowerImpl extends PersonImpl implements Borrower {
     eIsSetFromID(featureID: number): boolean {
         switch (featureID) {
             case LibraryConstants.BORROWER__BORROWED: {
-                return this._borrowed && !this._borrowed.isEmpty()
+                return this._borrowed != null && !this._borrowed.isEmpty()
             }
             default: {
                 return super.eIsSetFromID(featureID)

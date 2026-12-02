@@ -13,12 +13,12 @@ import * as ecore from "@masagroup/ecore"
 import { Book, BookCategory, CirculatingItemImpl, LibraryConstants, Writer, getLibraryPackage } from "./internal.js"
 
 export class BookImpl extends CirculatingItemImpl implements Book {
-    protected _author: Writer
+    protected _author: Writer | null
     protected _category: BookCategory
     protected _categoryESet: boolean = false
-    protected _indexes: ecore.EMap<string, number>
+    protected _indexes: ecore.EMap<string, number> | null
     protected _pages: number
-    protected _tableOfContents!: ecore.EList<string>
+    protected _tableOfContents!: ecore.EList<string> | null
     protected _title: string
 
     constructor() {
@@ -118,7 +118,7 @@ export class BookImpl extends CirculatingItemImpl implements Book {
                 }
             }
         }
-        return this._author
+        return this._author!
     }
 
     // get the value of author asynchronously
@@ -141,11 +141,11 @@ export class BookImpl extends CirculatingItemImpl implements Book {
                 }
             }
         }
-        return this._author
+        return this._author!
     }
 
     // set the value of author
-    setAuthor(newAuthor: Writer): void {
+    setAuthor(newAuthor: Writer | null): void {
         const oldAuthor = this._author
         if (newAuthor != oldAuthor) {
             let notifications: ecore.ENotificationChain | null = null
@@ -172,10 +172,10 @@ export class BookImpl extends CirculatingItemImpl implements Book {
 
     // get the basic value of author with no proxy resolution
     basicGetAuthor(): Writer {
-        return this._author
+        return this._author!
     }
 
-    basicSetAuthor(newAuthor: Writer, msgs: ecore.ENotificationChain | null): ecore.ENotificationChain | null {
+    basicSetAuthor(newAuthor: Writer | null, msgs: ecore.ENotificationChain | null): ecore.ENotificationChain | null {
         const oldAuthor = this._author
         this._author = newAuthor
         let notifications = msgs
@@ -424,13 +424,13 @@ export class BookImpl extends CirculatingItemImpl implements Book {
                 return this._categoryESet
             }
             case LibraryConstants.BOOK__INDEXES: {
-                return this._indexes && !this._indexes.isEmpty()
+                return this._indexes != null && !this._indexes.isEmpty()
             }
             case LibraryConstants.BOOK__PAGES: {
                 return this._pages != 100
             }
             case LibraryConstants.BOOK__TABLE_OF_CONTENTS: {
-                return this._tableOfContents && !this._tableOfContents.isEmpty()
+                return this._tableOfContents != null && !this._tableOfContents.isEmpty()
             }
             case LibraryConstants.BOOK__TITLE: {
                 return this._title != ""

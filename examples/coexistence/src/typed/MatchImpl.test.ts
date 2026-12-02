@@ -89,7 +89,7 @@ describe("MatchImpl", () => {
     const mockURI = new ecore.URI("test:///uri");
     const mockResolved = mock<GroupInternal>();
     const resolved = instance(mockResolved);
-    when(mockResolved.eProxyURI()).thenReturn(null);
+    when(mockResolved.eProxyURI()).thenReturn(null!);
     when(mockResource.eResourceSet()).thenReturn(resourceSet);
     when(mockResourceSet.getEObject(mockURI, true)).thenReturn(resolved);
     when(mockValue.eIsProxy()).thenReturn(true);
@@ -151,7 +151,7 @@ describe("MatchImpl", () => {
     const mockURI = new ecore.URI("test:///uri");
     const mockResolved = mock<TeamInternal>();
     const resolved = instance(mockResolved);
-    when(mockResolved.eProxyURI()).thenReturn(null);
+    when(mockResolved.eProxyURI()).thenReturn(null!);
     when(mockResource.eResourceSet()).thenReturn(resourceSet);
     when(mockResourceSet.getEObject(mockURI, true)).thenReturn(resolved);
     when(mockValue.eIsProxy()).thenReturn(true);
@@ -213,7 +213,7 @@ describe("MatchImpl", () => {
     const mockURI = new ecore.URI("test:///uri");
     const mockResolved = mock<TeamInternal>();
     const resolved = instance(mockResolved);
-    when(mockResolved.eProxyURI()).thenReturn(null);
+    when(mockResolved.eProxyURI()).thenReturn(null!);
     when(mockResource.eResourceSet()).thenReturn(resourceSet);
     when(mockResourceSet.getEObject(mockURI, true)).thenReturn(resolved);
     when(mockValue.eIsProxy()).thenReturn(true);
