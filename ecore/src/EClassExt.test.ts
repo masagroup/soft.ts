@@ -36,6 +36,27 @@ describe("EClassExt", () => {
         }
     })
 
+    // like EMF, the derived references are containment and cross reference features
+    test("features subsets include the derived references", () => {
+        const f = getEcoreFactory()
+        const library = f.createEClass()
+        const newReference = (name: string, containment: boolean, derived: boolean) => {
+            const r = f.createEReference()
+            r.setName(name)
+            r.setEType(library)
+            r.setContainment(containment)
+            r.setDerived(derived)
+            library.getEStructuralFeatures().add(r)
+            return r
+        }
+        const items = newReference("items", true, false)
+        const books = newReference("books", true, true)
+        const favorites = newReference("favorites", false, false)
+        const featured = newReference("featured", false, true)
+        expect(library.getEContainmentFeatures().toArray()).toEqual([items, books])
+        expect(library.getECrossReferenceFeatures().toArray()).toEqual([favorites, featured])
+    })
+
     test("instance", () => {
         const eClass = new EClassExt()
         eClass.setName("eClass")

@@ -265,13 +265,9 @@ export class EClassExt extends EClassImpl implements EClassSubClasses {
         for (const eFeature of this._eAllStructuralFeatures!) {
             if (isEReference(eFeature)) {
                 if (eFeature.isContainment()) {
-                    if (!eFeature.isDerived()) {
-                        containments.push(eFeature)
-                    }
+                    containments.push(eFeature)
                 } else if (!eFeature.isContainer()) {
-                    if (!eFeature.isDerived()) {
-                        crossreferences.push(eFeature)
-                    }
+                    crossreferences.push(eFeature)
                 }
             }
         }
