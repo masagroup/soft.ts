@@ -205,7 +205,8 @@ export class BinaryEncoder implements EEncoder {
                 const objectIDManager = this._resource.getObjectIDManager()
                 if (this._isIDAttributeEncoded && objectIDManager) {
                     const id = objectIDManager.getID(eObject)
-                    if (id) {
+                    // an object without id has none: 0 and "" are ids (soft.go tests id != nil)
+                    if (id !== undefined && id !== null) {
                         this.encodeNumber(-1)
                         this.encodeAny(id)
                     }

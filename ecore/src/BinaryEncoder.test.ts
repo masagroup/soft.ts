@@ -16,6 +16,8 @@ import {
     BinaryOptions,
     EAttribute,
     EClass,
+    EList,
+    EObject,
     EPackage,
     EPackageRegistryImpl,
     EResource,
@@ -23,6 +25,7 @@ import {
     EResourceSetImpl,
     getEcoreFactory,
     getEcorePackage,
+    IncrementalIDManager,
     URI,
     uriToFilePath,
     UUIDManager,
@@ -95,6 +98,47 @@ describe("BinaryEncoder", () => {
         const expected = fs.readFileSync(uriToFilePath(expectedURI)).toString()
         const result = Buffer.from(r.unwrap()).toString()
         expect(result).toBe(expected)
+    })
+
+    // The id 0 of an incremental id manager is an id like the others: it is encoded and decoded back.
+    test("incrementalIDZero", () => {
+        const factory = getEcoreFactory()
+        const ePackage = factory.createEPackage()
+        ePackage.setName("ids")
+        ePackage.setNsURI("http://ids")
+        ePackage.setEFactoryInstance(factory.createEFactory())
+        const node = factory.createEClass()
+        node.setName("Node")
+        ePackage.getEClassifiers().add(node)
+        const children = factory.createEReference()
+        children.setName("children")
+        children.setEType(node)
+        children.setContainment(true)
+        children.setUpperBound(-1)
+        node.getEStructuralFeatures().add(children)
+
+        const newResource = () => {
+            const rs = new EResourceSetImpl()
+            rs.getPackageRegistry().registerPackage(ePackage)
+            const r = rs.createResource(new URI("ids.bin"))
+            r.setObjectIDManager(new IncrementalIDManager())
+            return r
+        }
+        const ids = (r: EResource) => [...r.eAllContents()].map((o) => r.getObjectIDManager()!.getID(o))
+
+        const r = newResource()
+        const root = ePackage.getEFactoryInstance().create(node)
+        r.eContents().add(root)
+        const l = root.eGet(children) as EList<EObject>
+        l.add(ePackage.getEFactoryInstance().create(node))
+        l.add(ePackage.getEFactoryInstance().create(node))
+        expect(ids(r)).toEqual([0, 1, 2])
+
+        const bytes = new BinaryEncoder(r, new Map<string, any>([[BinaryOptions.BINARY_OPTION_ID_ATTRIBUTE, true]])).encode(r)
+        expect(bytes.isOk()).toBeTruthy()
+        const r2 = newResource()
+        expect(new BinaryDecoder(r2).decode(bytes.unwrap()).isOk()).toBeTruthy()
+        expect(ids(r2)).toEqual([0, 1, 2])
     })
 
     // The objects of another resource, or contained by an object of another resource, are encoded
