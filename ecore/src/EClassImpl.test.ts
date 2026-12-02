@@ -189,11 +189,11 @@ describe("EClassImpl", () => {
     })
     test("getFeatureID", () => {
         const o = new EClassImpl()
-        expect(() => o.getFeatureID(null)).toThrow(Error)
+        expect(() => o.getFeatureID(null!)).toThrow(Error)
     })
     test("getFeatureType", () => {
         const o = new EClassImpl()
-        expect(() => o.getFeatureType(null)).toThrow(Error)
+        expect(() => o.getFeatureType(null!)).toThrow(Error)
     })
     test("getOperationCount", () => {
         const o = new EClassImpl()
@@ -201,15 +201,15 @@ describe("EClassImpl", () => {
     })
     test("getOperationID", () => {
         const o = new EClassImpl()
-        expect(() => o.getOperationID(null)).toThrow(Error)
+        expect(() => o.getOperationID(null!)).toThrow(Error)
     })
     test("getOverride", () => {
         const o = new EClassImpl()
-        expect(() => o.getOverride(null)).toThrow(Error)
+        expect(() => o.getOverride(null!)).toThrow(Error)
     })
     test("isSuperTypeOf", () => {
         const o = new EClassImpl()
-        expect(() => o.isSuperTypeOf(null)).toThrow(Error)
+        expect(() => o.isSuperTypeOf(null!)).toThrow(Error)
     })
 
     test("eGetFromID", () => {
@@ -332,8 +332,8 @@ describe("EClassImpl", () => {
             const mockValue = mock<EOperationInternal>()
             const value = instance(mockValue)
             const l = new ImmutableEList<EOperation>([value])
-            when(mockValue.eClass()).thenReturn(null)
-            when(mockValue.eStaticClass()).thenReturn(null)
+            when(mockValue.eClass()).thenReturn(null!)
+            when(mockValue.eStaticClass()).thenReturn(null!)
             when(mockValue.eInverseAdd(o, EcoreConstants.EOPERATION__ECONTAINING_CLASS, anything())).thenReturn(null)
 
             // set list with new contents
@@ -341,8 +341,8 @@ describe("EClassImpl", () => {
             // checks
             expect(o.getEOperations().size()).toBe(1)
             expect(o.getEOperations().get(0)).toBe(value)
-            when(mockValue.eClass()).thenReturn(null)
-            when(mockValue.eStaticClass()).thenReturn(null)
+            when(mockValue.eClass()).thenReturn(null!)
+            when(mockValue.eStaticClass()).thenReturn(null!)
             verify(mockValue.eInverseAdd(o, EcoreConstants.EOPERATION__ECONTAINING_CLASS, anything())).once()
         }
 
@@ -351,8 +351,8 @@ describe("EClassImpl", () => {
             const mockValue = mock<EStructuralFeatureInternal>()
             const value = instance(mockValue)
             const l = new ImmutableEList<EStructuralFeature>([value])
-            when(mockValue.eClass()).thenReturn(null)
-            when(mockValue.eStaticClass()).thenReturn(null)
+            when(mockValue.eClass()).thenReturn(null!)
+            when(mockValue.eStaticClass()).thenReturn(null!)
             when(mockValue.eInverseAdd(o, EcoreConstants.ESTRUCTURAL_FEATURE__ECONTAINING_CLASS, anything())).thenReturn(null)
 
             // set list with new contents
@@ -360,8 +360,8 @@ describe("EClassImpl", () => {
             // checks
             expect(o.getEStructuralFeatures().size()).toBe(1)
             expect(o.getEStructuralFeatures().get(0)).toBe(value)
-            when(mockValue.eClass()).thenReturn(null)
-            when(mockValue.eStaticClass()).thenReturn(null)
+            when(mockValue.eClass()).thenReturn(null!)
+            when(mockValue.eStaticClass()).thenReturn(null!)
             verify(mockValue.eInverseAdd(o, EcoreConstants.ESTRUCTURAL_FEATURE__ECONTAINING_CLASS, anything())).once()
         }
 
@@ -371,16 +371,16 @@ describe("EClassImpl", () => {
             const value = instance(mockValue)
             const l = new ImmutableEList<EClass>([value])
             when(mockValue.eIsProxy()).thenReturn(false)
-            when(mockValue.eClass()).thenReturn(null)
-            when(mockValue.eStaticClass()).thenReturn(null)
+            when(mockValue.eClass()).thenReturn(null!)
+            when(mockValue.eStaticClass()).thenReturn(null!)
 
             // set list with new contents
             o.eSetFromID(EcoreConstants.ECLASS__ESUPER_TYPES, l)
             // checks
             expect(o.getESuperTypes().size()).toBe(1)
             expect(o.getESuperTypes().get(0)).toBe(value)
-            when(mockValue.eClass()).thenReturn(null)
-            when(mockValue.eStaticClass()).thenReturn(null)
+            when(mockValue.eClass()).thenReturn(null!)
+            when(mockValue.eStaticClass()).thenReturn(null!)
         }
 
         {
@@ -450,17 +450,17 @@ describe("EClassImpl", () => {
 
     test("eInvokeFromID", () => {
         const o = new EClassImpl()
-        expect(() => o.eInvokeFromID(-1, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_EOPERATION_EINT, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_ESTRUCTURAL_FEATURE_EINT, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_ESTRUCTURAL_FEATURE_ESTRING, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_FEATURE_COUNT, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_FEATURE_ID_ESTRUCTURALFEATURE, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_FEATURE_TYPE_ESTRUCTURALFEATURE, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_OPERATION_COUNT, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_OPERATION_ID_EOPERATION, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_OVERRIDE_EOPERATION, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__IS_SUPER_TYPE_OF_ECLASS, null)).toThrow(Error)
+        expect(() => o.eInvokeFromID(-1, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_EOPERATION_EINT, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_ESTRUCTURAL_FEATURE_EINT, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_ESTRUCTURAL_FEATURE_ESTRING, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_FEATURE_COUNT, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_FEATURE_ID_ESTRUCTURALFEATURE, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_FEATURE_TYPE_ESTRUCTURALFEATURE, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_OPERATION_COUNT, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_OPERATION_ID_EOPERATION, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__GET_OVERRIDE_EOPERATION, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.ECLASS__IS_SUPER_TYPE_OF_ECLASS, null!)).toThrow(Error)
     })
 
     test("eBasicInverseAdd", () => {
@@ -499,8 +499,8 @@ describe("EClassImpl", () => {
             // initialize list with a mock object
             const mockValue = mock<EOperationInternal>()
             const value = instance(mockValue)
-            when(mockValue.eClass()).thenReturn(null)
-            when(mockValue.eStaticClass()).thenReturn(null)
+            when(mockValue.eClass()).thenReturn(null!)
+            when(mockValue.eStaticClass()).thenReturn(null!)
             when(mockValue.eInverseAdd(o, EcoreConstants.EOPERATION__ECONTAINING_CLASS, anything())).thenReturn(null)
 
             o.getEOperations().add(value)
@@ -515,8 +515,8 @@ describe("EClassImpl", () => {
             // initialize list with a mock object
             const mockValue = mock<EStructuralFeatureInternal>()
             const value = instance(mockValue)
-            when(mockValue.eClass()).thenReturn(null)
-            when(mockValue.eStaticClass()).thenReturn(null)
+            when(mockValue.eClass()).thenReturn(null!)
+            when(mockValue.eStaticClass()).thenReturn(null!)
             when(mockValue.eInverseAdd(o, EcoreConstants.ESTRUCTURAL_FEATURE__ECONTAINING_CLASS, anything())).thenReturn(null)
 
             o.getEStructuralFeatures().add(value)

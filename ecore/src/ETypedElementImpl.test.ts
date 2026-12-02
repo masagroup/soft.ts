@@ -64,7 +64,7 @@ describe("ETypedElementImpl", () => {
         const mockURI = new URI("test:///uri")
         const mockResolved = mock<EClassifierInternal>()
         const resolved = instance(mockResolved)
-        when(mockResolved.eProxyURI()).thenReturn(null)
+        when(mockResolved.eProxyURI()).thenReturn(null!)
         when(mockResource.eResourceSet()).thenReturn(resourceSet)
         when(mockResourceSet.getEObject(mockURI, true)).thenReturn(resolved)
         when(mockValue.eIsProxy()).thenReturn(true)

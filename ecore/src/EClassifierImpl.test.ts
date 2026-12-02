@@ -145,7 +145,7 @@ describe("EClassifierImpl", () => {
 
     test("isInstance", () => {
         const o = new EClassifierImpl()
-        expect(() => o.isInstance(null)).toThrow(Error)
+        expect(() => o.isInstance(null!)).toThrow(Error)
     })
 
     test("eGetFromID", () => {
@@ -218,8 +218,8 @@ describe("EClassifierImpl", () => {
 
     test("eInvokeFromID", () => {
         const o = new EClassifierImpl()
-        expect(() => o.eInvokeFromID(-1, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.ECLASSIFIER__IS_INSTANCE_EJAVAOBJECT, null)).toThrow(Error)
+        expect(() => o.eInvokeFromID(-1, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.ECLASSIFIER__IS_INSTANCE_EJAVAOBJECT, null!)).toThrow(Error)
     })
 
     test("eBasicInverseAdd", () => {
@@ -234,8 +234,8 @@ describe("EClassifierImpl", () => {
         {
             const mockValue = mock<EPackageInternal>()
             const value = instance(mockValue)
-            when(mockValue.eClass()).thenReturn(null)
-            when(mockValue.eStaticClass()).thenReturn(null)
+            when(mockValue.eClass()).thenReturn(null!)
+            when(mockValue.eStaticClass()).thenReturn(null!)
             when(mockValue.eResource()).thenReturn(null)
             when(mockValue.eIsProxy()).thenReturn(false)
             o.eBasicInverseAdd(value, EcoreConstants.ECLASSIFIER__EPACKAGE, null)

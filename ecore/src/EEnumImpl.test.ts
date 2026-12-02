@@ -71,8 +71,8 @@ describe("EEnumImpl", () => {
             const mockValue = mock<EEnumLiteralInternal>()
             const value = instance(mockValue)
             const l = new ImmutableEList<EEnumLiteral>([value])
-            when(mockValue.eClass()).thenReturn(null)
-            when(mockValue.eStaticClass()).thenReturn(null)
+            when(mockValue.eClass()).thenReturn(null!)
+            when(mockValue.eStaticClass()).thenReturn(null!)
             when(mockValue.eInverseAdd(o, EcoreConstants.EENUM_LITERAL__EENUM, anything())).thenReturn(null)
 
             // set list with new contents
@@ -80,8 +80,8 @@ describe("EEnumImpl", () => {
             // checks
             expect(o.getELiterals().size()).toBe(1)
             expect(o.getELiterals().get(0)).toBe(value)
-            when(mockValue.eClass()).thenReturn(null)
-            when(mockValue.eStaticClass()).thenReturn(null)
+            when(mockValue.eClass()).thenReturn(null!)
+            when(mockValue.eStaticClass()).thenReturn(null!)
             verify(mockValue.eInverseAdd(o, EcoreConstants.EENUM_LITERAL__EENUM, anything())).once()
         }
     })
@@ -106,10 +106,10 @@ describe("EEnumImpl", () => {
 
     test("eInvokeFromID", () => {
         const o = new EEnumImpl()
-        expect(() => o.eInvokeFromID(-1, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.EENUM__GET_EENUM_LITERAL_BY_LITERAL_ESTRING, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.EENUM__GET_EENUM_LITERAL_EINT, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.EENUM__GET_EENUM_LITERAL_ESTRING, null)).toThrow(Error)
+        expect(() => o.eInvokeFromID(-1, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.EENUM__GET_EENUM_LITERAL_BY_LITERAL_ESTRING, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.EENUM__GET_EENUM_LITERAL_EINT, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.EENUM__GET_EENUM_LITERAL_ESTRING, null!)).toThrow(Error)
     })
 
     test("eBasicInverseAdd", () => {
@@ -142,8 +142,8 @@ describe("EEnumImpl", () => {
             // initialize list with a mock object
             const mockValue = mock<EEnumLiteralInternal>()
             const value = instance(mockValue)
-            when(mockValue.eClass()).thenReturn(null)
-            when(mockValue.eStaticClass()).thenReturn(null)
+            when(mockValue.eClass()).thenReturn(null!)
+            when(mockValue.eStaticClass()).thenReturn(null!)
             when(mockValue.eInverseAdd(o, EcoreConstants.EENUM_LITERAL__EENUM, anything())).thenReturn(null)
 
             o.getELiterals().add(value)

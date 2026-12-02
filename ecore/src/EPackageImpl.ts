@@ -29,9 +29,9 @@ import {
 } from "./internal.js"
 
 export class EPackageImpl extends ENamedElementImpl implements EPackage {
-    protected _eClassifiers: EList<EClassifier>
-    protected _eFactoryInstance: EFactory
-    protected _eSubPackages: EList<EPackage>
+    protected _eClassifiers: EList<EClassifier> | null
+    protected _eFactoryInstance: EFactory | null
+    protected _eSubPackages: EList<EPackage> | null
     protected _nsPrefix: string
     protected _nsURI: string
 
@@ -65,11 +65,11 @@ export class EPackageImpl extends ENamedElementImpl implements EPackage {
 
     // get the value of eFactoryInstance
     getEFactoryInstance(): EFactory {
-        return this._eFactoryInstance
+        return this._eFactoryInstance!
     }
 
     // set the value of eFactoryInstance
-    setEFactoryInstance(newEFactoryInstance: EFactory): void {
+    setEFactoryInstance(newEFactoryInstance: EFactory | null): void {
         const oldEFactoryInstance = this._eFactoryInstance
         if (newEFactoryInstance != oldEFactoryInstance) {
             let notifications: ENotificationChain | null = null
@@ -86,7 +86,7 @@ export class EPackageImpl extends ENamedElementImpl implements EPackage {
         }
     }
 
-    basicSetEFactoryInstance(newEFactoryInstance: EFactory, msgs: ENotificationChain | null): ENotificationChain | null {
+    basicSetEFactoryInstance(newEFactoryInstance: EFactory | null, msgs: ENotificationChain | null): ENotificationChain | null {
         const oldEFactoryInstance = this._eFactoryInstance
         this._eFactoryInstance = newEFactoryInstance
         let notifications = msgs
@@ -281,13 +281,13 @@ export class EPackageImpl extends ENamedElementImpl implements EPackage {
     eIsSetFromID(featureID: number): boolean {
         switch (featureID) {
             case EcoreConstants.EPACKAGE__ECLASSIFIERS: {
-                return this._eClassifiers && !this._eClassifiers.isEmpty()
+                return this._eClassifiers != null && !this._eClassifiers.isEmpty()
             }
             case EcoreConstants.EPACKAGE__EFACTORY_INSTANCE: {
                 return this._eFactoryInstance != null
             }
             case EcoreConstants.EPACKAGE__ESUB_PACKAGES: {
-                return this._eSubPackages && !this._eSubPackages.isEmpty()
+                return this._eSubPackages != null && !this._eSubPackages.isEmpty()
             }
             case EcoreConstants.EPACKAGE__ESUPER_PACKAGE: {
                 return this.getESuperPackage() != null

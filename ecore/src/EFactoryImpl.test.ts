@@ -62,7 +62,7 @@ describe("EFactoryImpl", () => {
 
         // set value
         when(mockValue.eClass()).thenReturn(getEcorePackage().getEPackage())
-        when(mockValue.eStaticClass()).thenReturn(null)
+        when(mockValue.eStaticClass()).thenReturn(null!)
         when(mockValue.eInverseAdd(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, null)).thenReturn(null)
         when(mockValue.eResource()).thenReturn(resource)
         o.setEPackage(value)
@@ -88,9 +88,9 @@ describe("EFactoryImpl", () => {
         reset(mockValue)
         reset(mockResource)
         when(mockValue.eClass()).thenReturn(getEcorePackage().getEPackage())
-        when(mockValue.eStaticClass()).thenReturn(null)
+        when(mockValue.eStaticClass()).thenReturn(null!)
         when(mockOther.eClass()).thenReturn(getEcorePackage().getEPackage())
-        when(mockOther.eStaticClass()).thenReturn(null)
+        when(mockOther.eStaticClass()).thenReturn(null!)
         when(mockValue.eInverseRemove(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, null)).thenReturn(null)
         when(mockValue.eResource()).thenReturn(resource)
         when(mockOther.eInverseAdd(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, null)).thenReturn(null)
@@ -140,15 +140,15 @@ describe("EFactoryImpl", () => {
 
     test("convertToString", () => {
         const o = new EFactoryImpl()
-        expect(() => o.convertToString(null, null)).toThrow(Error)
+        expect(() => o.convertToString(null!, null!)).toThrow(Error)
     })
     test("create", () => {
         const o = new EFactoryImpl()
-        expect(() => o.create(null)).toThrow(Error)
+        expect(() => o.create(null!)).toThrow(Error)
     })
     test("createFromString", () => {
         const o = new EFactoryImpl()
-        expect(() => o.createFromString(null, "")).toThrow(Error)
+        expect(() => o.createFromString(null!, "")).toThrow(Error)
     })
 
     test("eGetFromID", () => {
@@ -164,7 +164,7 @@ describe("EFactoryImpl", () => {
             const mockValue = mock<EPackageInternal>()
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(getEcorePackage().getEPackage())
-            when(mockValue.eStaticClass()).thenReturn(null)
+            when(mockValue.eStaticClass()).thenReturn(null!)
             when(mockValue.eIsProxy()).thenReturn(false)
             when(mockValue.eResource()).thenReturn(null)
             when(mockValue.eInverseAdd(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, null)).thenReturn(null)
@@ -193,10 +193,10 @@ describe("EFactoryImpl", () => {
 
     test("eInvokeFromID", () => {
         const o = new EFactoryImpl()
-        expect(() => o.eInvokeFromID(-1, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.EFACTORY__CONVERT_TO_STRING_EDATATYPE_EJAVAOBJECT, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.EFACTORY__CREATE_ECLASS, null)).toThrow(Error)
-        expect(() => o.eInvokeFromID(EcoreConstants.EFACTORY__CREATE_FROM_STRING_EDATATYPE_ESTRING, null)).toThrow(Error)
+        expect(() => o.eInvokeFromID(-1, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.EFACTORY__CONVERT_TO_STRING_EDATATYPE_EJAVAOBJECT, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.EFACTORY__CREATE_ECLASS, null!)).toThrow(Error)
+        expect(() => o.eInvokeFromID(EcoreConstants.EFACTORY__CREATE_FROM_STRING_EDATATYPE_ESTRING, null!)).toThrow(Error)
     })
 
     test("eBasicInverseAdd", () => {
@@ -211,8 +211,8 @@ describe("EFactoryImpl", () => {
         {
             const mockValue = mock<EPackageInternal>()
             const value = instance(mockValue)
-            when(mockValue.eClass()).thenReturn(null)
-            when(mockValue.eStaticClass()).thenReturn(null)
+            when(mockValue.eClass()).thenReturn(null!)
+            when(mockValue.eStaticClass()).thenReturn(null!)
             when(mockValue.eResource()).thenReturn(null)
             when(mockValue.eIsProxy()).thenReturn(false)
             o.eBasicInverseAdd(value, EcoreConstants.EFACTORY__EPACKAGE, null)

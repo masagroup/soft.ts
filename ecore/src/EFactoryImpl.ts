@@ -39,11 +39,11 @@ export class EFactoryImpl extends EModelElementExt implements EFactory {
         if (this.eContainerFeatureID() == EcoreConstants.EFACTORY__EPACKAGE) {
             return this.eContainer() as EPackage
         }
-        return null
+        return null!
     }
 
     // set the value of ePackage
-    setEPackage(newEPackage: EPackage): void {
+    setEPackage(newEPackage: EPackage | null): void {
         if (
             newEPackage != this.eInternalContainer() ||
             (newEPackage != null && this.eContainerFeatureID() != EcoreConstants.EFACTORY__EPACKAGE)
@@ -64,7 +64,7 @@ export class EFactoryImpl extends EModelElementExt implements EFactory {
         }
     }
 
-    basicSetEPackage(newEPackage: EPackage, msgs: ENotificationChain | null): ENotificationChain | null {
+    basicSetEPackage(newEPackage: EPackage | null, msgs: ENotificationChain | null): ENotificationChain | null {
         return this.eBasicSetContainer(newEPackage, EcoreConstants.EFACTORY__EPACKAGE, msgs)
     }
 

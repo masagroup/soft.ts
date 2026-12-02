@@ -31,8 +31,8 @@ import {
 export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
     protected _eClassifier: EClassifier | null
     protected _eLowerBound: EGenericType | null
-    protected _eRawType: EClassifier
-    protected _eTypeArguments: EList<EGenericType>
+    protected _eRawType: EClassifier | null
+    protected _eTypeArguments: EList<EGenericType> | null
     protected _eTypeParameter: ETypeParameter | null
     protected _eUpperBound: EGenericType | null
 
@@ -164,7 +164,7 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
                 }
             }
         }
-        return this._eRawType
+        return this._eRawType!
     }
 
     // get the value of eRawType asynchronously
@@ -181,17 +181,17 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
                 }
             }
         }
-        return this._eRawType
+        return this._eRawType!
     }
 
     // set the value of eRawType
-    setERawType(newERawType: EClassifier) {
+    setERawType(newERawType: EClassifier | null) {
         this._eRawType = newERawType
     }
 
     // get the basic value of eRawType with no proxy resolution
     basicGetERawType(): EClassifier {
-        return this._eRawType
+        return this._eRawType!
     }
 
     // get the value of eTypeArguments
@@ -394,7 +394,7 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
                 return this._eRawType != null
             }
             case EcoreConstants.EGENERIC_TYPE__ETYPE_ARGUMENTS: {
-                return this._eTypeArguments && !this._eTypeArguments.isEmpty()
+                return this._eTypeArguments != null && !this._eTypeArguments.isEmpty()
             }
             case EcoreConstants.EGENERIC_TYPE__ETYPE_PARAMETER: {
                 return this._eTypeParameter != null
