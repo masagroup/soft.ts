@@ -7,6 +7,7 @@
 //
 // *****************************************************************************
 
+import { pushAll } from "./utils/Array.js"
 import {
     AbstractENotifierList,
     AbstractEObject,
@@ -107,7 +108,7 @@ abstract class AbstractContentsList extends ImmutableEList<EObject> implements E
         for (const feature of this._getFeatureFn(this._obj.eClass())) {
             if (this._obj.eIsSet(feature)) {
                 if (feature.isMany()) {
-                    v.push(...this.getList(feature).toArray())
+                    pushAll(v, this.getList(feature).toArray())
                 } else {
                     const value = this._obj.eGetResolve(feature, this._resolve)
                     if (value != null) {
