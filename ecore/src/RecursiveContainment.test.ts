@@ -8,7 +8,7 @@
 // *****************************************************************************
 
 import { describe, expect, test } from "vitest"
-import { EClass, EList, EObject, EReference, getEcoreFactory, UNBOUNDED_MULTIPLICITY } from "./internal.js"
+import { EClass, EcoreUtils, EList, EObject, EReference, getEcoreFactory, UNBOUNDED_MULTIPLICITY } from "./internal.js"
 
 // a dynamic class Node with a containment children and its container parent
 function newNodeClass(): { eClass: EClass; children: EReference; parent: EReference } {
@@ -56,6 +56,33 @@ describe("recursive containment", () => {
         expect(a.eContainer()).toBeNull()
         expect(c.eContainer()).toBe(b)
         expect([...a.eAllContents()]).toEqual([b, c])
+    })
+
+    test("isAncestor of null", () => {
+        expect(EcoreUtils.isAncestor(newNode(), null)).toBe(false)
+    })
+
+    test("isAncestor ends on an existing cycle", () => {
+        // isAncestor only reads eContainer(): stubs make the cycles without the rest of the model
+        const stub = (): { eContainer: () => EObject | null; container: EObject | null } => {
+            const o = { container: null as EObject | null, eContainer: () => o.container }
+            return o
+        }
+        const asEObject = (o: object) => o as unknown as EObject
+        const other = asEObject(stub())
+        // a contains itself
+        const a = stub()
+        a.container = asEObject(a)
+        expect(EcoreUtils.isAncestor(other, asEObject(a))).toBe(false)
+        // d and e contain each other, c is in d: the cycle does not go through c
+        const c = stub()
+        const d = stub()
+        const e = stub()
+        d.container = asEObject(e)
+        e.container = asEObject(d)
+        c.container = asEObject(d)
+        expect(EcoreUtils.isAncestor(other, asEObject(c))).toBe(false)
+        expect(EcoreUtils.isAncestor(asEObject(e), asEObject(c))).toBe(true)
     })
 
     test("container set to another branch", () => {

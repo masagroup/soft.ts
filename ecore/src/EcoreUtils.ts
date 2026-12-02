@@ -161,12 +161,19 @@ export class EcoreUtils {
         return eCurrent
     }
 
-    static isAncestor(eAncestor: EObject, eObject: EObject): boolean {
-        let eCurrent: EObject | null = eObject
-        while (eCurrent != null && eCurrent != eAncestor) {
-            eCurrent = eCurrent.eContainer()
+    // whether eAncestor is eObject or one of its containers, false for a null eObject; as EMF,
+    // the walk ends if it comes back to where it started, so a containment cycle does not make
+    // it endless (it restarts from the current container every 100,000 steps for a cycle that
+    // does not go through eObject)
+    static isAncestor(eAncestor: EObject, eObject: EObject | null): boolean {
+        if (eObject == null) return false
+        if (eObject == eAncestor) return true
+        let count = 0
+        for (let eContainer = eObject.eContainer(); eContainer != null && eContainer != eObject; eContainer = eContainer.eContainer()) {
+            if (++count > 100000) return EcoreUtils.isAncestor(eAncestor, eContainer)
+            if (eContainer == eAncestor) return true
         }
-        return eCurrent == eAncestor
+        return false
     }
 
     static getURI(eObject: EObject): URI {
