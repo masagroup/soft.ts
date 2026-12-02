@@ -97,14 +97,15 @@ class UTF8TextDecoder implements XMLTextDecoder {
 
 export class XMLDecoder implements EDecoder {
     protected _resource: EResource
-    protected _parser: sax.SAXParser
+    // set by each decode method
+    protected _parser!: sax.SAXParser
     private _isMalformed: boolean = false
     protected _attributes: { [key: string]: sax.QualifiedAttribute } | null = null
     protected _namespaces: XMLNamespaces = new XMLNamespaces()
     protected _uriToFactories: Map<string, EFactory> = new Map<string, EFactory>()
     protected _prefixesToURI: Map<string, string> = new Map<string, string>()
     protected _elements: string[] = []
-    protected _deferred: EObject[]
+    protected _deferred?: EObject[]
     // the objects of the elements, null for an element of a feature value or an error (placeholders)
     protected _objects: (EObject | null)[] = []
     protected _types: any[] = []
@@ -121,15 +122,16 @@ export class XMLDecoder implements EDecoder {
     protected _isSuppressDocumentRoot: boolean = false
     protected _references: XMLReference[] = []
     protected _packageRegistry: EPackageRegistry
-    protected _extendedMetaData: ExtendedMetaData | null
-    protected _idAttributeName: string
+    protected _extendedMetaData: ExtendedMetaData | null = null
+    protected _idAttributeName?: string
     // the ids of the objects of the document set by setObjectID (xmi:id)
-    protected _ids: Map<string, EObject>
+    protected _ids?: Map<string, EObject>
     protected _text?: string
     // the kind="simple" attribute of a class, if any
     private _simpleFeatures: Map<EClass, EStructuralFeature | null> = new Map<EClass, EStructuralFeature | null>()
-    protected _xmlVersion: string
-    protected _encoding: string
+    // the version and the encoding of the declaration, read by decode or set
+    protected _xmlVersion!: string
+    protected _encoding!: string
     // the document type declaration of the document as written, <!DOCTYPE TS>
     protected _documentType = ""
     // the bytes are the UTF-8 of a text (CODEC_TEXT_OPTION): its declared encoding is not read
@@ -149,8 +151,9 @@ export class XMLDecoder implements EDecoder {
     private _locationErrors: Map<string, string> = new Map<string, string>()
     // the classes of the document given super types: checked for a cycle of super types at its end
     private _subClasses: EObject[] = []
-    private _attachFn: (eObject: EObject) => void
-    private _errorFn: (eDiagnostic: EDiagnostic) => void
+    // set by each decode method
+    private _attachFn!: (eObject: EObject) => void
+    private _errorFn!: (eDiagnostic: EDiagnostic) => void
 
     constructor(resource: EResource, options?: Map<string, any>) {
         this._resource = resource

@@ -11,7 +11,7 @@ import { EFactory, EStructuralFeature, EStructuralFeatureImpl, isEDataType } fro
 
 export class EStructuralFeatureExt extends EStructuralFeatureImpl {
     private _defaultValue: any
-    private _defaultValueFactory: EFactory | null
+    private _defaultValueFactory: EFactory | null = null
     constructor() {
         super()
     }

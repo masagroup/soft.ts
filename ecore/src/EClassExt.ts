@@ -124,8 +124,8 @@ export class EClassExt extends EClassImpl implements EClassSubClasses {
     // classes in progress. The super types loops below skip a null value.
     private _building = 0
     private _eAllStructuralFeaturesArray: EStructuralFeature[] = []
-    private _nameToFeatureMap: Map<string, EStructuralFeature> | null
-    private _operationToOverrideMap: Map<EOperation, EOperation> | null
+    private _nameToFeatureMap: Map<string, EStructuralFeature> | null = null
+    private _operationToOverrideMap: Map<EOperation, EOperation> | null = null
     private _adapter: ESuperAdapter
     private _subClasses: EClassExt[] = []
 

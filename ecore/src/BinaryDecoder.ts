@@ -46,32 +46,34 @@ function arraysAreEqual(a: Uint8Array, b: Uint8Array) {
 const binaryVersion = 0
 const binarySignature = Uint8Array.from([137, 101, 109, 102, 10, 13, 26, 10])
 
+// the data records are filled once built
 class PackageData {
-    ePackage: EPackage
+    ePackage!: EPackage
     // the factory the package registry chose for the classes of the package
-    eFactory: EFactory
-    eClassData: ClassData[]
+    eFactory!: EFactory
+    eClassData!: ClassData[]
 }
 
 class ClassData {
-    eClass: EClass
-    eFactory: EFactory
-    featureData: FeatureData[]
+    eClass!: EClass
+    eFactory!: EFactory
+    featureData!: FeatureData[]
 }
 
 class FeatureData {
-    featureID: number
-    eFeature: EStructuralFeature
-    featureKind: BinaryFeatureKind | null
-    eFactory: EFactory
-    eDataType: EDataType
+    featureID!: number
+    eFeature!: EStructuralFeature
+    featureKind!: BinaryFeatureKind | null
+    eFactory!: EFactory
+    eDataType!: EDataType
 }
 
 type BufferDecoder = ArrayLike<number> | BufferSource
 
 export class BinaryDecoder implements EDecoder {
     private _resource: EResource
-    private _decoder: Decoder
+    // set by setBuffer
+    private _decoder!: Decoder
     private _objects: EObject[] = []
     private _packageData: PackageData[] = []
     private _baseURI: URI | null
@@ -108,7 +110,7 @@ export class BinaryDecoder implements EDecoder {
             this.decodeVersion()
             return Ok(this.decodeRootEObject())
         } catch (e) {
-            return Err(e)
+            return Err(e as Error)
         }
     }
 
