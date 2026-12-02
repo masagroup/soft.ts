@@ -315,9 +315,9 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
     async load(options?: Map<string, any>): Promise<void> {
         if (!this._isLoaded) {
             const uriConverter = this.getURIConverter()
-            if (uriConverter) {
-                // loading needs the uri of the resource
-                const s = await uriConverter.createReadStream(this._uri!)
+            // a resource without uri has nothing to load from (soft.go)
+            if (uriConverter && this._uri) {
+                const s = await uriConverter.createReadStream(this._uri)
                 if (s) {
                     await this.doLoadFromStream(s, options)
                 }
@@ -377,9 +377,9 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
     loadSync(options?: Map<string, any>) {
         if (!this._isLoaded) {
             const uriConverter = this.getURIConverter()
-            if (uriConverter) {
-                // loading needs the uri of the resource
-                const buffer = uriConverter.readSync(this._uri!)
+            // a resource without uri has nothing to load from (soft.go)
+            if (uriConverter && this._uri) {
+                const buffer = uriConverter.readSync(this._uri)
                 if (buffer) {
                     this.loadFromBuffer(buffer, options)
                 }
@@ -461,8 +461,9 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
     async save(options?: Map<string, any>): Promise<void> {
         const uriConverter = this.getURIConverter()
         if (!uriConverter) throw new Error(`Unable to find converter for ':${this._uri}'`)
-        // saving needs the uri of the resource
-        const s = await uriConverter.createWriteStream(this._uri!)
+        // a resource without uri has nowhere to save to (soft.go)
+        if (!this._uri) return
+        const s = await uriConverter.createWriteStream(this._uri)
         if (s) {
             try {
                 await this.doSaveToStream(s, options)
@@ -504,10 +505,13 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
 
     saveSync(options?: Map<string, any>) {
         const uriConverter = this.getURIConverter()
-        if (uriConverter) {
-            // saving needs the uri of the resource
-            // a failed encoding gives no buffer: written as is, as before
-            uriConverter.writeSync(this._uri!, this.saveToBuffer(options)!)
+        // a resource without uri has nowhere to save to (soft.go)
+        if (uriConverter && this._uri) {
+            // a failed encoding writes nothing: its error is in the errors of the resource
+            const buffer = this.saveToBuffer(options)
+            if (buffer) {
+                uriConverter.writeSync(this._uri, buffer)
+            }
         }
     }
 
@@ -545,6 +549,14 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         const r = encoder.encode(this)
         if (r.isOk()) {
             return r.value
+        }
+        // the error of the encoding is an error of the resource, as in soft.go: the xml encoder has added
+        // it already
+        const error = r.error
+        const errors = this.getErrors()
+        if (!errors.contains(error as EDiagnostic)) {
+            const uri = this._uri?.toString() ?? ""
+            errors.add(new EDiagnosticImpl(error instanceof Error ? error.message : String(error), uri, 0, 0))
         }
         return null
     }

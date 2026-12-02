@@ -968,9 +968,9 @@ export class XMLEncoder implements EEncoder {
                     }
                 }
             }
-            // the document is expected to have a uri
-            uri = this._resource.getURI()!.relativize(uri)
-            return uri.toString()
+            // relative to the uri of the document, absolute when it has none
+            const base = this._resource.getURI()
+            return (base ? base.relativize(uri) : uri).toString()
         }
         return ""
     }
@@ -984,15 +984,15 @@ export class XMLEncoder implements EEncoder {
     }
 
     private getResourceHRef(resource: EResource, object: EObject): URI {
-        // the resource of an href is expected to have a uri
-        const uri = resource.getURI()!
+        // the uri of the resource, the fragment alone for a resource without uri
+        const uri = resource.getURI()
         return new URI({
-            scheme: uri.scheme,
-            user: uri.user,
-            host: uri.host,
-            port: uri.port,
-            path: uri.path,
-            query: uri.query,
+            scheme: uri?.scheme,
+            user: uri?.user,
+            host: uri?.host,
+            port: uri?.port,
+            path: uri?.path,
+            query: uri?.query,
             fragment: resource.getURIFragment(object)
         })
     }

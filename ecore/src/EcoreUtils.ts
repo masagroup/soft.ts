@@ -176,15 +176,15 @@ export class EcoreUtils {
         } else {
             const resource = eObject.eResource()
             if (resource) {
-                // the resource of an object is expected to have a uri
-                const uri = resource.getURI()!
+                // the uri of the resource, none for a resource without uri (soft.go)
+                const uri = resource.getURI()
                 return new URI({
-                    scheme: uri.scheme,
-                    host: uri.host,
-                    port: uri.port,
-                    user: uri.user,
-                    path: uri.path,
-                    query: uri.query,
+                    scheme: uri?.scheme,
+                    host: uri?.host,
+                    port: uri?.port,
+                    user: uri?.user,
+                    path: uri?.path,
+                    query: uri?.query,
                     fragment: resource.getURIFragment(eObject)
                 })
             } else {

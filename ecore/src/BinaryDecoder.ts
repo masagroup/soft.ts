@@ -77,7 +77,7 @@ export class BinaryDecoder implements EDecoder {
     private _objects: EObject[] = []
     private _packageData: PackageData[] = []
     private _baseURI: URI | null
-    private _uris: URI[] = []
+    private _uris: (URI | null)[] = []
     private _enumLiterals: string[] = []
     private _extensionCodec: ExtensionCodec
     private _depth = 0
@@ -352,9 +352,9 @@ export class BinaryDecoder implements EDecoder {
             const eResourceSet = this._resource.eResourceSet()
             const packageRegistry = eResourceSet ? eResourceSet.getPackageRegistry() : getPackageRegistry()
             let ePackage = packageRegistry.getPackage(nsURI)
-            if (!ePackage && eResourceSet) {
+            if (!ePackage && eResourceSet && uri) {
                 // a package is encoded with its uri
-                const eObject = eResourceSet.getEObject(uri!, true)
+                const eObject = eResourceSet.getEObject(uri, true)
                 if (isEPackage(eObject)) {
                     ePackage = eObject
                 }
@@ -499,19 +499,19 @@ export class BinaryDecoder implements EDecoder {
         } else {
             let uri: URI | null
             if (this._uris.length == id) {
-                // build uri
+                // build uri: the uri of the resource is encoded as "", none without base uri
                 const uriStr = this.decodeString()
                 if (uriStr == "") {
                     uri = this._baseURI
                 } else {
                     uri = this.resolveURI(new URI(uriStr))
                 }
-                // add it to the uri array (no base uri: null, which fails below, as before)
-                this._uris.push(uri!)
+                this._uris.push(uri)
             } else {
                 uri = this._uris[id]
             }
-            return new URI(uri!.toString() + "#" + this.decodeString())
+            // without uri, the fragment alone: a reference in the resource
+            return new URI((uri?.toString() ?? "") + "#" + this.decodeString())
         }
     }
 
