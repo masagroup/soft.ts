@@ -31,6 +31,7 @@ export * from "./EResourceListener.js"
 export * from "./EResourceInternal.js"
 export * from "./EResourceSet.js"
 export * from "./ETreeIterator.js"
+export * from "./EAllContentsIterator.js"
 export * from "./EURIConverter.js"
 export * from "./EURIHandler.js"
 
