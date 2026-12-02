@@ -22,15 +22,23 @@ function readableNodeStreamToWebStream(stream: stream.Readable): ReadableStream 
 }
 
 function writableNodeStreamToWebStream(stream: stream.Writable): WritableStream {
+    // the first error of the stream, kept from its creation: an 'error' event without listener
+    // would be thrown as an uncaught exception
+    let streamError: unknown = undefined
+    stream.on("error", (err) => {
+        streamError ??= err
+    })
     return new WritableStream({
         write(chunk) {
             return new Promise<void>((resolve, reject) => {
+                if (streamError) return reject(streamError)
                 stream.write(chunk, (err) => (err ? reject(err) : resolve()))
             })
         },
         close() {
             // resolve once the data has been flushed to the underlying file
             return new Promise<void>((resolve, reject) => {
+                if (streamError) return reject(streamError)
                 stream.once("error", reject)
                 stream.end(() => resolve())
             })
@@ -100,7 +108,10 @@ export class FileURIHandler implements EURIHandler {
     async createWriteStream(uri: URI): Promise<WritableStream<Uint8Array> | null> {
         const fs = await getFS()
         const path = uriToFilePath(uri)
-        return writableNodeStreamToWebStream(fs.createWriteStream(path))
+        // opened first: a file that cannot be opened (a missing directory, a read-only file)
+        // rejects here, as writeSync throws
+        const handle = await fs.promises.open(path, "w")
+        return writableNodeStreamToWebStream(handle.createWriteStream())
     }
 
     readSync(uri: URI): Uint8Array | null {

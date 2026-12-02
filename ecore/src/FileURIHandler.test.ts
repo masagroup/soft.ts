@@ -11,7 +11,7 @@ import fs from "fs"
 import os from "os"
 import path from "path"
 import { describe, expect, test } from "vitest"
-import { createFileURI, FileURIHandler, getURIConverterRegistry, URI } from "./internal.js"
+import { createFileURI, EResourceSetImpl, FileURIHandler, getEcoreFactory, getURIConverterRegistry, URI } from "./internal.js"
 
 describe("FileURIHandler", () => {
     const uriHandler = getURIConverterRegistry().getURIHandler(new URI({ scheme: "file" }))!
@@ -45,6 +45,35 @@ describe("FileURIHandler", () => {
         const uri = new URI("testdata/write-stream.txt")
         const s = uriHandler.createWriteStream(uri)
         expect(s).not.toBeNull()
+    })
+})
+
+describe("FileURIHandler save", () => {
+    function newPackageResource(file: string) {
+        const rs = new EResourceSetImpl()
+        const r = rs.createResource(createFileURI(file)!)
+        const p = getEcoreFactory().createEPackage()
+        p.setName("p")
+        p.setNsURI("http://p")
+        r.eContents().add(p)
+        return r
+    }
+
+    test("writes the file", async () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ecore-"))
+        try {
+            const file = path.join(dir, "p.ecore")
+            await newPackageResource(file).save()
+            expect(fs.readFileSync(file).toString()).toContain(`nsURI="http://p"`)
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true })
+        }
+    })
+
+    test("rejects with the error of a file it cannot open", async () => {
+        // a missing directory: the error is the one of the open, not an uncaught exception
+        const file = path.join(os.tmpdir(), "ecore-missing-" + Date.now(), "p.ecore")
+        await expect(newPackageResource(file).save()).rejects.toThrow(/ENOENT/)
     })
 })
 
