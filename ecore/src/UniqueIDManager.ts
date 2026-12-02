@@ -82,7 +82,7 @@ export abstract class UniqueIDManager<ID, K extends Primitive> implements EObjec
         return this._objectToID.get(eObject)
     }
 
-    // getEObject returns undefined for an id of no object (EObjectIDManager declares null)
+    // getEObject returns null for an id of no object (soft.go)
     getEObject(aid: any): EObject | null {
         let id: ID | undefined
         let eObject = undefined as EObject | undefined
@@ -90,13 +90,13 @@ export abstract class UniqueIDManager<ID, K extends Primitive> implements EObjec
             id = this.toID(aid)
         } catch {
             // not an id of this manager
-            return eObject as EObject | null
+            return null
         }
         const key = this.toKey(id)
         if (key != undefined) {
             eObject = this._idToObject.get(key)
         }
-        return eObject as EObject | null
+        return eObject ?? null
     }
 
     getDetachedID(eObject: EObject): any {

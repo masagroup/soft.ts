@@ -16,7 +16,7 @@ describe("IDManager", () => {
     describe("IncrementalIDManager", () => {
         test("invalid", () => {
             const m = new IncrementalIDManager()
-            expect(m.getEObject("invalid")).toBeUndefined()
+            expect(m.getEObject("invalid")).toBeNull()
         })
 
         test("register", () => {
@@ -112,12 +112,12 @@ describe("IDManager", () => {
     describe("UUIDManager", () => {
         test("undefined", () => {
             const m = new UUIDManager()
-            expect(m.getEObject(undefined)).toBeUndefined()
+            expect(m.getEObject(undefined)).toBeNull()
         })
 
         test("null", () => {
             const m = new UUIDManager()
-            expect(m.getEObject(null)).toBeUndefined()
+            expect(m.getEObject(null)).toBeNull()
         })
 
         test("invalid", () => {
@@ -280,18 +280,18 @@ describe("IDManager ids", () => {
         const m = new IncrementalIDManager()
         const a = instance(mock<EObject>())
         m.setID(a, 12)
-        expect(m.getEObject("12abc")).toBeUndefined()
+        expect(m.getEObject("12abc")).toBeNull()
         expect(m.getEObject("12")).toBe(a)
     })
 
     test("uuid getEObject with an invalid id", () => {
         const m = new UUIDManager()
-        expect(m.getEObject("foo")).toBeUndefined()
-        expect(m.getEObject(new Uint8Array(3))).toBeUndefined()
+        expect(m.getEObject("foo")).toBeNull()
+        expect(m.getEObject(new Uint8Array(3))).toBeNull()
     })
 
     test("ulid getEObject with an invalid id", () => {
         const m = new ULIDManager()
-        expect(m.getEObject("foo")).toBeUndefined()
+        expect(m.getEObject("foo")).toBeNull()
     })
 })

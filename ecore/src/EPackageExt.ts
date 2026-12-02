@@ -61,7 +61,7 @@ export class EPackageExt extends EPackageImpl {
         this.eAdapters().add(this._adapter)
     }
 
-    // getEClassifier returns undefined for a name of no classifier (EPackage declares null)
+    // getEClassifier returns null for a name of no classifier (soft.go)
     getEClassifier(name: string): EClassifier | null {
         // a classifier renamed since the map was built is found by its new name after a rebuild
         const classifier = this._nameToClassifier?.get(name)
@@ -73,7 +73,7 @@ export class EPackageExt extends EPackageImpl {
         for (const classifier of this.getEClassifiers()) {
             nameToClassifier.set(classifier.getName(), classifier)
         }
-        return nameToClassifier.get(name) as EClassifier | null
+        return nameToClassifier.get(name) ?? null
     }
 
     protected createResource(): EResource {

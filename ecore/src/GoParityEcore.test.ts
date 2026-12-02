@@ -109,9 +109,9 @@ describe("ecore go parity", () => {
         r.setURI(new URI("file:///a.xml"))
         const pk = getEcoreFactory().createEPackage()
         r.eContents().add(pk)
-        expect(r.getEObject("?")).toBeFalsy()
-        expect(r.getEObject("/abc")).toBeFalsy()
-        expect(r.getEObject("/0abc")).toBeFalsy()
+        expect(r.getEObject("?")).toBeNull()
+        expect(r.getEObject("/abc")).toBeNull()
+        expect(r.getEObject("/0abc")).toBeNull()
     })
 
     test("proxy cycle", () => {
@@ -171,7 +171,7 @@ describe("ecore go parity", () => {
         expect(p.getEClassifier("C")).toBe(c)
         c.setName("D")
         expect(p.getEClassifier("D")).toBe(c)
-        expect(p.getEClassifier("C")).toBeFalsy()
+        expect(p.getEClassifier("C")).toBeNull()
     })
 
     test("EStoreList addAll copies the collection", () => {
