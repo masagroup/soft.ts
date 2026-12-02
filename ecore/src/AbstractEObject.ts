@@ -28,6 +28,7 @@ import {
     EStructuralFeature,
     ETreeIterator,
     EventType,
+    getEcorePackage,
     ImmutableEList,
     isBidirectional,
     isContainer,
@@ -124,8 +125,8 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
     }
 
     eStaticClass(): EClass {
-        // no static class: the concrete classes override it
-        return null!
+        // the concrete classes override it: an object of no class is an EObject (soft.go)
+        return getEcorePackage().getEObject()
     }
 
     eStaticFeatureCount(): number {
