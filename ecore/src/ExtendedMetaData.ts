@@ -140,7 +140,7 @@ interface ENamedElementExtendedMetaData {
 class ENamedElementExtendedMetaDataImpl implements ENamedElementExtendedMetaData {
     protected _emd: ExtendedMetaData
     protected _eElement: ENamedElement
-    protected _name: string
+    protected _name?: string
 
     constructor(emd: ExtendedMetaData, eElement: ENamedElement) {
         this._emd = emd
@@ -162,7 +162,7 @@ interface EPackageExtentedMetaData {
 class EPackageExtentedMetaDataImpl implements EPackageExtentedMetaData {
     protected _emd: ExtendedMetaData
     protected _ePackage: EPackage
-    protected _nameToClassifierMap: Map<string, EClassifier>
+    protected _nameToClassifierMap?: Map<string, EClassifier>
 
     constructor(emd: ExtendedMetaData, ePackage: EPackage) {
         this._emd = emd
@@ -194,7 +194,7 @@ interface EStructuralFeatureExtentedMetaData extends ENamedElementExtendedMetaDa
 }
 
 class EStructuralFeatureExtentedMetaDataImpl extends ENamedElementExtendedMetaDataImpl {
-    private _namespace: string
+    private _namespace?: string
 
     constructor(emd: ExtendedMetaData, eStructuralFeature: EStructuralFeature) {
         super(emd, eStructuralFeature)

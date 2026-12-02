@@ -43,7 +43,7 @@ enum CheckType {
 }
 
 class PackageData {
-    id: number
+    id!: number
     classData: ClassData[] = []
 }
 
@@ -58,18 +58,19 @@ class ClassData {
     }
 }
 
+// filled once built
 class FeatureData {
-    factory: EFactory
-    dataType: EDataType
-    name: string
-    featureKind: BinaryFeatureKind | null
-    isTransient: boolean
+    factory!: EFactory
+    dataType!: EDataType
+    name!: string
+    featureKind!: BinaryFeatureKind | null
+    isTransient!: boolean
 }
 
 export class BinaryEncoder implements EEncoder {
     private _resource: EResource
     private _baseURI: URI | null | undefined
-    private _objectRoot: EObject | null
+    private _objectRoot: EObject | null = null
     private _objectToID: Map<EObject, number> = new Map<EObject, number>()
     private _classDataMap: Map<EClass, ClassData> = new Map<EClass, ClassData>()
     private _packageDataMap: Map<EPackage, PackageData> = new Map<EPackage, PackageData>()
@@ -78,7 +79,8 @@ export class BinaryEncoder implements EEncoder {
     private _version: number = binaryVersion
     private _isIDAttributeEncoded: boolean = false
     private _isNamespaceAttributeEncoded: boolean = false
-    private _encoder: Encoder
+    // set by reinitializeState
+    private _encoder!: Encoder
     private _extensionCodec: ExtensionCodec
 
     constructor(eContext: EResource, options?: Map<string, any>) {
@@ -453,7 +455,7 @@ export class BinaryEncoder implements EEncoder {
             this.encodeEObjects(eResource.eContents(), CheckType.CheckContainer)
             return Ok(this._encoder.bytes())
         } catch (err) {
-            return Err(err)
+            return Err(err as Error)
         }
     }
 
@@ -468,7 +470,7 @@ export class BinaryEncoder implements EEncoder {
             this.encodeEObject(eObject, CheckType.CheckContainer)
             return Ok(this._encoder.bytes())
         } catch (err) {
-            return Err(err)
+            return Err(err as Error)
         }
     }
 

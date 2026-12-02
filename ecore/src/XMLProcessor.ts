@@ -24,7 +24,7 @@ import {
 export class XMLProcessor {
     private _extendMetaData: ExtendedMetaData = new ExtendedMetaData()
     private _packages: EPackage[] = []
-    private _resourceSet: EResourceSet
+    private _resourceSet?: EResourceSet
 
     constructor(input: EPackage[] | EResourceSet) {
         if (isEResourceSet(input)) {

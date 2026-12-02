@@ -9,8 +9,7 @@
     "stripInternal": true,
     "outDir": "dist",
     "rootDir": "src",
-    "strict": false,
-    "strictNullChecks": true
+    "strict": true
   },
   "exclude": [
     "dist",

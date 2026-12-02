@@ -106,9 +106,9 @@ export class XMLEncoder implements EEncoder {
     private _prefixesToURI: Map<string, string> = new Map<string, string>()
     private _featureKinds: Map<EStructuralFeature, number> = new Map<EStructuralFeature, number>()
     private _keepDefaults = false
-    private _idAttributeName: string
-    private _roots: EList<EObject>
-    private _extendedMetaData: ExtendedMetaData | null
+    private _idAttributeName?: string
+    private _roots?: EList<EObject>
+    private _extendedMetaData: ExtendedMetaData | null = null
     private _useEncodedAttributeStyle = false
     private _xmlVersion: string
     private _encoding: string
@@ -116,7 +116,8 @@ export class XMLEncoder implements EEncoder {
     private _documentType = ""
     // the document is written as a text, in UTF-8 (CODEC_TEXT_OPTION)
     private _isText = false
-    private _errorFn: (eDiagnostic: EDiagnostic) => void
+    // set by each encode method
+    private _errorFn!: (eDiagnostic: EDiagnostic) => void
     // the packages of the document by namespace, those of _packages
     private _ePackages: Map<string, EPackage> = new Map<string, EPackage>()
     // the schemas of the document, from the SCHEMA_LOCATION option or its document root: written as
@@ -127,7 +128,7 @@ export class XMLEncoder implements EEncoder {
     // the SCHEMA_LOCATION option is true: the location of each package of the document is written
     private _declareSchemaLocation = false
     // the package of the top object: the package of the schema without namespace
-    private _rootPackage: EPackage | null
+    private _rootPackage: EPackage | null = null
     // set by a schema without namespace: the names of the packages that are not qualified
     // (ExtendedMetaData.isQualified) are written without namespace
     private _noNamespace = false

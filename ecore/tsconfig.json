@@ -13,8 +13,7 @@
     "inlineSourceMap": false,
     "skipLibCheck": true,
     "allowSyntheticDefaultImports": true,
-    "strict": false,
-    "strictNullChecks": true
+    "strict": true
   },
   "exclude": [
     ".vscode",
