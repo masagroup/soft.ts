@@ -185,15 +185,8 @@ export class EcoreUtils {
             if (resource) {
                 // the uri of the resource, none for a resource without uri (soft.go)
                 const uri = resource.getURI()
-                return new URI({
-                    scheme: uri?.scheme,
-                    host: uri?.host,
-                    port: uri?.port,
-                    user: uri?.user,
-                    path: uri?.path,
-                    query: uri?.query,
-                    fragment: resource.getURIFragment(eObject)
-                })
+                const fragment = resource.getURIFragment(eObject)
+                return uri ? uri.withFragment(fragment) : new URI({ fragment: fragment })
             } else {
                 const id = EcoreUtils.getEObjectID(eObject)
                 if (id.length == 0) {
