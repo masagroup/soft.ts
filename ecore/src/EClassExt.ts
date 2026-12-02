@@ -23,8 +23,10 @@ import {
     isEReference
 } from "./internal.js"
 
+// isEClass tests the members of a class its callers use, not isAbstract alone: an object of a model
+// with a boolean attribute "abstract" has an isAbstract method too
 export function isEClass(c: any): c is EClass {
-    return typeof c === "object" && c !== null && "isAbstract" in c
+    return typeof c === "object" && c !== null && "isAbstract" in c && "getESuperTypes" in c && "getEAllStructuralFeatures" in c
 }
 
 // EClassModifiable is a class whose derived values a change of its features, operations or super
