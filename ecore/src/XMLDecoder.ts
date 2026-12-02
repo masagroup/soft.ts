@@ -812,8 +812,8 @@ export class XMLDecoder implements EDecoder {
             local = qname.slice(index + 1)
         }
 
-        // null for an undeclared prefix: looked up and reported as is, as before
-        const uri = this._namespaces.getURI(prefix)!
+        // an undeclared prefix is the namespace "", as in soft.go
+        const uri = this._namespaces.getURI(prefix) ?? ""
         const eFactory = this.getFactoryForURI(uri)
         if (!eFactory) {
             this.handleUnknownPackage(prefix, uri)
