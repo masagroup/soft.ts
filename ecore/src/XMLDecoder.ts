@@ -126,7 +126,9 @@ export class XMLDecoder implements EDecoder {
         {
             uri: XMLConstants.xsiURI,
             local: XMLConstants.noNamespaceSchemaLocationAttrib
-        }
+        },
+        // xsi:nil too: EMF's SAXXMLHandler.handleObjectAttribs sets no feature of an xsi attribute
+        { uri: XMLConstants.xsiURI, local: XMLConstants.nilAttrib }
     ]
     protected _isResolveDeferred: boolean = false
     protected _isSuppressDocumentRoot: boolean = false
@@ -869,6 +871,13 @@ export class XMLDecoder implements EDecoder {
         return factory
     }
 
+    // isNull returns whether the element has xsi:nil set to a true xsd:boolean ("true" or "1"), as
+    // EMF's XMLHandler.isNull.
+    private isNull(): boolean {
+        const value = this.getAttributeValue(XMLConstants.xsiURI, XMLConstants.nilAttrib)?.trim()
+        return value == "true" || value == "1"
+    }
+
     private handleFeature(uri: string, local: string) {
         let eObject: EObject | null = null
         if (this._objects.length > 0) {
@@ -879,7 +888,7 @@ export class XMLDecoder implements EDecoder {
             const eFeature = this.getFeature(eObject, local)
             if (eFeature) {
                 const featureKind = this.getLoadFeatureKind(eFeature)
-                const isNil = this.getAttributeValue(XMLConstants.xsiURI, XMLConstants.nilAttrib) == "true"
+                const isNil = this.isNull()
                 if (isNil && (featureKind == LoadFeatureKind.Single || featureKind == LoadFeatureKind.Many)) {
                     // a data type value set to nil: null, not the text of the element ("")
                     this.setFeatureValue(eObject, eFeature, null, -1)
