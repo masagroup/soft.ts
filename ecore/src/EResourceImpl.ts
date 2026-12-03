@@ -688,7 +688,13 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
     }
 
     private getObjectByID(id: string): EObject | null {
-        if (this._objectIDManager) return this._objectIDManager.getEObject(id)
+        if (this._objectIDManager) {
+            // a miss is looked up in the id attributes of the contents, as EMF
+            // XMLResourceImpl.getEObjectByID: getURIFragment gives the intrinsic id of an object
+            // first, which the manager does not know (soft.go audit D08)
+            const eObject = this._objectIDManager.getEObject(id)
+            if (eObject) return eObject
+        }
 
         const eObject = this._idIndex?.get(id)
         if (eObject && EcoreUtils.getEObjectID(eObject) == id) return eObject
