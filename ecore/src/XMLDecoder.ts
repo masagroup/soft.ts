@@ -7,6 +7,7 @@
 //
 // *****************************************************************************
 
+import { pushAll } from "./utils/Array.js"
 import sax from "sax"
 import { Err, Ok, Result } from "ts-results-es"
 import {
@@ -1186,7 +1187,7 @@ export class XMLDecoder implements EDecoder {
         if (position == 0) {
             this.setFeatureValue(eObject, eReference, null, -2)
         } else {
-            this._references.push(...references)
+            pushAll(this._references, references)
         }
     }
 

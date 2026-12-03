@@ -7,6 +7,7 @@
 //
 // *****************************************************************************
 
+import { insertAll } from "./utils/Array.js"
 import {
     AbstractEList,
     AbstractNotifyingList,
@@ -387,7 +388,7 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
         }
         const elements = c.toArray()
         if (this._v) {
-            this._v.splice(index, 0, ...elements)
+            insertAll(this._v, index, elements)
         }
         if (this._s.store) {
             // the store gets its own copy: c belongs to the caller

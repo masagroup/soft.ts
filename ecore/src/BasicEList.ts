@@ -7,6 +7,7 @@
 //
 // *****************************************************************************
 
+import { insertAll, pushAll } from "./utils/Array.js"
 import { AbstractEList, Collection } from "./internal.js"
 
 export class BasicEList<E> extends AbstractEList<E> {
@@ -71,7 +72,7 @@ export class BasicEList<E> extends AbstractEList<E> {
 
     protected doAddAll(c: Collection<E>): boolean {
         const oldSize = this._v.length
-        this._v.push(...c.toArray())
+        pushAll(this._v, c.toArray())
         for (let i = oldSize; i < this._v.length; i++) {
             this.didAdd(i, this._v[i])
             this.didChange()
@@ -86,8 +87,10 @@ export class BasicEList<E> extends AbstractEList<E> {
     }
 
     protected doInsertAll(index: number, c: Collection<E>): boolean {
-        this._v.splice(index, 0, ...c.toArray())
-        for (let i = index; i < index + c.size(); i++) {
+        const elements = c.toArray()
+        const n = elements.length
+        insertAll(this._v, index, elements)
+        for (let i = index; i < index + n; i++) {
             this.didAdd(i, this._v[i])
             this.didChange()
         }
