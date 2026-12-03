@@ -607,10 +607,12 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         return this._objectIDManager != null || this._idIndex != null || (this._listeners != null && !this._listeners.isEmpty())
     }
 
+    // attached attaches object and its proper contents, as EMF ResourceImpl.attached: a content directly
+    // in another resource, through a cross-resource containment, is not attached, nor its contents
     attached(object: EObject): void {
         if (this.isAttachedDetachedRequired()) {
             this.doAttached(object)
-            for (const eChild of this.eAllContentsResolve(object, false)) {
+            for (const eChild of EAllContentsIterator.ofObjectProper(object)) {
                 this.doAttached(eChild)
             }
         }
@@ -626,10 +628,11 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         }
     }
 
+    // detached detaches object and its proper contents, as EMF ResourceImpl.detached
     detached(object: EObject): void {
         if (this.isAttachedDetachedRequired()) {
             this.doDetached(object)
-            for (const eChild of this.eAllContentsResolve(object, false)) {
+            for (const eChild of EAllContentsIterator.ofObjectProper(object)) {
                 this.doDetached(eChild)
             }
         }

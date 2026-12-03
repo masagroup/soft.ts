@@ -7,7 +7,7 @@
 //
 // *****************************************************************************
 
-import { EList, EObject, EObjectList, EStructuralFeature, isEObjectList } from "./internal.js"
+import { EList, EObject, EObjectList, EStructuralFeature, isEObjectInternal, isEObjectList } from "./internal.js"
 
 // the walk of the contents of an object: its containment features from cursor, then values, the
 // values left of the current feature
@@ -25,10 +25,18 @@ interface EAllContentsFrame {
 export class EAllContentsIterator implements IterableIterator<EObject> {
     private _frames: EAllContentsFrame[]
     private _resolve: boolean
+    private _proper: boolean
 
     // the contents of object, not object itself
     static ofObject(object: EObject, resolve: boolean): EAllContentsIterator {
         return new EAllContentsIterator(newFrame(object), resolve)
+    }
+
+    // the proper contents of object, without resolving, as EMF EcoreUtil.getAllProperContents(object,
+    // false): a content directly in a resource, through a cross-resource containment, is skipped with
+    // its contents
+    static ofObjectProper(object: EObject): EAllContentsIterator {
+        return new EAllContentsIterator(newFrame(object), false, true)
     }
 
     // each root of a resource, then its contents
@@ -37,9 +45,10 @@ export class EAllContentsIterator implements IterableIterator<EObject> {
         return new EAllContentsIterator({ object: null, features: [], cursor: 0, values: values.toArray().slice(), index: 0 }, resolve)
     }
 
-    private constructor(first: EAllContentsFrame, resolve: boolean) {
+    private constructor(first: EAllContentsFrame, resolve: boolean, proper: boolean = false) {
         this._frames = [first]
         this._resolve = resolve
+        this._proper = proper
     }
 
     [Symbol.iterator](): IterableIterator<EObject> {
@@ -51,6 +60,7 @@ export class EAllContentsIterator implements IterableIterator<EObject> {
         while (frames.length > 0) {
             const child = this.nextChild(frames[frames.length - 1])
             if (child) {
+                if (this._proper && isEObjectInternal(child) && child.eInternalResource()) continue
                 frames.push(newFrame(child))
                 return { value: child, done: false }
             }

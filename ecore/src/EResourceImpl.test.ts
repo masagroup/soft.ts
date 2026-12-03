@@ -144,4 +144,48 @@ describe("EResourceImpl", () => {
         r.loadFromString("")
         expect(r.getErrors().size()).toBe(1)
     })
+    // a resource attaches and detaches the proper contents of an object only, as EMF ResourceImpl.attached
+    // and detached which walk getAllProperContents: an object directly in another resource, through a
+    // cross-resource containment, and its contents were attached to the resource of its container
+    // (soft.go audit A07)
+    test("attachedSkipsObjectsOfOtherResources", () => {
+        const node = getEcoreFactory().createEClass()
+        node.setName("Node")
+        const kids = getEcoreFactory().createEReference()
+        kids.setName("kids")
+        kids.setEType(node)
+        kids.setUpperBound(-1)
+        kids.setContainment(true)
+        kids.setResolveProxies(true)
+        node.getEStructuralFeatures().add(kids)
+        getEcoreFactory().createEPackage().getEClassifiers().add(node)
+        const newNode = () => {
+            const o = new DynamicEObjectImpl()
+            o.setEClass(node)
+            return o
+        }
+
+        const rs = new EResourceSetImpl()
+        const r1 = rs.createResource(new URI("r1.xml"))
+        const r2 = rs.createResource(new URI("r2.xml"))
+        const attached: EObject[] = []
+        const detached: EObject[] = []
+        r2.getResourceListeners().add({ attached: (o: EObject) => attached.push(o), detached: (o: EObject) => detached.push(o) })
+
+        const container = newNode()
+        const child = newNode()
+        const grand = newNode()
+        const sibling = newNode()
+        ;(container.eGet(kids) as EList<EObject>).add(child)
+        ;(container.eGet(kids) as EList<EObject>).add(sibling)
+        ;(child.eGet(kids) as EList<EObject>).add(grand)
+        r1.eContents().add(child)
+        expect(child.eResource()).toBe(r1)
+
+        r2.eContents().add(container)
+        expect(attached).toEqual([container, sibling])
+
+        r2.eContents().remove(container)
+        expect(detached).toEqual([container, sibling])
+    })
 })
