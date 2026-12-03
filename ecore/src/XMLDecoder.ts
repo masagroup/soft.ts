@@ -757,7 +757,9 @@ export class XMLDecoder implements EDecoder {
                 let eObject = this.createObjectWithFactory(eFactory, eClass, false)
                 this.processObject(eObject)
                 this.handleFeature(uri, local)
-                if (this._isSuppressDocumentRoot) {
+                // the document root is suppressed when its feature holds the root object: a root
+                // element of simple type is a data value of the document root, which stays
+                if (this._isSuppressDocumentRoot && this._types.length > 1 && this._types[1] == LOAD_OBJECT_TYPE && this._objects[1]) {
                     // remove document root from object list
                     this._objects.splice(0, 1)
                     // remove type info from type list
