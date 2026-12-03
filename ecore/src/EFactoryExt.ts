@@ -7,19 +7,17 @@
 //
 // *****************************************************************************
 
-import { DataTypeConversions, DynamicEObjectImpl, EClass, EDataType, EFactoryImpl, EObject, EPackage, isEEnum } from "./internal.js"
-
-function getInstanceTypeName(eDataType: EDataType): string {
-    const eAnnotation =
-        eDataType.getEAnnotation("http://net.masagroup/soft/2020/GenTS") || eDataType.getEAnnotation("http://net.masagroup/soft/2019/GenGo")
-    if (eAnnotation != null) {
-        const typeName = eAnnotation.getDetails().getValue("instanceTypeName")
-        if (typeName) {
-            return typeName
-        }
-    }
-    return eDataType.getInstanceTypeName() || ""
-}
+import {
+    DataTypeConversions,
+    DynamicEObjectImpl,
+    EClass,
+    EDataType,
+    EFactoryImpl,
+    EObject,
+    EPackage,
+    getDataTypeInstanceTypeName,
+    isEEnum
+} from "./internal.js"
 
 // parseIntegerLiteral parses a decimal integer of bits bits (0: no limit), as go strconv.ParseInt and
 // ParseUint do
@@ -92,7 +90,7 @@ export class EFactoryExt extends EFactoryImpl {
 
         // an invalid literal throws, as EMF and go do: it does not become a zero value silently
         const invalid = (): Error => new Error(`the value '${literalValue}' is not a valid literal of '${eDataType.getName()}'`)
-        const typeName = getInstanceTypeName(eDataType)
+        const typeName = getDataTypeInstanceTypeName(eDataType)
         switch (typeName) {
             case "number":
             case "float64":
@@ -169,7 +167,7 @@ export class EFactoryExt extends EFactoryImpl {
             return result.getLiteral()
         }
 
-        const typeName = getInstanceTypeName(eDataType)
+        const typeName = getDataTypeInstanceTypeName(eDataType)
         switch (typeName) {
             case "boolean":
             case "bool":
