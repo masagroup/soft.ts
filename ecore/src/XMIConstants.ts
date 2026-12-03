@@ -14,5 +14,7 @@ export class XMIConstants {
     static uuidAttrib = "uuid"
     static typeAttrib = "type"
     static idAttrib = "id"
+    // the element holding the roots of a document with several roots
+    static xmiTag = "XMI"
     static xmlNS = "xmlns"
 }

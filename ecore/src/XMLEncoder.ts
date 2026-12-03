@@ -242,7 +242,17 @@ export class XMLEncoder implements EEncoder {
         // the errors the resource already has, as the ones of its loading, are not the ones of this encoding
         const errors = this._resource.getErrors()
         const errorCount = errors.size()
-        this.encodeTopObject(contents.get(0))
+        const topObjectsElement = this.topObjectsElement()
+        if (contents.size() > 1 && topObjectsElement != "") {
+            this.encodeTopObjects(topObjectsElement, contents)
+        } else {
+            if (contents.size() > 1) {
+                const uri = this._resource.getURI()?.toString() ?? ""
+                const message = `The resource has ${contents.size()} root objects: an XML document holds the first one only`
+                this._resource.getWarnings().add(new EDiagnosticImpl(message, uri, 0, 0))
+            }
+            this.encodeTopObject(contents.get(0))
+        }
         const bytes = errors.size() == errorCount ? this.toBytes() : null
 
         if (errors.size() == errorCount) {
@@ -298,6 +308,27 @@ export class XMLEncoder implements EEncoder {
         } else {
             return Promise.reject(r.error)
         }
+    }
+
+    // topObjectsElement is the name of the element that holds the roots of a resource with several
+    // roots (xmi:XMI, as EMF's XMISaveImpl.writeTopObjects). Without one, the document holds the first
+    // root only, as EMF's XMLSaveImpl writes it, and the resource gets a warning.
+    protected topObjectsElement(): string {
+        return ""
+    }
+
+    // encodeTopObjects writes every root of contents in the element name, as EMF's
+    // XMISaveImpl.writeTopObjects: the namespaces are declared on that element
+    private encodeTopObjects(name: string, contents: EList<EObject>) {
+        this.saveHeader()
+        this._rootPackage = contents.get(0).eClass().getEPackage()
+        this._str.startElement(name)
+        for (const eObject of contents) {
+            this.saveTopObject(eObject)
+        }
+        this._str.endElement()
+        this._str.resetToFirstElementMark()
+        this.saveNamespaces()
     }
 
     private encodeTopObject(eObject: EObject) {

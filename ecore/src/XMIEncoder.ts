@@ -31,6 +31,11 @@ export class XMIEncoder extends XMLEncoder {
         this._xmiVersion = xmiVersion
     }
 
+    // a resource with several roots is written in xmi:XMI, as EMF's XMISaveImpl.writeTopObjects
+    protected topObjectsElement(): string {
+        return XMIConstants.xmiNS + ":" + XMIConstants.xmiTag
+    }
+
     protected saveNamespaces() {
         this._str.addAttribute(XMIConstants.xmiNS + ":" + XMIConstants.versionAttrib, this._xmiVersion)
         this._str.addAttribute(XMIConstants.xmlNS + ":" + XMIConstants.xmiNS, XMIConstants.xmiURI)

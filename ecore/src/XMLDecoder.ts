@@ -684,8 +684,18 @@ export class XMLDecoder implements EDecoder {
         return this.getAttributeValue(XMLConstants.xsiURI, XMLConstants.typeAttrib)
     }
 
+    // isTopObjectsElement reports whether the top element {uri}local holds the roots of the document
+    // (xmi:XMI, as EMF's XMIHandler reads it): its children are read as the roots, and the element is
+    // no error. None in an XML document.
+    protected isTopObjectsElement(uri: string, local: string): boolean {
+        return false
+    }
+
     private processElement(uri: string, local: string) {
         if (this._objects.length == 0) {
+            if (this._elements.length == 1 && this.isTopObjectsElement(uri, local)) {
+                return
+            }
             const eObject = this.createTopObject(uri, local)
             if (eObject) {
                 if (this._deferred) {
