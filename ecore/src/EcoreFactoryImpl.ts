@@ -402,7 +402,7 @@ export class EcoreFactoryImpl extends EFactoryExt implements EcoreFactory {
     }
 
     createEBigDecimalFromString(eDataType: EDataType, literalValue: string): any {
-        return DataTypeConversions.floatFromString(literalValue, "EBigDecimal")
+        return DataTypeConversions.decimalFromString(literalValue, "EBigDecimal")
     }
 
     convertEBigDecimalToString(eDataType: EDataType, instanceValue: any): string {

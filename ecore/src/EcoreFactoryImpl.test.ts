@@ -369,6 +369,7 @@ describe("EcoreFactoryImpl", () => {
         expect(factory.createFromString(eDataType, "3.5")).toStrictEqual(3.5)
         expect(factory.createFromString(eDataType, "-Infinity")).toStrictEqual(-Infinity)
         expect(() => factory.createFromString(eDataType, "x")).toThrow("the value 'x' is not a valid literal of 'EBigDecimal'")
+        expect(() => factory.createFromString(eDataType, " 10")).toThrow("the value ' 10' is not a valid literal of 'EBigDecimal'")
     })
     test("convertEBigDecimalToString", () => {
         const factory = EcoreFactoryImpl.getInstance()
@@ -387,6 +388,7 @@ describe("EcoreFactoryImpl", () => {
         expect(factory.createFromString(eDataType, "-3")).toStrictEqual(-3)
         expect(() => factory.createFromString(eDataType, "3.5")).toThrow(Error)
         expect(() => factory.createFromString(eDataType, "x")).toThrow("the value 'x' is not a valid literal of 'EBigInteger'")
+        expect(() => factory.createFromString(eDataType, " 10")).toThrow("the value ' 10' is not a valid literal of 'EBigInteger'")
     })
     test("convertEBigIntegerToString", () => {
         const factory = EcoreFactoryImpl.getInstance()
@@ -554,6 +556,9 @@ describe("EcoreFactoryImpl", () => {
         expect(factory.createFromString(eDataType, "3.5")).toStrictEqual(3.5)
         expect(factory.createFromString(eDataType, "-Infinity")).toStrictEqual(-Infinity)
         expect(() => factory.createFromString(eDataType, "x")).toThrow("the value 'x' is not a valid literal of 'EDouble'")
+        expect(factory.createFromString(eDataType, " 10")).toStrictEqual(10)
+        expect(factory.createFromString(eDataType, "10 ")).toStrictEqual(10)
+        expect(factory.createFromString(eDataType, "\t10")).toStrictEqual(10)
     })
     test("convertEDoubleToString", () => {
         const factory = EcoreFactoryImpl.getInstance()
@@ -571,6 +576,9 @@ describe("EcoreFactoryImpl", () => {
         expect(factory.createFromString(eDataType, "3.5")).toStrictEqual(3.5)
         expect(factory.createFromString(eDataType, "-Infinity")).toStrictEqual(-Infinity)
         expect(() => factory.createFromString(eDataType, "x")).toThrow("the value 'x' is not a valid literal of 'EDoubleObject'")
+        expect(factory.createFromString(eDataType, " 10")).toStrictEqual(10)
+        expect(factory.createFromString(eDataType, "10 ")).toStrictEqual(10)
+        expect(factory.createFromString(eDataType, "\t10")).toStrictEqual(10)
     })
     test("convertEDoubleObjectToString", () => {
         const factory = EcoreFactoryImpl.getInstance()
@@ -588,6 +596,9 @@ describe("EcoreFactoryImpl", () => {
         expect(factory.createFromString(eDataType, "3.5")).toStrictEqual(3.5)
         expect(() => factory.createFromString(eDataType, "1e39")).toThrow(Error)
         expect(() => factory.createFromString(eDataType, "x")).toThrow("the value 'x' is not a valid literal of 'EFloat'")
+        expect(factory.createFromString(eDataType, " 10")).toStrictEqual(10)
+        expect(factory.createFromString(eDataType, "10 ")).toStrictEqual(10)
+        expect(factory.createFromString(eDataType, "\t10")).toStrictEqual(10)
     })
     test("convertEFloatToString", () => {
         const factory = EcoreFactoryImpl.getInstance()
@@ -605,6 +616,9 @@ describe("EcoreFactoryImpl", () => {
         expect(factory.createFromString(eDataType, "3.5")).toStrictEqual(3.5)
         expect(() => factory.createFromString(eDataType, "1e39")).toThrow(Error)
         expect(() => factory.createFromString(eDataType, "x")).toThrow("the value 'x' is not a valid literal of 'EFloatObject'")
+        expect(factory.createFromString(eDataType, " 10")).toStrictEqual(10)
+        expect(factory.createFromString(eDataType, "10 ")).toStrictEqual(10)
+        expect(factory.createFromString(eDataType, "\t10")).toStrictEqual(10)
     })
     test("convertEFloatObjectToString", () => {
         const factory = EcoreFactoryImpl.getInstance()
@@ -623,6 +637,7 @@ describe("EcoreFactoryImpl", () => {
         expect(factory.createFromString(eDataType, "-3")).toStrictEqual(-3)
         expect(() => factory.createFromString(eDataType, "3.5")).toThrow(Error)
         expect(() => factory.createFromString(eDataType, "x")).toThrow("the value 'x' is not a valid literal of 'EInt'")
+        expect(() => factory.createFromString(eDataType, " 10")).toThrow("the value ' 10' is not a valid literal of 'EInt'")
     })
     test("convertEIntToString", () => {
         const factory = EcoreFactoryImpl.getInstance()
@@ -641,6 +656,7 @@ describe("EcoreFactoryImpl", () => {
         expect(factory.createFromString(eDataType, "-3")).toStrictEqual(-3)
         expect(() => factory.createFromString(eDataType, "3.5")).toThrow(Error)
         expect(() => factory.createFromString(eDataType, "x")).toThrow("the value 'x' is not a valid literal of 'EIntegerObject'")
+        expect(() => factory.createFromString(eDataType, " 10")).toThrow("the value ' 10' is not a valid literal of 'EIntegerObject'")
     })
     test("convertEIntegerObjectToString", () => {
         const factory = EcoreFactoryImpl.getInstance()
@@ -687,6 +703,7 @@ describe("EcoreFactoryImpl", () => {
         expect(factory.createFromString(eDataType, "-3")).toStrictEqual(-3)
         expect(() => factory.createFromString(eDataType, "3.5")).toThrow(Error)
         expect(() => factory.createFromString(eDataType, "x")).toThrow("the value 'x' is not a valid literal of 'ELong'")
+        expect(() => factory.createFromString(eDataType, " 10")).toThrow("the value ' 10' is not a valid literal of 'ELong'")
     })
     test("convertELongToString", () => {
         const factory = EcoreFactoryImpl.getInstance()
@@ -705,6 +722,7 @@ describe("EcoreFactoryImpl", () => {
         expect(factory.createFromString(eDataType, "-3")).toStrictEqual(-3)
         expect(() => factory.createFromString(eDataType, "3.5")).toThrow(Error)
         expect(() => factory.createFromString(eDataType, "x")).toThrow("the value 'x' is not a valid literal of 'ELongObject'")
+        expect(() => factory.createFromString(eDataType, " 10")).toThrow("the value ' 10' is not a valid literal of 'ELongObject'")
     })
     test("convertELongObjectToString", () => {
         const factory = EcoreFactoryImpl.getInstance()
