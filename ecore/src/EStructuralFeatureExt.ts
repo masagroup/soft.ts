@@ -7,13 +7,37 @@
 //
 // *****************************************************************************
 
-import { EClass, EFactory, EStructuralFeature, EStructuralFeatureImpl, isEClass, isEDataType } from "./internal.js"
+import {
+    EClass,
+    EClassModifiable,
+    EcoreConstants,
+    EFactory,
+    EStructuralFeature,
+    EStructuralFeatureImpl,
+    isEClass,
+    isEDataType
+} from "./internal.js"
 
 export class EStructuralFeatureExt extends EStructuralFeatureImpl {
     private _defaultValue: any
     private _defaultValueFactory: EFactory | null = null
     constructor() {
         super()
+    }
+
+    // setName sets the name and invalidates the caches of the containing class, as EMF
+    // EStructuralFeatureImpl.setName: the class found the feature by its old name (soft.go audit C04)
+    setName(newName: string): void {
+        super.setName(newName)
+        this.setClassModified(EcoreConstants.ECLASS__ESTRUCTURAL_FEATURES)
+    }
+
+    // setClassModified invalidates the values of the containing class derived from featureID
+    protected setClassModified(featureID: number): void {
+        const eClass = this.getEContainingClass() as unknown as EClassModifiable | null
+        if (eClass && typeof eClass.setModified === "function") {
+            eClass.setModified(featureID)
+        }
     }
 
     // get the value of defaultValue

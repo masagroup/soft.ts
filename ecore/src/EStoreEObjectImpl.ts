@@ -73,21 +73,30 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
 
     // setEStore sets the store of the object, and of the lists it holds: a list read before the
     // object was added to a store wrote to no store, and its elements were lost (soft.go audit E03).
-    // The maps are kept in memory (eCreateMap).
+    // The lists of the transient features are kept out of the store, and the maps in memory
+    // (eCreateMap). Not caching, the single values are read from the new store, except the transient
+    // ones, which are nowhere else (soft.go audit E07).
     setEStore(store: EStore | null): void {
         if (this._store === store) {
             return
         }
         this._store = store
         if (store) {
-            for (const v of this._cachedValues.values()) {
-                if (v instanceof EStoreList) {
+            if (!this._cache) {
+                this.dropCachedValues((feature) => feature.isMany() || feature.isTransient())
+            }
+            for (const [id, v] of this._cachedValues) {
+                if (v instanceof EStoreList && !this.eDynamicFeature(id).isTransient()) {
                     v.setEStore(store)
                 }
             }
         }
     }
 
+    // setCache sets whether the object caches the values it reads from its store. Not caching with a
+    // store, the single values are read again from it; the lists and maps, switched to the new
+    // caching, are kept, as their holders keep them: the next read made a second list (soft.go
+    // audit E06), and the transient values, which are nowhere else (soft.go audit E07).
     setCache(cache: boolean): void {
         if (this._cache != cache) {
             this._cache = cache
@@ -96,8 +105,17 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
                     v.setCache(cache)
                 }
             }
-            if (!cache) {
-                this.clearCache()
+            if (!cache && this.getEStore()) {
+                this.dropCachedValues((feature) => feature.isMany() || feature.isTransient())
+            }
+        }
+    }
+
+    // dropCachedValues drops the cached values of the features keep does not report.
+    private dropCachedValues(keep: (feature: EStructuralFeature) => boolean): void {
+        for (const id of [...this._cachedValues.keys()]) {
+            if (!keep(this.eDynamicFeature(id))) {
+                this._cachedValues.delete(id)
             }
         }
     }
@@ -106,11 +124,12 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
         return this._cache
     }
 
-    // clearCache drops the cached values: they are read again from the store. Without store, the
-    // values are kept: they are not cached, they are the only copy.
+    // clearCache drops the cached values: they are read again from the store. The values of the
+    // transient features and the maps, which the store does not hold, are kept: they are the only
+    // copy (soft.go audit E07), as are all the values of an object without store.
     clearCache(): void {
         if (this.getEStore()) {
-            this._cachedValues.clear()
+            this.dropCachedValues((feature) => feature.isTransient() || isMapType(feature))
         }
     }
 

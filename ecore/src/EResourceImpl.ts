@@ -175,6 +175,10 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
     // set by a scan that met no object whose class declares an id attribute: until such an object
     // is attached, a rescan finds nothing whatever was renamed
     private _idless: boolean = false
+    // set when an object whose class declares an id attribute is attached without id: its id, set
+    // later (a decoder attaching it before setting its attributes), is found by a rescan only, which
+    // a miss while loading does then
+    private _unindexed: boolean = false
 
     getURI(): URI | null {
         return this._uri
@@ -317,7 +321,13 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
             const uriConverter = this.getURIConverter()
             // a resource without uri has nothing to load from (soft.go)
             if (uriConverter && this._uri) {
-                const s = await uriConverter.createReadStream(this._uri)
+                let s: ReadableStreamLike<BufferLike> | null
+                try {
+                    s = await uriConverter.createReadStream(this._uri)
+                } catch (err) {
+                    this.readerFailed(err)
+                    throw err
+                }
                 if (s) {
                     await this.doLoadFromStream(s, options)
                 }
@@ -340,9 +350,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
                 if (!codec) {
                     const uri = this._uri?.toString() ?? ""
                     const msg = `Unable to find decoder for ':${uri}'`
-                    const errors = this.getErrors()
-                    errors.clear()
-                    errors.add(new EDiagnosticImpl(msg, uri, 0, 0))
+                    this.loadFailed(msg)
                     throw new Error(msg)
                 }
 
@@ -351,9 +359,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
                 if (!decoder) {
                     const uri = this._uri?.toString() ?? ""
                     const msg = `Unable to find codec for ':${uri}'`
-                    const errors = this.getErrors()
-                    errors.clear()
-                    errors.add(new EDiagnosticImpl(msg, uri, 0, 0))
+                    this.loadFailed(msg)
                     throw new Error(msg)
                 }
 
@@ -379,7 +385,13 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
             const uriConverter = this.getURIConverter()
             // a resource without uri has nothing to load from (soft.go)
             if (uriConverter && this._uri) {
-                const buffer = uriConverter.readSync(this._uri)
+                let buffer: BufferLike | null
+                try {
+                    buffer = uriConverter.readSync(this._uri)
+                } catch (err) {
+                    this.readerFailed(err)
+                    throw err
+                }
                 if (buffer) {
                     this.loadFromBuffer(buffer, options)
                 }
@@ -396,9 +408,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
             if (!codec) {
                 const uri = this._uri?.toString() ?? ""
                 const msg = `Unable to find codec for ':${uri}'`
-                const errors = this.getErrors()
-                errors.clear()
-                errors.add(new EDiagnosticImpl(msg, uri, 0, 0))
+                this.loadFailed(msg)
                 throw new Error(msg)
             }
 
@@ -407,9 +417,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
             if (!decoder) {
                 const uri = this._uri?.toString() ?? ""
                 const msg = `Unable to find decoder for ':${uri}'`
-                const errors = this.getErrors()
-                errors.clear()
-                errors.add(new EDiagnosticImpl(msg, uri, 0, 0))
+                this.loadFailed(msg)
                 throw new Error(msg)
             }
 
@@ -425,6 +433,27 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
             } finally {
                 this.setLoading(false)
             }
+        }
+    }
+
+    // readerFailed makes the resource loaded with the failure to create its reader as its error
+    private readerFailed(err: unknown): void {
+        const message = err instanceof Error ? err.message : String(err)
+        this.loadFailed(`Unable to create reader for '${this._uri?.toString() ?? ""}' :${message}`)
+    }
+
+    // loadFailed makes the resource loaded, with message as its only error, as EMF ResourceImpl.load
+    // does when the input stream cannot be created, before it rethrows: the load is attempted once,
+    // it was attempted again at each lookup of the resource in its set, each proxy resolution
+    // (soft.go audit D05). A caller that wants to retry calls unload then load.
+    private loadFailed(message: string): void {
+        const n = this.basicSetLoaded(true, null)
+        this._warnings?.clear()
+        const errors = this.getErrors()
+        errors.clear()
+        errors.add(new EDiagnosticImpl(message, this._uri?.toString() ?? "", 0, 0))
+        if (n) {
+            n.dispatch()
         }
     }
 
@@ -449,13 +478,39 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         }
     }
 
+    // doUnload unloads the resource as EMF ResourceImpl.doUnload: its contents are cleared, which
+    // detaches them, then each former object of the resource is made a proxy of its uri, and loses
+    // its adapters (unloaded). The objects were dropped without being told, and kept answering the
+    // resource (soft.go audit D06).
     protected doUnload(): void {
-        this._contents = null
+        const objects: EObjectInternal[] = []
+        const fragments: string[] = []
+        if (this._contents && !this._contents.isEmpty()) {
+            // the fragments of the objects while they are in the resource
+            for (const eObject of this.eAllContentsResolve(this, false)) {
+                if (eObject.eResource() === this) {
+                    objects.push(eObject as EObjectInternal)
+                    fragments.push(this.getURIFragment(eObject))
+                }
+            }
+            this._contents.clear()
+        }
+        objects.forEach((eObject, i) => this.unloadedObject(eObject, fragments[i]))
         this._errors = null
         this._warnings = null
         this._objectIDManager?.clear()
         this._idIndex = null
         this._idIndexKeys = null
+    }
+
+    // unloadedObject makes eObject, of fragment in the resource before its unload, a proxy, and removes
+    // its adapters, as EMF ResourceImpl.unloaded.
+    private unloadedObject(eObject: EObjectInternal, fragment: string): void {
+        // the uri of an unresolved containment proxy is kept
+        if (!eObject.eIsProxy() && this._uri) {
+            eObject.eSetProxyURI(this._uri.withFragment(fragment))
+        }
+        eObject.eAdapters().clear()
     }
 
     async save(options?: Map<string, any>): Promise<void> {
@@ -552,10 +607,12 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         return this._objectIDManager != null || this._idIndex != null || (this._listeners != null && !this._listeners.isEmpty())
     }
 
+    // attached attaches object and its proper contents, as EMF ResourceImpl.attached: a content directly
+    // in another resource, through a cross-resource containment, is not attached, nor its contents
     attached(object: EObject): void {
         if (this.isAttachedDetachedRequired()) {
             this.doAttached(object)
-            for (const eChild of this.eAllContentsResolve(object, false)) {
+            for (const eChild of EAllContentsIterator.ofObjectProper(object)) {
                 this.doAttached(eChild)
             }
         }
@@ -571,10 +628,11 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         }
     }
 
+    // detached detaches object and its proper contents, as EMF ResourceImpl.detached
     detached(object: EObject): void {
         if (this.isAttachedDetachedRequired()) {
             this.doDetached(object)
-            for (const eChild of this.eAllContentsResolve(object, false)) {
+            for (const eChild of EAllContentsIterator.ofObjectProper(object)) {
                 this.doDetached(eChild)
             }
         }
@@ -633,14 +691,21 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
     }
 
     private getObjectByID(id: string): EObject | null {
-        if (this._objectIDManager) return this._objectIDManager.getEObject(id)
+        if (this._objectIDManager) {
+            // a miss is looked up in the id attributes of the contents, as EMF
+            // XMLResourceImpl.getEObjectByID: getURIFragment gives the intrinsic id of an object
+            // first, which the manager does not know (soft.go audit D08)
+            const eObject = this._objectIDManager.getEObject(id)
+            if (eObject) return eObject
+        }
 
         const eObject = this._idIndex?.get(id)
         if (eObject && EcoreUtils.getEObjectID(eObject) == id) return eObject
         // while loading, the objects are indexed as they are attached: a missing id is a forward
-        // reference, which a rescan would not find either (and would make loading quadratic)
-        // nor would a rescan of a tree without id attribute
-        if (!eObject && this._idIndex && (this._isLoading || this._idless)) return null
+        // reference, which a rescan would not find either (and would make loading quadratic),
+        // unless an object was attached before its id was set (soft.go audit D07); nor would a
+        // rescan of a tree without id attribute
+        if (!eObject && this._idIndex && ((this._isLoading && !this._unindexed) || this._idless)) return null
 
         // a miss or a stale entry: rescan, keeping the first object of the tree for each id. As
         // the id of an object can change without notifying the resource, a miss can't be trusted
@@ -660,19 +725,26 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         this._idIndex = index
         this._idIndexKeys = keys
         this._idless = idless
+        // the ids set since the attach of their objects are indexed
+        this._unindexed = false
         return index.get(id) ?? null
     }
 
     private indexAttached(object: EObject) {
         if (this._idIndex) {
-            if (object.eClass().getEIDAttribute()) {
+            const hasIDAttribute = object.eClass().getEIDAttribute() != null
+            if (hasIDAttribute) {
                 this._idless = false
             }
             const id = EcoreUtils.getEObjectID(object)
-            if (id && !this._idIndex.has(id)) {
-                this._idIndex.set(id, object)
-                // the keys are built with the index
-                this._idIndexKeys!.set(object, id)
+            if (id) {
+                if (!this._idIndex.has(id)) {
+                    this._idIndex.set(id, object)
+                    // the keys are built with the index
+                    this._idIndexKeys!.set(object, id)
+                }
+            } else if (hasIDAttribute) {
+                this._unindexed = true
             }
         }
     }

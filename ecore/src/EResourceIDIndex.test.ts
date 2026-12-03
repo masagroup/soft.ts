@@ -8,7 +8,18 @@
 // *****************************************************************************
 
 import { describe, expect, test } from "vitest"
-import { BasicEList, EList, EObject, EResourceImpl, EResourceSetImpl, getEcoreFactory, getEcorePackage, URI } from "./internal.js"
+import {
+    BasicEList,
+    EList,
+    EObject,
+    EResourceImpl,
+    EResourceSetImpl,
+    getEcoreFactory,
+    getEcorePackage,
+    IncrementalIDManager,
+    URI,
+    UUIDManager
+} from "./internal.js"
 
 describe("EResourceImpl id index", () => {
     // lookups follow ids that change, and objects attached or detached after the first lookup
@@ -93,6 +104,88 @@ describe("EResourceImpl id index", () => {
         expect(resource.getEObject("late")).toBe(late)
         late.eSet(id, "renamed")
         expect(resource.getEObject("renamed")).toBe(late)
+    })
+
+    // while loading, an object attached before its id is set is found by its id: the index, filled
+    // as the objects are attached, missed it until the end of the load, and a decoder attaching an
+    // object before setting its id attribute left the references to it unresolved (soft.go audit
+    // D07). Once rescanned, a miss does not rescan again until an object without id is attached.
+    test("getEObject while loading finds an id set after the attach", () => {
+        const factory = getEcoreFactory()
+        const ePackage = factory.createEPackage()
+        ePackage.setName("ids")
+        ePackage.setNsPrefix("ids")
+        ePackage.setNsURI("urn:ids")
+        const item = factory.createEClass()
+        item.setName("Item")
+        const id = factory.createEAttribute()
+        id.setName("id")
+        id.setEType(getEcorePackage().getEString())
+        id.setID(true)
+        item.getEStructuralFeatures().add(id)
+        ePackage.getEClassifiers().add(item)
+        const resource = new (class extends EResourceImpl {
+            loading(isLoading: boolean): void {
+                this.setLoading(isLoading)
+            }
+        })()
+        const add = (value: string | null): EObject => {
+            const o = ePackage.getEFactoryInstance().create(item)
+            if (value) o.eSet(id, value)
+            resource.eContents().add(o)
+            return o
+        }
+        add("id0")
+        resource.loading(true)
+        expect(resource.getEObject("id0"), "the first lookup builds the index").not.toBeNull()
+
+        const late = add(null)
+        late.eSet(id, "late")
+        expect(resource.getEObject("late")).toBe(late)
+
+        const scanned = (resource as any)._idIndex
+        expect(resource.getEObject("forward")).toBeNull()
+        expect((resource as any)._idIndex, "a miss did not rescan").toBe(scanned)
+        add("indexed")
+        expect(resource.getEObject("forward")).toBeNull()
+        expect((resource as any)._idIndex, "an object attached with its id is indexed").toBe(scanned)
+        resource.loading(false)
+    })
+
+    // a resource with an id manager finds its objects by their intrinsic ids too, as EMF
+    // XMLResourceImpl.getEObjectByID, which falls back to the id attributes when its map misses:
+    // getURIFragment gives the intrinsic id first, which the manager does not know, and the
+    // resource asked the manager only (soft.go audit D08)
+    test.each([["uuid"], ["incremental"]])("getEObject with an id manager %s finds the intrinsic ids", (kind) => {
+        const factory = getEcoreFactory()
+        const ePackage = factory.createEPackage()
+        const item = factory.createEClass()
+        item.setName("Item")
+        const id = factory.createEAttribute()
+        id.setName("id")
+        id.setEType(getEcorePackage().getEString())
+        id.setID(true)
+        item.getEStructuralFeatures().add(id)
+        ePackage.getEClassifiers().add(item)
+        const resource = new EResourceImpl()
+        const manager = kind == "uuid" ? new UUIDManager() : new IncrementalIDManager()
+        resource.setObjectIDManager(manager)
+
+        const a = ePackage.getEFactoryInstance().create(item)
+        resource.eContents().add(a)
+        a.eSet(id, "a")
+        expect(resource.getURIFragment(a)).toBe("a")
+        expect(resource.getEObject("a"), "id set after the attach").toBe(a)
+
+        const b = ePackage.getEFactoryInstance().create(item)
+        b.eSet(id, "b")
+        resource.eContents().add(b)
+        b.eSet(id, "b2")
+        expect(resource.getEObject("b2"), "new id").toBe(b)
+        expect(resource.getEObject("b"), "old id").toBeNull()
+
+        // the ids of the manager still find their objects
+        expect(resource.getEObject(kind == "uuid" ? manager.getID(a).toCanonical() : String(manager.getID(a)))).toBe(a)
     })
 })
 

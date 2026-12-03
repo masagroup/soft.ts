@@ -127,6 +127,24 @@ describe("XMLEncoder robustness", () => {
         expect(result.isErr()).toBeTruthy()
         expect(result.isErr() && result.error.message).toContain("not contained in a resource")
     })
+
+    // an object referenced by an IDREF and contained by no resource is reported, and not written as
+    // "#/-1", which could not be read back (soft.go audit F10)
+    test("idref to an object in no resource", () => {
+        const m = new Model()
+        const eResource = m.newResource()
+        const root = m.create(m.root)
+        eResource.eContents().add(root)
+        const dangling = m.create(m.item)
+        root.eSet(m.ref, dangling)
+        ;(root.eGet(m.refs) as EList<EObject>).add(dangling)
+        const encoded = eResource.saveToString()
+        expect(eResource.getErrors().size()).toBe(2)
+        expect(eResource.getErrors().get(0).message).toContain("not contained in a resource")
+        expect(encoded).not.toContain("/-1")
+        expect(encoded).not.toContain("ref=")
+        expect(encoded).not.toContain("refs=")
+    })
 })
 
 describe("XMI ExtendedMetaData", () => {

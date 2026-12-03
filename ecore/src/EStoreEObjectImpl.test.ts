@@ -381,6 +381,87 @@ describe("EStoreEObjectImpl", () => {
         expect(tags.toArray()).toEqual(["after"])
     })
 
+    // a list held across a change of the caching of its object stays the list of its feature: the
+    // object dropped it, and the next read made a second list, which kept its own copy of the
+    // elements (soft.go audit E06)
+    test.each([true, false])("listKeptBySetCache cache=%s", (cache) => {
+        const m = createModel()
+        const store = new MemoryStore()
+        const o = newObject(m.parent, store)
+        o.setCache(cache)
+        const tags = o.eGet(m.tags) as EList<string>
+        tags.add("a")
+        o.setCache(!cache)
+        expect(o.eGet(m.tags)).toBe(tags)
+        tags.add("b")
+        expect((o.eGet(m.tags) as EList<string>).toArray()).toEqual(["a", "b"])
+        expect(store.toArray(o, m.tags)).toEqual(["a", "b"])
+    })
+
+    // the cache is the only place of the values of the transient features and of the maps:
+    // clearCache, setCache and setEStore dropped them with the values read from the store, and
+    // setEStore gave its store to the list of a transient feature (soft.go audit E07)
+    test.each<[string, boolean, boolean, (o: TestObject, store: EStore) => void]>([
+        ["cache, clearCache", true, true, (o) => o.clearCache()],
+        ["no cache, clearCache", false, true, (o) => o.clearCache()],
+        ["cache, setEStore", true, false, (o, store) => o.setEStore(store)],
+        ["no cache, setEStore", false, false, (o, store) => o.setEStore(store)],
+        ["setCache(false)", true, true, (o) => o.setCache(false)],
+        ["setCache(true)", false, true, (o) => o.setCache(true)]
+    ])("transientValuesKept %s", (_, cache, withStore, change) => {
+        const f = getEcoreFactory()
+        const p = getEcorePackage()
+        const eClass = f.createEClass()
+        eClass.setName("TransientTest")
+        const tr = f.createEAttribute()
+        tr.setName("tr")
+        tr.setEType(p.getEString())
+        tr.setTransient(true)
+        const trs = f.createEAttribute()
+        trs.setName("trs")
+        trs.setEType(p.getEString())
+        trs.setUpperBound(-1)
+        trs.setTransient(true)
+        const map = f.createEReference()
+        map.setName("map")
+        map.setEType(p.getEStringToStringMapEntry())
+        map.setContainment(true)
+        map.setUpperBound(-1)
+        eClass.getEStructuralFeatures().addAll(new ImmutableEList<EStructuralFeature>([tr, trs, map]))
+        f.createEPackage().getEClassifiers().add(eClass)
+
+        const store = new MemoryStore()
+        const o = new TestObject()
+        o.setEClass(eClass)
+        o.setCache(cache)
+        if (withStore) {
+            o.setEStore(store)
+        }
+        o.eSet(tr, "T")
+        ;(o.eGet(trs) as EList<string>).add("x")
+        ;(o.eGet(map) as EMap<string, string>).put("k", "v")
+        change(o, store)
+        expect(o.eGet(tr)).toBe("T")
+        expect((o.eGet(trs) as EList<string>).toArray()).toEqual(["x"])
+        expect((o.eGet(map) as EMap<string, string>).getValue("k")).toBe("v")
+        expect(store.values.get(o)?.get(tr)).toBeUndefined()
+        expect(store.values.get(o)?.get(trs)).toBeUndefined()
+    })
+
+    // an object not caching reads its single values from its new store: a value cached before
+    // hid the values set after
+    test("singleValueReadFromNewStore", () => {
+        const m = createModel()
+        const o = newObject(m.parent, null)
+        o.setCache(false)
+        o.eSet(m.name, "a")
+        const store = new MemoryStore()
+        store.set(o, m.name, -1, "a", false)
+        o.setEStore(store)
+        o.eSet(m.name, "b")
+        expect(o.eGet(m.name)).toBe("b")
+    })
+
     test("containment", () => {
         const m = createModel()
         const store = new MemoryStore()

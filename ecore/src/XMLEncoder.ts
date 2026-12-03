@@ -1036,13 +1036,19 @@ export class XMLEncoder implements EEncoder {
     // getIDRef returns the reference to eObject, an object of the document: its fragment in the
     // resource, or in the tree of the top object encodeObject encodes when that one is in no resource
     // (the resource gives "/-1" to an object it does not contain, which could not be read back). An
-    // object in no resource and out of that tree keeps "/-1", as EMF's XMLHelperImpl.getIDREF writes it.
+    // object in no resource and out of that tree is a dangling reference: an error of the save, and
+    // no reference, as EMF's XMLHelperImpl.getURIFragment reports it with handleDanglingHREF (soft.go
+    // audit F10).
     private getIDRef(eObject: EObject): string {
         if (!this._resource) return ""
         const fragment = this._resource.getURIFragment(eObject)
         if (fragment == "/-1") {
             const topFragment = this.getTopObjectFragment(eObject)
             if (topFragment != null) return "#" + topFragment
+            if (eObject.eResource() !== this._resource) {
+                this.handleDanglingHREF(eObject)
+                return ""
+            }
         }
         return "#" + fragment
     }

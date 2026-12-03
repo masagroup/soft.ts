@@ -167,6 +167,17 @@ describe("URI file paths", () => {
         expect(uriToFilePath(parsed)).toBe("/my dir/a%b#c?.ecore")
     })
 
+    // a ':' in the first segment of a relative path is escaped: the text parsed back as the uri of
+    // the scheme before it (soft.go audit D09)
+    test("createFileURI-relative-colon", () => {
+        const uri = createFileURI("a:b/c:d.xml")!
+        expect(uri.toString()).toBe("a%3Ab/c:d.xml")
+        const parsed = new URI(uri.toString())
+        expect(parsed.scheme).toBe("")
+        expect(parsed.equals(uri)).toBe(true)
+        expect(uriToFilePath(parsed)).toBe("a:b/c:d.xml")
+    })
+
     test("windows path", () => {
         const uri = new URI("D:\\dev\\models\\a.ecore")
         expect(uri.scheme).toBe("")

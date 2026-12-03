@@ -530,4 +530,43 @@ describe("EClassExt invalidation", () => {
         eSuperClass.getEOperations().add(eSuperOperation)
         expect(eClass.getOverride(eSuperOperation)).toBe(eOperation)
     })
+    // setContainment and setName of a feature invalidate the caches of its class, as EMF
+    // EReferenceImpl.setContainment and EStructuralFeatureImpl.setName: the class kept a reference made
+    // a containment after a read as a cross reference, and found a renamed feature by its old name only
+    // (soft.go audit C04)
+    test("featureChangesInvalidateCaches", () => {
+        const f = getEcoreFactory()
+        const c = f.createEClass()
+        c.setName("C")
+        const sub = f.createEClass()
+        sub.setName("Sub")
+        sub.getESuperTypes().add(c)
+        const d = f.createEClass()
+        d.setName("D")
+        const r = f.createEReference()
+        r.setName("ref")
+        r.setEType(d)
+        c.getEStructuralFeatures().add(r)
+        const a = f.createEAttribute()
+        a.setName("attr")
+        a.setEType(getEcorePackage().getEString())
+        c.getEStructuralFeatures().add(a)
+        for (const eClass of [c, sub]) {
+            expect(eClass.getEContainmentFeatures().size()).toBe(0)
+            expect(eClass.getECrossReferenceFeatures().size()).toBe(1)
+            expect(eClass.getEAllContainments().size()).toBe(0)
+            expect(eClass.getEStructuralFeatureFromName("attr")).toBe(a)
+        }
+
+        r.setContainment(true)
+        a.setName("renamed")
+        for (const eClass of [c, sub]) {
+            expect(eClass.getEContainmentFeatures().size(), eClass.getName()).toBe(1)
+            expect(eClass.getECrossReferenceFeatures().size(), eClass.getName()).toBe(0)
+            expect(eClass.getEAllContainments().size(), eClass.getName()).toBe(1)
+            expect(eClass.getEAllCrossReferences().size(), eClass.getName()).toBe(0)
+            expect(eClass.getEStructuralFeatureFromName("renamed"), eClass.getName()).toBe(a)
+            expect(eClass.getEStructuralFeatureFromName("attr"), eClass.getName()).toBeNull()
+        }
+    })
 })

@@ -23,6 +23,7 @@ import {
     EReference,
     EStructuralFeature,
     EventType,
+    isEcorePackageReady,
     isEReference
 } from "./internal.js"
 
@@ -173,6 +174,53 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
         return this._proxies ? new BasicEObjectList.UnResolvedList<O>(this) : this
     }
 
+    // contains tells whether o is in the list. As EMF EcoreEList.contains, a list of more than 4
+    // objects answers without scanning its elements when the object tells it: the elements of a
+    // containment list are the objects whose container is the owner through the feature of the list,
+    // and the elements of a list whose opposite is single valued are the objects whose opposite is
+    // the owner. add and insert call it on each element of a unique list.
+    contains(o: O): boolean {
+        if (this._v.length > 4 && o != null) {
+            const contains = this.containsFromObject(this.forceCast<EObjectInternal>(o))
+            if (contains !== undefined) return contains
+        }
+        return this.indexOf(o) != -1
+    }
+
+    // containsFromObject tells whether internal is in the list from the container or the opposite of
+    // internal, undefined when they do not tell it and the list must be scanned: a container or an
+    // opposite that is a proxy, an object of a containment proxy list directly in a resource (it may
+    // be the resolution of a proxy of the list, as EMF), an object with the owner as container through
+    // another id than expected, a class without the opposite, a list read while the ecore package
+    // builds.
+    private containsFromObject(internal: EObjectInternal): boolean | undefined {
+        if (!this._inverse || !isEcorePackageReady()) return undefined
+        if (this._containment) {
+            const eContainer = internal.eInternalContainer() as EObjectInternal | null
+            if (!eContainer) {
+                return this._proxies && internal.eInternalResource() ? undefined : false
+            }
+            if (eContainer != this._owner) {
+                return eContainer.eIsProxy() ? undefined : false
+            }
+            if (!this._opposite) {
+                // the container ids of the containments without opposite of the owner are distinct
+                return EOPPOSITE_FEATURE_BASE - internal.eInternalContainerFeatureID() == this._featureID
+            }
+            // the id inverseAdd gives the object, the opposite in its class
+            return internal.eInternalContainerFeatureID() == this.inverseFeatureID(internal) ? true : undefined
+        }
+        if (!this._opposite) return undefined
+        const eOpposite = this.getOppositeFeature()
+        if (!eOpposite || eOpposite.isMany()) return undefined
+        const featureID = internal.eClass()?.getFeatureID(eOpposite) ?? -1
+        if (featureID < 0) return undefined
+        const opposite = internal.eGetFromID(featureID, false, false) as EObject | null
+        if (!opposite) return false
+        if (opposite == this._owner) return true
+        return opposite.eIsProxy() ? undefined : false
+    }
+
     indexOf(o: O): number {
         if (this._proxies) {
             for (const [index, value] of this._v.entries()) {
@@ -199,15 +247,21 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
     // inverseFeatureID returns the id of the opposite feature in the class of o: it differs from
     // the id in the class declaring the opposite when that class is not the first super type of o
     private inverseFeatureID(o: EObjectInternal): number {
+        const oppositeFeature = this.getOppositeFeature()
+        if (oppositeFeature) {
+            const featureID = o.eClass()?.getFeatureID(oppositeFeature)
+            if (featureID >= 0) return featureID
+        }
+        return this._inverseFeatureID
+    }
+
+    // getOppositeFeature returns the opposite of the feature of the list, null when it has none
+    private getOppositeFeature(): EReference | null {
         if (this._oppositeFeature === undefined) {
             const feature = this._owner.eClass()?.getEStructuralFeature(this._featureID)
             this._oppositeFeature = isEReference(feature) ? feature.getEOpposite() : null
         }
-        if (this._oppositeFeature) {
-            const featureID = o.eClass()?.getFeatureID(this._oppositeFeature)
-            if (featureID >= 0) return featureID
-        }
-        return this._inverseFeatureID
+        return this._oppositeFeature
     }
 
     inverseAdd(o: O, notifications: ENotificationChain | null): ENotificationChain | null {
