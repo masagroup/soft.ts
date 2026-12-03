@@ -8,7 +8,17 @@
 // *****************************************************************************
 
 import { describe, expect, test } from "vitest"
-import { EList, EObject, EResourceSetImpl, getEcoreFactory, getEcorePackage, UNBOUNDED_MULTIPLICITY, URI } from "./internal.js"
+import {
+    EList,
+    EObject,
+    EPackage,
+    EResourceSetImpl,
+    getEcoreFactory,
+    getEcorePackage,
+    ImmutableEList,
+    UNBOUNDED_MULTIPLICITY,
+    URI
+} from "./internal.js"
 
 describe("XMLDecoder errors", () => {
     // an unknown element, nested content included, must not cost the known siblings after it
@@ -98,5 +108,83 @@ describe("XMLDecoder errors", () => {
             .join("\n")
         expect(reported).toContain("Detached")
         expect(reported).toContain("value")
+    })
+})
+
+// An element of a feature of abstract type without xsi:type creates no object, and is reported as
+// a class not found, as EMF's XMLHandler.createObjectFromFeatureType reports it
+// (validateCreateObjectFromFactory): the element and its attributes were dropped silently. An href
+// without type name to a reference of abstract type is reported the same way (soft.go audit F09).
+describe("XMLDecoder abstract feature type", () => {
+    function newModel() {
+        const factory = getEcoreFactory()
+        const ePackage = factory.createEPackage()
+        ePackage.setName("lib")
+        ePackage.setNsPrefix("lib")
+        ePackage.setNsURI("http://lib")
+        const named = factory.createEClass()
+        named.setName("Named")
+        named.setAbstract(true)
+        const name = factory.createEAttribute()
+        name.setName("name")
+        name.setEType(getEcorePackage().getEString())
+        named.getEStructuralFeatures().add(name)
+        const book = factory.createEClass()
+        book.setName("Book")
+        book.getESuperTypes().add(named)
+        const library = factory.createEClass()
+        library.setName("Library")
+        library.getESuperTypes().add(named)
+        const items = factory.createEReference()
+        items.setName("items")
+        items.setEType(named)
+        items.setContainment(true)
+        items.setUpperBound(UNBOUNDED_MULTIPLICITY)
+        library.getEStructuralFeatures().add(items)
+        const books = factory.createEReference()
+        books.setName("books")
+        books.setEType(book)
+        books.setContainment(true)
+        books.setUpperBound(UNBOUNDED_MULTIPLICITY)
+        library.getEStructuralFeatures().add(books)
+        const any = factory.createEReference()
+        any.setName("any")
+        any.setEType(named)
+        library.getEStructuralFeatures().add(any)
+        ePackage.getEClassifiers().addAll(new ImmutableEList([named, book, library]))
+        return { ePackage, name, items, books, any }
+    }
+
+    function decode(ePackage: EPackage, document: string) {
+        const eResourceSet = new EResourceSetImpl()
+        eResourceSet.getPackageRegistry().registerPackage(ePackage)
+        const eResource = eResourceSet.createResource(new URI("library.xml"))
+        eResource.loadFromString('<?xml version="1.0" encoding="UTF-8"?>\n' + document)
+        const messages = eResource
+            .getErrors()
+            .toArray()
+            .map((e) => e.message)
+        return { root: eResource.eContents().get(0), messages }
+    }
+
+    test("an element of abstract type is reported", () => {
+        const { ePackage, name, items, books } = newModel()
+        const { root, messages } = decode(
+            ePackage,
+            '<lib:Library xmlns:lib="http://lib" name="l"><items name="i0"/><books name="b0"/></lib:Library>'
+        )
+        expect(messages).toEqual(["Class {'http://lib':'Named'} not found"])
+        expect((root.eGet(items) as EList<EObject>).size()).toBe(0)
+        expect((root.eGet(books) as EList<EObject>).toArray().map((b) => b.eGet(name))).toEqual(["b0"])
+    })
+
+    test.each([
+        ["href attribute", '<lib:Library xmlns:lib="http://lib" name="l" any="other.xml#//x"/>'],
+        ["href element", '<lib:Library xmlns:lib="http://lib" name="l"><any href="other.xml#//x"/></lib:Library>']
+    ])("an %s of abstract type is reported", (_, document) => {
+        const { ePackage, any } = newModel()
+        const { root, messages } = decode(ePackage, document)
+        expect(messages).toEqual(["Class {'http://lib':'Named'} not found"])
+        expect(root.eGet(any)).toBeNull()
     })
 })

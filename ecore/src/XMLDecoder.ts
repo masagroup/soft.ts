@@ -116,6 +116,10 @@ export class XMLDecoder implements EDecoder {
     protected _prefixesToURI: Map<string, string> = new Map<string, string>()
     protected _elements: string[] = []
     protected _deferred?: EObject[]
+    // the root decodeObject decodes, in no resource: the fragment paths of the document are resolved
+    // in its tree
+    private _isDecodeObject = false
+    private _objectRoot: EObject | null = null
     // the objects of the elements, null for an element of a feature value or an error (placeholders)
     protected _objects: (EObject | null)[] = []
     protected _types: any[] = []
@@ -126,7 +130,9 @@ export class XMLDecoder implements EDecoder {
         {
             uri: XMLConstants.xsiURI,
             local: XMLConstants.noNamespaceSchemaLocationAttrib
-        }
+        },
+        // xsi:nil too: EMF's SAXXMLHandler.handleObjectAttribs sets no feature of an xsi attribute
+        { uri: XMLConstants.xsiURI, local: XMLConstants.nilAttrib }
     ]
     protected _isResolveDeferred: boolean = false
     protected _isSuppressDocumentRoot: boolean = false
@@ -261,6 +267,7 @@ export class XMLDecoder implements EDecoder {
         // object & error
         let error = undefined as Error | undefined
         let object = undefined as EObject | undefined
+        this._isDecodeObject = true
         this._attachFn = function (eObject: EObject): void {
             if (!object) {
                 object = eObject
@@ -306,6 +313,7 @@ export class XMLDecoder implements EDecoder {
         // object & error
         let error = undefined as Error | undefined
         let object = undefined as EObject | undefined
+        this._isDecodeObject = true
         this._attachFn = function (eObject: EObject): void {
             if (!object) {
                 object = eObject
@@ -483,8 +491,10 @@ export class XMLDecoder implements EDecoder {
 
         if (this._elements.length == 0) {
             if (this._deferred) {
+                // attached as the roots that are not deferred: decodeObject returns its root, not
+                // added to the resource (soft.go audit F11)
                 this._deferred.forEach((element) => {
-                    this._resource.eContents().add(element)
+                    this._attachFn(element)
                 })
             }
             this.handleReferences()
@@ -698,6 +708,9 @@ export class XMLDecoder implements EDecoder {
             }
             const eObject = this.createTopObject(uri, local)
             if (eObject) {
+                if (this._isDecodeObject && !this._objectRoot) {
+                    this._objectRoot = eObject
+                }
                 if (this._deferred) {
                     this._deferred.push(eObject)
                 } else {
@@ -817,6 +830,12 @@ export class XMLDecoder implements EDecoder {
                 eFactory = ePackage.getEFactoryInstance()
             }
             eResult = this.createObjectWithFactory(eFactory, eType)
+            // a type the factory cannot create (an abstract class) is reported, as EMF's
+            // createObjectFromFeatureType calls validateCreateObjectFromFactory (soft.go audit F09)
+            if (!eResult) {
+                const typeName = this._extendedMetaData ? this._extendedMetaData.getName(eType) : eType.getName()
+                this.validateObject(eResult, ePackage.getNsURI(), typeName)
+            }
         }
         if (eResult) {
             this.setFeatureValue(eObject, eFeature, eResult, -1)
@@ -869,6 +888,13 @@ export class XMLDecoder implements EDecoder {
         return factory
     }
 
+    // isNull returns whether the element has xsi:nil set to a true xsd:boolean ("true" or "1"), as
+    // EMF's XMLHandler.isNull.
+    private isNull(): boolean {
+        const value = this.getAttributeValue(XMLConstants.xsiURI, XMLConstants.nilAttrib)?.trim()
+        return value == "true" || value == "1"
+    }
+
     private handleFeature(uri: string, local: string) {
         let eObject: EObject | null = null
         if (this._objects.length > 0) {
@@ -879,7 +905,7 @@ export class XMLDecoder implements EDecoder {
             const eFeature = this.getFeature(eObject, local)
             if (eFeature) {
                 const featureKind = this.getLoadFeatureKind(eFeature)
-                const isNil = this.getAttributeValue(XMLConstants.xsiURI, XMLConstants.nilAttrib) == "true"
+                const isNil = this.isNull()
                 if (isNil && (featureKind == LoadFeatureKind.Single || featureKind == LoadFeatureKind.Many)) {
                     // a data type value set to nil: null, not the text of the element ("")
                     this.setFeatureValue(eObject, eFeature, null, -1)
@@ -1343,7 +1369,19 @@ export class XMLDecoder implements EDecoder {
     // getEObject returns the object of the document with id or fragment: an id set by setObjectID,
     // else the object of the resource
     private getEObject(id: string): EObject | null {
-        return this._ids?.get(id) ?? this._resource.getEObject(id)
+        const eObject = this._ids?.get(id)
+        if (eObject) {
+            return eObject
+        }
+        // the root decodeObject decodes is in no resource: a fragment path is resolved in its tree, as
+        // the resource would resolve it with that root as its first one (soft.go audit F11)
+        if (this._objectRoot && id.startsWith("/")) {
+            const inTree = getObjectByPath(this._objectRoot, id)
+            if (inTree) {
+                return inTree
+            }
+        }
+        return this._resource.getEObject(id)
     }
 
     protected decodeError(message: string) {
@@ -1370,4 +1408,21 @@ export class XMLDecoder implements EDecoder {
     private error(diagnostic: EDiagnostic) {
         this._errorFn(diagnostic)
     }
+}
+
+// getObjectByPath returns the object of the fragment path in the tree of root, the first root of the
+// path ("//@books.0" or "/0/@books.0"), or null.
+function getObjectByPath(root: EObject, path: string): EObject | null {
+    const segments = path.split("/").slice(1)
+    if (segments[0] != "" && segments[0] != "0") {
+        return null
+    }
+    let eObject: EObject | null = root
+    for (const segment of segments.slice(1)) {
+        eObject = (eObject as EObjectInternal).eObjectForFragmentSegment(segment)
+        if (!eObject) {
+            return null
+        }
+    }
+    return eObject
 }
