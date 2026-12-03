@@ -24,12 +24,14 @@ import {
     EResource,
     EStructuralFeature,
     ExtensionCodec,
+    getEcorePackage,
     getPackageRegistry,
     getRegistryFactory,
     ImmutableEList,
     isEAttribute,
     isEClass,
     isEPackage,
+    isEReference,
     ReadableStreamLike,
     URI
 } from "./internal.js"
@@ -44,6 +46,8 @@ function arraysAreEqual(a: Uint8Array, b: Uint8Array) {
 }
 
 const binaryVersion = 0
+const extendedMetaData = "http:///org/eclipse/emf/ecore/util/ExtendedMetaData"
+
 const binarySignature = Uint8Array.from([137, 101, 109, 102, 10, 13, 26, 10])
 
 // the data records are filled once built
@@ -66,6 +70,8 @@ class FeatureData {
     featureKind!: BinaryFeatureKind | null
     eFactory!: EFactory
     eDataType!: EDataType
+    // the class of the objects of a reference, null for any object
+    eClass: EClass | null = null
 }
 
 type BufferDecoder = ArrayLike<number> | BufferSource
@@ -243,6 +249,10 @@ export class BinaryDecoder implements EDecoder {
 
     private decodeNewEObject(): EObject {
         const eClassData = this.decodeClass()
+        const eClass = eClassData.eClass
+        if (eClass.isAbstract() || eClass.isInterface()) {
+            throw new Error(`invalid object ${this._objects.length}: its class '${eClass.getName()}' is abstract`)
+        }
         const eObject = eClassData.eFactory.create(eClassData.eClass) as EObjectInternal
         let featureID = this.decodeNumber() - 1
 
@@ -278,12 +288,29 @@ export class BinaryDecoder implements EDecoder {
         return eObject
     }
 
-    private decodeEObjects(list: EList<EObject>) {
+    // decodeReferencedObject decodes an object set in the reference of featureData: an object of
+    // another class is an error, it was set in the reference or broke the object (soft.go audit G05)
+    private decodeReferencedObject(featureData: FeatureData): EObject | null {
+        const eObject = this.decodeEObject()
+        const eClass = featureData.eClass
+        if (eObject && eClass && !isOfType(eObject.eClass(), eClass)) {
+            throw new Error(
+                `invalid value of feature '${featureData.eFeature.getName()}': an object of class '${eObject.eClass().getName()}' is not a '${eClass.getName()}'`
+            )
+        }
+        return eObject
+    }
+
+    private decodeEObjects(list: EList<EObject>, featureData: FeatureData) {
         const size = this.decodeSize()
         const objects: EObject[] = []
         for (let i = 0; i < size; i++) {
-            // the encoder writes no null element in a list
-            objects.push(this.decodeEObject()!)
+            const eObject = this.decodeReferencedObject(featureData)
+            if (!eObject) {
+                // the encoder writes no null in a list (soft.go audit G05)
+                throw new Error(`invalid value of feature '${featureData.eFeature.getName()}': a list holds no null`)
+            }
+            objects.push(eObject)
         }
 
         // If the list is empty, we need to add all the objects,
@@ -388,14 +415,14 @@ export class BinaryDecoder implements EDecoder {
             case BinaryFeatureKind.bfkObjectProxy:
             case BinaryFeatureKind.bfkObjectContainment:
             case BinaryFeatureKind.bfkObjectContainmentProxy:
-                eObject.eSetFromID(featureData.featureID, this.decodeEObject())
+                eObject.eSetFromID(featureData.featureID, this.decodeReferencedObject(featureData))
                 break
             case BinaryFeatureKind.bfkObjectList:
             case BinaryFeatureKind.bfkObjectListProxy:
             case BinaryFeatureKind.bfkObjectContainmentList:
             case BinaryFeatureKind.bfkObjectContainmentListProxy: {
                 const l = eObject.eGetFromID(featureData.featureID, false, false) as EList<any>
-                this.decodeEObjects(l)
+                this.decodeEObjects(l, featureData)
                 break
             }
             case BinaryFeatureKind.bfkData: {
@@ -490,11 +517,22 @@ export class BinaryDecoder implements EDecoder {
         const eFeatureName = this.decodeString()
         const eFeature = eClassData.eClass.getEStructuralFeatureFromName(eFeatureName)
         if (!eFeature) throw new Error(`Unable to find feature ${eFeatureName} in ${eClassData.eClass.getName()} EClass`)
+        // a feature the encoder does not write is refused: a derived list, a container set without
+        // its containment (soft.go audit G05)
+        if (!isSavedFeature(eFeature)) {
+            throw new Error(`invalid feature '${eFeatureName}' of '${eClassData.eClass.getName()}' EClass: it is not saved`)
+        }
         const featureData = new FeatureData()
         featureData.eFeature = eFeature
         // the id of the feature in this class: the encoder may number its features differently
         featureData.featureID = eClassData.eClass.getFeatureID(eFeature)
         featureData.featureKind = getBinaryCodecFeatureKind(eFeature)
+        if (isEReference(eFeature)) {
+            const eClass = eFeature.getEReferenceType()
+            if (eClass && eClass != getEcorePackage().getEObject()) {
+                featureData.eClass = eClass
+            }
+        }
         if (isEAttribute(eFeature)) {
             featureData.eDataType = eFeature.getEAttributeType()
             // a data type belongs to a package
@@ -568,4 +606,47 @@ export class BinaryDecoder implements EDecoder {
     private decodeDate(): Date {
         return this._decoder.decode() as Date
     }
+}
+
+// isOfType returns whether an object of eClass can be set in a reference of eType. A package may be
+// loaded twice, by the registry and through another package: a class of the same name and
+// namespace is the same type.
+function isOfType(eClass: EClass, eType: EClass): boolean {
+    if (eType.isSuperTypeOf(eClass) || isSameClass(eClass, eType)) {
+        return true
+    }
+    for (const superType of eClass.getEAllSuperTypes()) {
+        if (isSameClass(superType, eType)) {
+            return true
+        }
+    }
+    return false
+}
+
+// isSameClass returns whether two classes have the same name in packages of the same namespace
+function isSameClass(eClass: EClass, other: EClass): boolean {
+    if (eClass.getName() != other.getName()) {
+        return false
+    }
+    const ePackage = eClass.getEPackage()
+    const otherPackage = other.getEPackage()
+    return ePackage != null && otherPackage != null && ePackage.getNsURI() == otherPackage.getNsURI()
+}
+
+// isSavedFeature returns whether the encoder may write eFeature: it is not transient, or it is a
+// namespace map of the extended meta data, which the encoder writes by default
+function isSavedFeature(eFeature: EStructuralFeature): boolean {
+    if (isEReference(eFeature)) {
+        if (!eFeature.isTransient() && (!eFeature.isContainer() || eFeature.isResolveProxies())) {
+            return true
+        }
+    } else if (!eFeature.isTransient()) {
+        return true
+    }
+    const eAnnotation = eFeature.getEAnnotation(extendedMetaData)
+    if (eAnnotation) {
+        const name = eAnnotation.getDetails().getValue("name")
+        return name == "xmlns:prefix" || name == "xsi:schemaLocation"
+    }
+    return false
 }
