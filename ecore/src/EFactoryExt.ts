@@ -145,7 +145,8 @@ export class EFactoryExt extends EFactoryImpl {
             case "byte[]":
             case "[]byte":
             case "Uint8Array":
-                return new TextEncoder().encode(literalValue)
+                // hexadecimal, as EMF hexStringToBytes, the generated factories and soft.go
+                return DataTypeConversions.bytesFromString(literalValue, eDataType.getName())
         }
 
         throw new Error("createFromString not implemented for '" + eDataType.getName() + "'")
@@ -182,7 +183,7 @@ export class EFactoryExt extends EFactoryImpl {
             case "[]byte":
             case "Uint8Array":
                 if (instanceValue instanceof Uint8Array) {
-                    return new TextDecoder().decode(instanceValue)
+                    return DataTypeConversions.bytesToString(instanceValue)
                 }
                 break
         }
