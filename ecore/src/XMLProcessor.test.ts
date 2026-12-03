@@ -8,8 +8,9 @@
 // *****************************************************************************
 
 import { instance, mock, when } from "ts-mockito"
-import { describe, expect, test } from "vitest"
-import { EPackage, EResourceSet, XMLProcessor } from "./internal.js"
+import { describe, expect, test, vi } from "vitest"
+import { EPackage, EResourceImpl, EResourceSet, ExtendedMetaData, URI, XMLOptions, XMLProcessor } from "./internal.js"
+import { createModel } from "./testing/CodecRegressions.js"
 
 describe("XMLProcessor", () => {
     test("constructor.packages", () => {
@@ -26,5 +27,21 @@ describe("XMLProcessor", () => {
         const xmlProcessor = new XMLProcessor(eResourceSet)
         expect(xmlProcessor).not.toBeNull()
         expect(xmlProcessor.getResourceSet()).toBe(eResourceSet)
+    })
+})
+
+describe("XMLProcessor", () => {
+    test("load uses extended meta data", async () => {
+        const { ePackage } = createModel()
+        const processor = new XMLProcessor([ePackage])
+        const load = vi.spyOn(EResourceImpl.prototype, "load").mockResolvedValue()
+        try {
+            await processor.load(new URI("a.xml"), new Map([["key", "value"]]))
+            const options = load.mock.calls[0][0]!
+            expect(options.get(XMLOptions.EXTENDED_META_DATA)).toBeInstanceOf(ExtendedMetaData)
+            expect(options.get("key")).toBe("value")
+        } finally {
+            load.mockRestore()
+        }
     })
 })

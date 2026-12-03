@@ -30,6 +30,7 @@ import {
     isEStoreProvider,
     newEStoreListSharedState
 } from "./internal.js"
+import { list, newMetaModel } from "./testing/NotifyingLists.js"
 
 // MemoryStore is an EStore keeping the values in maps, recording the calls it receives.
 class MemoryStore implements EStore {
@@ -628,5 +629,22 @@ describe("EStoreListSharedState", () => {
         expect(c.eContainer(), "the inverse of a containment").toBe(p)
         expect(children.removeAt(0)).toBe(c)
         expect(c.eContainer()).toBeNull()
+    })
+})
+
+describe("EStoreEObjectImpl without store", () => {
+    test("setCache(false) keeps values", () => {
+        const m = newMetaModel()
+        const o = new EStoreEObjectImpl()
+        o.setEClass(m.A)
+        o.eSet(m.Aname, "hello")
+        list(o, m.Arefs).add(m.newB())
+        o.setCache(true)
+        o.setCache(false)
+        expect(o.eGet(m.Aname)).toBe("hello")
+        expect(list(o, m.Arefs).size()).toBe(1)
+        o.clearCache()
+        expect(o.eGet(m.Aname)).toBe("hello")
+        expect(list(o, m.Arefs).size()).toBe(1)
     })
 })

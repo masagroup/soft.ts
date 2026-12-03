@@ -72,3 +72,18 @@ describe("XMLNamespaces", () => {
         expect(n.getURI("prefix")).toBe("uri2")
     })
 })
+
+describe("XMLNamespaces", () => {
+    test("redeclare prefix in sibling context", () => {
+        const namespaces = new XMLNamespaces()
+        namespaces.pushContext()
+        namespaces.declarePrefix("p", "urn:root")
+        namespaces.pushContext()
+        namespaces.declarePrefix("x", "urn:u1")
+        namespaces.popContext()
+        namespaces.pushContext()
+        namespaces.declarePrefix("x", "urn:u2")
+        expect(namespaces.getURI("x")).toBe("urn:u2")
+        expect(namespaces.getURI("p")).toBe("urn:root")
+    })
+})

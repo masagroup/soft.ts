@@ -11,6 +11,7 @@ import id128 from "id128"
 import { instance, mock } from "ts-mockito"
 import { describe, expect, test } from "vitest"
 import { EObject, IncrementalIDManager, ULIDManager, UUIDManager } from "./internal.js"
+import { model } from "./testing/GoParityEcore.js"
 
 describe("IDManager", () => {
     describe("IncrementalIDManager", () => {
@@ -293,5 +294,19 @@ describe("IDManager ids", () => {
     test("ulid getEObject with an invalid id", () => {
         const m = new ULIDManager()
         expect(m.getEObject("foo")).toBeNull()
+    })
+})
+
+describe("ecore go parity", () => {
+    test("UniqueIDManager id taken from previous owner", () => {
+        const m = new IncrementalIDManager()
+        const { f, c } = model()
+        const { p } = model()
+        const a = p.getEFactoryInstance().create(p.getEClassifier("C") as any)
+        const b = p.getEFactoryInstance().create(p.getEClassifier("C") as any)
+        m.setID(a, 1)
+        m.setID(b, 1)
+        expect(m.getEObject(1)).toBe(b)
+        expect(m.getID(a)).toBeUndefined()
     })
 })

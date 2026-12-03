@@ -10,6 +10,7 @@
 import { instance, mock, verify, when } from "ts-mockito"
 import { describe, expect, test } from "vitest"
 import { EClass, EObject, EStructuralFeature, EventType, Notification } from "./index.js"
+import { model } from "./testing/GoParityEcore.js"
 
 describe("Notification", () => {
     test("constructor", () => {
@@ -160,5 +161,15 @@ describe("Notification", () => {
             verify(mockObject.eNotify(n1)).once()
             verify(mockObject.eNotify(n2)).once()
         }
+    })
+})
+
+describe("ecore go parity", () => {
+    test("Notification feature id in class of notifier", () => {
+        const { p, c, y1 } = model()
+        const o = p.getEFactoryInstance().create(c)
+        const n = new Notification(o, EventType.SET, y1, 0, 1)
+        expect(y1.getFeatureID()).toBe(0)
+        expect(n.getFeatureID()).toBe(c.getFeatureID(y1))
     })
 })

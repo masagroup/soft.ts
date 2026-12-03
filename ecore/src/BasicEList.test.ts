@@ -9,6 +9,7 @@
 
 import { describe, expect, test } from "vitest"
 import { BasicEList, ImmutableEList } from "./internal.js"
+import { range, SIZE } from "./testing/LargeLists.js"
 
 describe("BasicEList", () => {
     test("get", () => {
@@ -266,5 +267,36 @@ describe("BasicEList", () => {
     test("move-invalid", () => {
         const a = new BasicEList<number>([2, 4, 6, 8, 10])
         expect(() => a.move(1, 5)).toThrowError(Error)
+    })
+})
+
+describe("ecore go parity", () => {
+    test("BasicEList moveTo size", () => {
+        const l = new BasicEList<number>([1, 2])
+        expect(() => l.moveTo(0, 2)).toThrow()
+    })
+})
+
+describe("a list of more elements than a call has arguments", () => {
+    test("addAll and insertAll", () => {
+        const l = new BasicEList<number>([-1, -2])
+        l.addAll(new BasicEList(range(SIZE)))
+        expect(l.size()).toBe(SIZE + 2)
+        expect(l.get(SIZE + 1)).toBe(SIZE - 1)
+        l.insertAll(1, new BasicEList(range(SIZE)))
+        expect(l.size()).toBe(2 * SIZE + 2)
+        expect(l.get(1)).toBe(0)
+        expect(l.get(SIZE + 1)).toBe(-2)
+    })
+})
+
+describe("insertUnique", () => {
+    test("inserts without a scan for a duplicate", () => {
+        const l = new BasicEList<number>([1, 2], true)
+        l.insertUnique(1, 3)
+        expect(l.toArray()).toEqual([1, 3, 2])
+        l.insertUnique(3, 4)
+        expect(l.toArray()).toEqual([1, 3, 2, 4])
+        expect(() => l.insertUnique(6, 5)).toThrow(RangeError)
     })
 })

@@ -42,3 +42,25 @@ describe("EURIConverterImpl", () => {
         expect(c.normalize(new URI("test:/d/x.xml")).toString()).toBe("file:/d/x.xml")
     })
 })
+
+describe("ecore go parity", () => {
+    test("uri map cycle", () => {
+        const conv = new EURIConverterImpl()
+        conv.getURIMap().set(new URI("file:/a/"), new URI("file:/b/"))
+        conv.getURIMap().set(new URI("file:/b/"), new URI("file:/a/"))
+        expect(() => conv.normalize(new URI("file:/a/x.xml"))).not.toThrow()
+    })
+
+    test("uri map longest prefix", () => {
+        const conv = new EURIConverterImpl()
+        conv.getURIMap().set(new URI("file:/a/"), new URI("file:/x/"))
+        conv.getURIMap().set(new URI("file:/a/b/"), new URI("file:/y/"))
+        expect(conv.normalize(new URI("file:/a/b/m.xml")).toString()).toBe("file:/y/m.xml")
+    })
+
+    test("uri map segment boundary", () => {
+        const conv = new EURIConverterImpl()
+        conv.getURIMap().set(new URI("file:/a"), new URI("file:/x"))
+        expect(conv.normalize(new URI("file:/ab/m.xml")).toString()).toBe("file:/ab/m.xml")
+    })
+})

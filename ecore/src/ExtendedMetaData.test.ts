@@ -8,7 +8,7 @@
 // *****************************************************************************
 
 import { instance, mock, verify, when } from "ts-mockito"
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
 import {
     EAnnotation,
     EClass,
@@ -21,6 +21,8 @@ import {
     ExtendedMetaData,
     ImmutableEList
 } from "./internal.js"
+import { createModel } from "./testing/CodecRegressions.js"
+import { DocumentRootModel } from "./testing/XMLSchemaLocation.js"
 
 const annotationURI = "http:///org/eclipse/emf/ecore/util/ExtendedMetaData"
 
@@ -234,5 +236,24 @@ describe("ExtendedMetaData", () => {
             when(mockReference.getName()).thenReturn("xsi:schemaLocation")
             expect(emd.getXSISchemaLocationMapFeature(eClass)).toBe(eReference)
         })
+    })
+})
+
+describe("ExtendedMetaData", () => {
+    test("empty namespace is cached", () => {
+        const { tags } = createModel()
+        const emd = new ExtendedMetaData()
+        const spy = vi.spyOn(emd, "basicGetNamespace")
+        expect(emd.getNamespace(tags)).toBe("")
+        expect(emd.getNamespace(tags)).toBe("")
+        expect(spy).toHaveBeenCalledTimes(1)
+    })
+})
+
+describe("XML schema location", () => {
+    test("isQualified", () => {
+        const emd = new ExtendedMetaData()
+        expect(emd.isQualified(new DocumentRootModel().ePackage)).toBe(true)
+        expect(emd.isQualified(new DocumentRootModel(false).ePackage)).toBe(false)
     })
 })

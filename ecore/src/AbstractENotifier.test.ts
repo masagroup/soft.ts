@@ -9,7 +9,17 @@
 
 import { anything, capture, instance, mock, verify, when } from "ts-mockito"
 import { describe, expect, test } from "vitest"
-import { AbstractENotifier, AbstractENotifierList, EAdapter, EList, ENotification, EventType, ImmutableEList } from "./internal.js"
+import {
+    AbstractEAdapter,
+    AbstractENotifier,
+    AbstractENotifierList,
+    EAdapter,
+    EList,
+    ENotification,
+    EventType,
+    ImmutableEList
+} from "./internal.js"
+import { newMetaModel, record } from "./testing/NotifyingLists.js"
 
 describe("AbstractENotifierList", () => {
     test("add", () => {
@@ -164,5 +174,21 @@ describe("AbstractENotifier", () => {
         n.adapters = new ImmutableEList<EAdapter>([adapter])
         n.eNotify(notification)
         verify(mockAdapter.notifyChanged(notification)).once()
+    })
+})
+
+describe("Notifiers", () => {
+    test("adapter removing itself", () => {
+        const m = newMetaModel()
+        const a = m.newA()
+        class Once extends AbstractEAdapter {
+            notifyChanged(notification: ENotification): void {
+                if (notification.getEventType() != EventType.REMOVING_ADAPTER) a.eAdapters().remove(this)
+            }
+        }
+        a.eAdapters().add(new Once())
+        const ra = record(a)
+        a.eSet(m.Aname, "x")
+        expect(ra.eventTypes()).toEqual([EventType.SET])
     })
 })
