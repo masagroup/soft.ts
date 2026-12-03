@@ -819,6 +819,12 @@ export class XMLDecoder implements EDecoder {
                 eFactory = ePackage.getEFactoryInstance()
             }
             eResult = this.createObjectWithFactory(eFactory, eType)
+            // a type the factory cannot create (an abstract class) is reported, as EMF's
+            // createObjectFromFeatureType calls validateCreateObjectFromFactory (soft.go audit F09)
+            if (!eResult) {
+                const typeName = this._extendedMetaData ? this._extendedMetaData.getName(eType) : eType.getName()
+                this.validateObject(eResult, ePackage.getNsURI(), typeName)
+            }
         }
         if (eResult) {
             this.setFeatureValue(eObject, eFeature, eResult, -1)
