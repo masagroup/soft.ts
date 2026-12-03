@@ -1105,30 +1105,39 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         return notifications
     }
 
+    // eObjectForFragmentSegment returns the object a segment of a fragment designates, null for
+    // none: a segment without '@', an unknown feature, a position that is not a natural number or
+    // out of the list, or a value that is not an object. A proxy with such a fragment then stays a
+    // proxy, as in EMF (soft.go audit A04/D03).
     eObjectForFragmentSegment(uriSegment: string): EObject | null {
-        const lastIndex = uriSegment.length - 1
-        if (lastIndex == -1 || uriSegment[0] != "@") {
-            throw new Error("Expecting @ at index 0 of '" + uriSegment + "'")
+        if (uriSegment.length == 0 || uriSegment[0] != "@") {
+            return null
         }
-
-        let index = -1
-        if (uriSegment && uriSegment.length > 0 && isNumeric(uriSegment.charAt(uriSegment.length - 1))) {
-            index = uriSegment.lastIndexOf(".")
-            if (index != -1) {
-                const pos = parseInt(uriSegment.slice(index + 1))
-                const eFeatureName = uriSegment.slice(1, index)
-                const eFeature = this.getStructuralFeatureFromName(eFeatureName)
-                const list = this.eGetResolve(eFeature, false) as EList<EObject>
-                if (pos < list.size()) {
-                    return list.get(pos)
-                }
+        const eClass = this.eClass()
+        const index = uriSegment.lastIndexOf(".")
+        if (index != -1 && isNumeric(uriSegment.charAt(uriSegment.length - 1))) {
+            const position = uriSegment.slice(index + 1)
+            if (!/^[0-9]+$/.test(position)) {
+                return null
             }
+            const pos = parseInt(position)
+            const eFeature = eClass.getEStructuralFeatureFromName(uriSegment.slice(1, index))
+            if (!eFeature) {
+                return null
+            }
+            const list = this.eGetResolve(eFeature, false)
+            if (isEList(list) && pos < list.size()) {
+                const value = list.get(pos)
+                return isEObject(value) ? value : null
+            }
+            return null
         }
-        if (index == -1) {
-            const eFeature = this.getStructuralFeatureFromName(uriSegment.slice(1))
-            return this.eGetResolve(eFeature, false) as EObject
+        const eFeature = eClass.getEStructuralFeatureFromName(uriSegment.slice(1))
+        if (!eFeature) {
+            return null
         }
-        return null
+        const value = this.eGetResolve(eFeature, false)
+        return isEObject(value) ? value : null
     }
 
     eURIFragmentSegment(feature: EStructuralFeature, o: EObject): string {
@@ -1140,13 +1149,5 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
             s += "." + i.toString()
         }
         return s
-    }
-
-    private getStructuralFeatureFromName(featureName: string): EStructuralFeature {
-        const eFeature = this.eClass().getEStructuralFeatureFromName(featureName)
-        if (!eFeature) {
-            throw new Error("The feature " + featureName + " is not a valid feature")
-        }
-        return eFeature
     }
 }

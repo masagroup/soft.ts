@@ -320,3 +320,38 @@ describe("XML schema location", () => {
 `)
     })
 })
+
+describe("XMLDecoder suppressed document root", () => {
+    // a root element of simple type is a value of the document root, which is kept when the
+    // document root is suppressed: the decoder took the next object of the stack for the root
+    // (soft.go audit F07)
+    test("root element of simple type", () => {
+        const m = new DocumentRootModel()
+        const f = getEcoreFactory()
+        const title = f.createEAttribute()
+        title.setName("title")
+        title.setEType(getEcorePackage().getEString())
+        const eAnnotation = f.createEAnnotation()
+        eAnnotation.setSource(annotationURI)
+        eAnnotation.getDetails().put("name", "title")
+        eAnnotation.getDetails().put("namespace", "##targetNamespace")
+        title.getEAnnotations().add(eAnnotation)
+        m.documentRoot.getEStructuralFeatures().add(title)
+
+        const eResource = m.newResourceSet().createResource(new URI("title.xml"))
+        eResource.loadFromString(
+            `<lib:title xmlns:lib="http://lib">hello</lib:title>`,
+            options([[XMLOptions.SUPPRESS_DOCUMENT_ROOT, true]])
+        )
+        expect(
+            eResource
+                .getErrors()
+                .toArray()
+                .map((e) => e.message)
+        ).toEqual([])
+        expect(eResource.eContents().size()).toBe(1)
+        const root = eResource.eContents().get(0)
+        expect(root.eClass()).toBe(m.documentRoot)
+        expect(root.eGet(title)).toBe("hello")
+    })
+})
