@@ -23,7 +23,12 @@ describe("EFactoryExt", () => {
 
         expect(factory.createFromString(boolType, "true")).toBe(true)
         expect(factory.createFromString(boolType, "false")).toBe(false)
-        expect(factory.createFromString(boolType, "1")).toBe(true)
+        expect(factory.createFromString(boolType, "TRUE")).toBe(true)
+        expect(factory.createFromString(boolType, "fAlSe")).toBe(false)
+        // EMF: nothing but true or false, though go strconv.ParseBool takes them
+        for (const literal of ["1", "0", "t", "T", "f", "F", "", "yes"]) {
+            expect(() => factory.createFromString(boolType, literal)).toThrow(`the value '${literal}' is not a valid literal of 'EBoolean'`)
+        }
         expect(factory.convertToString(boolType, true)).toBe("true")
         expect(factory.convertToString(boolType, false)).toBe("false")
 
