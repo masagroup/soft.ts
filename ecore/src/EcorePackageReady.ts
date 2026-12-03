@@ -18,6 +18,11 @@ export function setEcorePackageReady(): void {
     ecorePackageReady = true
 }
 
+// isEcorePackageReady tells that the ecore package is built: the classes of its objects can be read
+export function isEcorePackageReady(): boolean {
+    return ecorePackageReady
+}
+
 // ecoreClassWhenBuilt returns the class class returns, null while the ecore package builds. The
 // setters of the ecore package give the class declaring an opposite to eInverseAdd / eInverseRemove
 // of the other end (see EObjectInternal.eInverseAdd), and they run while the package builds: null
