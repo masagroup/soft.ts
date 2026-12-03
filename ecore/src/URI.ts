@@ -650,6 +650,7 @@ function resolvePath(base: string, child: string, isAbsolute: boolean): string {
 //   C:\dir\file          -> file:/C:/dir/file
 //   \\server\share\file  -> file://server/share/file
 //   dir/file             -> dir/file
+//   a:b/c:d              -> a%3Ab/c:d
 export function createFileURI(p: string): URI | null {
     if (p === "") {
         return null
@@ -667,7 +668,12 @@ export function createFileURI(p: string): URI | null {
     if (s.startsWith("/")) {
         return new URI({ scheme: "file", path: percentEncodePath(s) })
     }
-    return new URI({ path: percentEncodePath(s) })
+    // a ':' in the first segment of a relative path would end a scheme: "a:b/c" parsed back as the
+    // uri of scheme "a" (soft.go audit D09)
+    const path = percentEncodePath(s)
+    const firstEnd = path.indexOf("/")
+    const first = firstEnd == -1 ? path : path.slice(0, firstEnd)
+    return new URI({ path: first.replace(/:/g, "%3A") + path.slice(first.length) })
 }
 
 export function createMemoryURI(p: string): URI | null {
