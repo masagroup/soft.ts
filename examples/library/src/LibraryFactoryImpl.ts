@@ -146,6 +146,6 @@ export class LibraryFactoryImpl extends ecore.EFactoryExt implements LibraryFact
     }
 
     convertBookCategoryToString(eDataType: ecore.EDataType, instanceValue: any): string {
-        return bookCategoryToString(instanceValue as BookCategory)
+        return instanceValue == null ? "" : bookCategoryToString(instanceValue as BookCategory)
     }
 }

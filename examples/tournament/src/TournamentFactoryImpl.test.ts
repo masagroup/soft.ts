@@ -99,5 +99,6 @@ describe("TournamentFactoryImpl", () => {
         expect(factory.convertToString(eDataType, MatchKind.ROUND_OF16)).toStrictEqual("RoundOf16")
         expect(factory.convertToString(eDataType, MatchKind.ROUND_OF32)).toStrictEqual("RoundOf32")
         expect(factory.convertToString(eDataType, MatchKind.SEMI_FINAL)).toStrictEqual("SemiFinal")
+        expect(factory.convertToString(eDataType, null)).toStrictEqual("")
     })
 })

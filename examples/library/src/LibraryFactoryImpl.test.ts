@@ -165,5 +165,6 @@ describe("LibraryFactoryImpl", () => {
         expect(factory.convertToString(eDataType, BookCategory.BIOGRAPHY)).toStrictEqual("Biography")
         expect(factory.convertToString(eDataType, BookCategory.MYSTERY)).toStrictEqual("Mystery")
         expect(factory.convertToString(eDataType, BookCategory.SCIENCE_FICTION)).toStrictEqual("ScienceFiction")
+        expect(factory.convertToString(eDataType, null)).toStrictEqual("")
     })
 })

@@ -90,6 +90,6 @@ export class TournamentFactoryImpl extends ecore.EFactoryExt implements Tourname
     }
 
     convertMatchKindToString(eDataType: ecore.EDataType, instanceValue: any): string {
-        return matchKindToString(instanceValue as MatchKind)
+        return instanceValue == null ? "" : matchKindToString(instanceValue as MatchKind)
     }
 }

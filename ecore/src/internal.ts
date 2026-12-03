@@ -148,6 +148,7 @@ export * from "./XMIProcessor.js"
 
 export * from "./EPackageRegistryImpl.js"
 
+export * from "./DataTypeConversions.js"
 export * from "./DeepCopy.js"
 export * from "./DeepEqual.js"
 export * from "./EcoreUtils.js"

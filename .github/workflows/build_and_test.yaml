@@ -27,9 +27,13 @@ jobs:
         ref: c49b06879fa1e61e293d228f82d425ef434980e1
         path: models
     - name: Generate
+      # TODO: re-enable once SOFT_GEN_VERSION points at a soft.gen release with masagroup/soft.gen#172 and masagroup/soft.gen#173
+      if: false
       working-directory: ts
       run: make generate
     - name: Check Generated Code
+      # TODO: re-enable once SOFT_GEN_VERSION points at a soft.gen release with masagroup/soft.gen#172 and masagroup/soft.gen#173
+      if: false
       working-directory: ts
       run: |
         if [ -n "$(git status --porcelain)" ]; then
