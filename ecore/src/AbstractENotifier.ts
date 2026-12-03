@@ -10,6 +10,7 @@
 import {
     AbstractNotification,
     BasicEList,
+    Collection,
     EAdapter,
     EList,
     ENotification,
@@ -40,12 +41,73 @@ class AbstractENotifierNotification extends AbstractNotification {
     }
 }
 
+// AbstractENotifierList is the adapters of a notifier, a copy on write list as EMF's
+// BasicNotifierImpl.EAdapterList: data gives the array of the list, which the list copies before
+// it changes it once given. The notifications are sent to it.
 export class AbstractENotifierList extends BasicEList<EAdapter> {
     private _notifier: AbstractENotifier
+    // true when the array was given by data: a change copies it first
+    private _safe = false
 
     constructor(notifier: AbstractENotifier) {
         super([], true)
         this._notifier = notifier
+    }
+
+    // data returns the adapters of the list, unchanged by the changes of the list, as EMF's
+    // EAdapterList.data: a change copies the array first
+    data(): readonly EAdapter[] {
+        this._safe = true
+        return this._v
+    }
+
+    // ensureSafety copies the array given by data before it is changed. A clear replaces it.
+    private ensureSafety(): void {
+        if (this._safe) {
+            this._v = this._v.slice()
+            this._safe = false
+        }
+    }
+
+    removeAt(index: number): EAdapter {
+        this.ensureSafety()
+        return super.removeAt(index)
+    }
+
+    protected doSet(index: number, e: EAdapter): EAdapter {
+        this.ensureSafety()
+        return super.doSet(index, e)
+    }
+
+    protected doAdd(e: EAdapter): void {
+        this.ensureSafety()
+        super.doAdd(e)
+    }
+
+    protected doAddAll(c: Collection<EAdapter>): boolean {
+        this.ensureSafety()
+        return super.doAddAll(c)
+    }
+
+    protected doInsert(index: number, e: EAdapter): void {
+        this.ensureSafety()
+        super.doInsert(index, e)
+    }
+
+    protected doInsertAll(index: number, c: Collection<EAdapter>): boolean {
+        this.ensureSafety()
+        return super.doInsertAll(index, c)
+    }
+
+    protected doMove(from: number, to: number): EAdapter {
+        this.ensureSafety()
+        return super.doMove(from, to)
+    }
+
+    protected doClear(): EAdapter[] {
+        // the array is replaced, not changed
+        this._safe = false
+        return super.doClear()
     }
 
     protected didAdd(index: number, adapter: EAdapter): void {
@@ -92,10 +154,14 @@ export abstract class AbstractENotifier implements ENotifier {
 
     eNotify(notification: ENotification): void {
         if (this.eNotificationRequired()) {
-            // a snapshot: an adapter may remove itself, or another one, when notified
+            // the adapters when the notification is sent: an adapter may remove itself, or add or
+            // remove another one, when notified. The adapters list of the library is copied on
+            // write: its array is not copied per notification
             // eNotificationRequired: the adapters exist
-            for (const adapter of [...this.eBasicAdapters()!.toArray()]) {
-                adapter.notifyChanged(notification)
+            const adapters = this.eBasicAdapters()!
+            const array = adapters instanceof AbstractENotifierList ? adapters.data() : adapters.toArray().slice()
+            for (let i = 0; i < array.length; i++) {
+                array[i].notifyChanged(notification)
             }
         }
     }
