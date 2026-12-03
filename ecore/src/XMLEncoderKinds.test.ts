@@ -144,13 +144,22 @@ describe("XMLEncoder ExtendedMetaData kinds", () => {
         expect((reloaded.eGetResolve(m.refs, false) as EList<EObject>).size()).toBe(2)
     })
 
-    // a kind="attribute" reference to an object in no resource is saved as an IDREF, not an error
+    // a kind="attribute" reference to an object in no resource is a dangling reference, an error of
+    // the save as EMF's handleDanglingHREF reports it: not an href element, nor an IDREF "#/-1",
+    // which could not be read back (soft.go audit F10)
     test("attribute reference to a detached object", () => {
         const m = new KindsModel()
         const root = m.create(m.root)
         root.eSet(m.ref, m.create(m.target))
-        const encoded = m.save(root)
-        expect(encoded).toContain(' ref="#')
+        const eResourceSet = new EResourceSetImpl()
+        eResourceSet.getPackageRegistry().registerPackage(m.ePackage)
+        const eResource = eResourceSet.createResource(new URI("root.xml"))
+        eResource.eContents().add(root)
+        const encoded = eResource.saveToString(new Map([[XMLOptions.EXTENDED_META_DATA, new ExtendedMetaData()]]))
+        expect(eResource.getErrors().size()).toBe(1)
+        expect(eResource.getErrors().get(0).message).toContain("not contained in a resource")
+        expect(encoded).not.toContain(" ref=")
+        expect(encoded).not.toContain("/-1")
         expect(encoded).not.toContain("href=")
     })
 
