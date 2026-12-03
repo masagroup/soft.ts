@@ -68,6 +68,26 @@ describe("DataTypeConversions", () => {
         expect(DataTypeConversions.numberToString(1.5)).toBe("1.5")
     })
 
+    test("float whitespace", () => {
+        // the characters up to U+0020 around the number are ignored, as Java String.trim in Double.valueOf
+        expect(DataTypeConversions.floatFromString(" 10", "T")).toBe(10)
+        expect(DataTypeConversions.floatFromString("10 ", "T")).toBe(10)
+        expect(DataTypeConversions.floatFromString("\t10", "T")).toBe(10)
+        expect(DataTypeConversions.floatFromString("\n\r\u0000-1.5e3\u001f ", "T")).toBe(-1500)
+        expect(DataTypeConversions.floatFromString(" NaN ", "T")).toBeNaN()
+        expect(DataTypeConversions.floatFromString(" -Infinity", "T")).toBe(-Infinity)
+        expect(DataTypeConversions.floatFromString(" 3.4e38 ", "T", true)).toBe(3.4e38)
+        // neither inside the number nor another space (no-break space, em space)
+        for (const literal of [" ", "1 0", "- 1", " 10", "10 "]) {
+            expect(() => DataTypeConversions.floatFromString(literal, "T")).toThrow(invalid(literal))
+        }
+        // an integer or a decimal keeps it, as Java Integer.valueOf and new BigDecimal
+        expect(() => DataTypeConversions.integerFromString(" 10", "T")).toThrow(invalid(" 10"))
+        expect(() => DataTypeConversions.decimalFromString(" 10", "T")).toThrow(invalid(" 10"))
+        expect(DataTypeConversions.decimalFromString("1.5", "T")).toBe(1.5)
+        expect(() => DataTypeConversions.decimalFromString("1e400", "T")).toThrow(invalid("1e400"))
+    })
+
     test("byte", () => {
         expect(DataTypeConversions.byteFromString("-128", "T")).toBe(128)
         expect(DataTypeConversions.byteFromString("255", "T")).toBe(255)
