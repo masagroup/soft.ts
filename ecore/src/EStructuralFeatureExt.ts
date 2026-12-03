@@ -7,7 +7,7 @@
 //
 // *****************************************************************************
 
-import { EFactory, EStructuralFeature, EStructuralFeatureImpl, isEDataType } from "./internal.js"
+import { EClass, EFactory, EStructuralFeature, EStructuralFeatureImpl, isEClass, isEDataType } from "./internal.js"
 
 export class EStructuralFeatureExt extends EStructuralFeatureImpl {
     private _defaultValue: any
@@ -70,8 +70,24 @@ export class EStructuralFeatureExt extends EStructuralFeatureImpl {
     }
 }
 
+// isMapEntry reports whether eClass is the class of the entries of a map, as soft.go IsMapEntry: its
+// instance type is java.util.Map.Entry, java.util.Map$Entry or the EMapEntry of this package, and it
+// has the features key and value
+export function isMapEntry(eClass: EClass): boolean {
+    const instanceTypeName = eClass.getInstanceTypeName()
+    return (
+        (instanceTypeName == "java.util.Map.Entry" ||
+            instanceTypeName == "java.util.Map$Entry" ||
+            instanceTypeName == "@masagroup/ecore/EMapEntry") &&
+        eClass.getEStructuralFeatureFromName("key") != null &&
+        eClass.getEStructuralFeatureFromName("value") != null
+    )
+}
+
+// isMapType reports whether feature is a map: its type is a map entry class (isMapEntry)
 export function isMapType(feature: EStructuralFeature): boolean {
-    return feature.getEType() != null && feature.getEType()!.getInstanceTypeName() == "@masagroup/ecore/EMapEntry"
+    const eType = feature.getEType()
+    return isEClass(eType) && isMapEntry(eType)
 }
 
 export function isEStructuralFeature(o: any): o is EStructuralFeature {
