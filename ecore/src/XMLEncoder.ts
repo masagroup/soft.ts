@@ -101,6 +101,9 @@ interface SchemaLocation {
 export class XMLEncoder implements EEncoder {
     protected _resource: EResource
     protected _str: XMLString = new XMLString()
+    // the object encodeObject encodes when it is in no resource: the references to its tree are
+    // written as if it were the root of the resource
+    private _topObject: EObject | null = null
     private _packages: Map<string, string> = new Map<string, string>()
     private _uriToPrefixes: Map<string, string[]> = new Map<string, string[]>()
     private _prefixesToURI: Map<string, string> = new Map<string, string>()
@@ -270,6 +273,7 @@ export class XMLEncoder implements EEncoder {
                 error = diagnostic
             }
         }
+        this._topObject = eObject.eResource() ? null : eObject
         this.encodeTopObject(eObject)
         const bytes = error ? null : this.toBytes()
         if (error) {
@@ -1029,8 +1033,37 @@ export class XMLEncoder implements EEncoder {
         return uri ? uri.withFragment(fragment) : new URI({ fragment: fragment })
     }
 
+    // getIDRef returns the reference to eObject, an object of the document: its fragment in the
+    // resource, or in the tree of the top object encodeObject encodes when that one is in no resource
+    // (the resource gives "/-1" to an object it does not contain, which could not be read back). An
+    // object in no resource and out of that tree keeps "/-1", as EMF's XMLHelperImpl.getIDREF writes it.
     private getIDRef(eObject: EObject): string {
-        return this._resource ? "#" + this._resource.getURIFragment(eObject) : ""
+        if (!this._resource) return ""
+        const fragment = this._resource.getURIFragment(eObject)
+        if (fragment == "/-1") {
+            const topFragment = this.getTopObjectFragment(eObject)
+            if (topFragment != null) return "#" + topFragment
+        }
+        return "#" + fragment
+    }
+
+    // getTopObjectFragment returns the fragment of eObject in the tree of the top object, as the
+    // resource would give it if the top object were its first root, null when eObject is out of that
+    // tree
+    private getTopObjectFragment(eObject: EObject): string | null {
+        if (!this._topObject) return null
+        const segments: string[] = []
+        for (let current: EObject = eObject; isEObjectInternal(current);) {
+            if (current == this._topObject) {
+                return "/" + ["", ...segments].join("/")
+            }
+            const container = current.eInternalContainer()
+            const feature = current.eContainingFeature()
+            if (!isEObjectInternal(container) || !feature) break
+            segments.unshift(container.eURIFragmentSegment(feature, current))
+            current = container
+        }
+        return null
     }
 
     private getClassQName(eClass: EClass): string {
