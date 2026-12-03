@@ -55,8 +55,13 @@ describe("EFactoryExt", () => {
         bytesType.setInstanceTypeName("Uint8Array")
         pkg.getEClassifiers().add(bytesType)
 
-        const bytes = factory.createFromString(bytesType, "hello")
-        expect(bytes instanceof Uint8Array).toBe(true)
-        expect(factory.convertToString(bytesType, bytes)).toBe("hello")
+        // hexadecimal, as EMF and soft.go: every byte comes back, none is lost to a text encoding
+        const bytes = factory.createFromString(bytesType, "0001fF")
+        expect(bytes).toEqual(new Uint8Array([0, 1, 255]))
+        expect(factory.convertToString(bytesType, new Uint8Array([0, 1, 255]))).toBe("0001FF")
+        expect(factory.createFromString(bytesType, factory.convertToString(bytesType, new Uint8Array([0, 1, 255])))).toEqual(
+            new Uint8Array([0, 1, 255])
+        )
+        expect(() => factory.createFromString(bytesType, "hello")).toThrow("the value 'hello' is not a valid literal of 'EByteArray'")
     })
 })
