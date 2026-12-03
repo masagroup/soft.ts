@@ -38,6 +38,18 @@ describe("DataTypeConversions", () => {
         }
         expect(DataTypeConversions.integerFromString("32767", "T", -32768, 32767)).toBe(32767)
         expect(() => DataTypeConversions.integerFromString("-32769", "T", -32768, 32767)).toThrow(invalid("-32769"))
+        // a long beyond 2^53 - 1 is not rounded: a number cannot hold it exactly
+        expect(DataTypeConversions.integerFromString("9007199254740991", "T")).toBe(Number.MAX_SAFE_INTEGER)
+        expect(DataTypeConversions.integerFromString("-9007199254740991", "T")).toBe(Number.MIN_SAFE_INTEGER)
+        for (const literal of [
+            "9007199254740992",
+            "9007199254740993",
+            "-9007199254740993",
+            "9223372036854775807",
+            "123456789012345678901"
+        ]) {
+            expect(() => DataTypeConversions.integerFromString(literal, "T")).toThrow(invalid(literal))
+        }
     })
 
     test("float", () => {

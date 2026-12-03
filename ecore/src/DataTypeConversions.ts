@@ -57,14 +57,15 @@ export class DataTypeConversions {
 
     /**
      * A decimal integer, signed or not; min and max bound it, as the Go type of the data type: none for an int or a
-     * long, the range of an int16 for a short.
+     * long, the range of an int16 for a short. A number holds an integer exactly up to 2^53 - 1 only: a literal out
+     * of that range (a long or a big integer of Go or EMF) is invalid, it is not rounded.
      */
     static integerFromString(literalValue: string, dataTypeName: string, min?: number, max?: number): number {
         if (!integerPattern.test(literalValue)) {
             throw DataTypeConversions.invalidLiteral(literalValue, dataTypeName)
         }
         const value = Number(literalValue)
-        if ((min !== undefined && value < min) || (max !== undefined && value > max)) {
+        if (!Number.isSafeInteger(value) || (min !== undefined && value < min) || (max !== undefined && value > max)) {
             throw DataTypeConversions.invalidLiteral(literalValue, dataTypeName)
         }
         return value
