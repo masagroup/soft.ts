@@ -827,6 +827,9 @@ export class XMLDecoder implements EDecoder {
         const eFactory = this.getFactoryForURI(uri)
         if (!eFactory) {
             this.handleUnknownPackage(prefix, uri)
+            // as EMF's XMLHandler.createObjectFromTypeName, which always ends with processObject: the
+            // callers pop an entry, and a placeholder keeps the stack in step with the elements
+            this.processObject(null)
             return null
         }
 
@@ -1115,7 +1118,22 @@ export class XMLDecoder implements EDecoder {
                     // takes its position in the list, as EMF's XMLHelperImpl.setValue inserts it
                     insertLoaded(eList, Math.min(position, eList.size()), value)
                 } else {
-                    eList.move(position, value)
+                    // as EMF's XMLHelperImpl.setManyReference: the value is moved to its position when the
+                    // other side of the reference has put it in the list, and inserted there otherwise (a
+                    // document naming one side only, or every reference resolved at the end with
+                    // DEFERRED_REFERENCE_RESOLUTION). A position out of the list is reported, as EMF
+                    // reports the exception of the list.
+                    const index = eList.indexOf(value)
+                    const size = eList.size()
+                    if (index == -1 && position <= size) {
+                        eList.insert(position, value)
+                    } else if (index != -1 && position < size) {
+                        eList.moveTo(index, position)
+                    } else {
+                        this.decodeError(
+                            `Invalid position ${position} of a reference of feature '${eFeature.getName()}': the list has ${size} elements`
+                        )
+                    }
                 }
                 break
             }
@@ -1151,7 +1169,9 @@ export class XMLDecoder implements EDecoder {
                     if (eProxy) {
                         this.handleProxy(eProxy, id)
                     }
+                    // pop what the creation of the proxy pushed, as EMF's XMLHandler.setValueFromId
                     this._objects.pop()
+                    this._types.pop()
                     qName = ""
                     position++
                     continue
