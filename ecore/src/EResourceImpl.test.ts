@@ -66,11 +66,10 @@ describe("EResourceImpl", () => {
         const child = new DynamicEObjectImpl()
         child.setEClass(node)
         ;(root.eGet(children) as EList<EObject>).add(child)
-        child.eAdapters().add(
-            new (class extends AbstractEAdapter {
-                notifyChanged(): void {}
-            })()
-        )
+        const adapter = new (class extends AbstractEAdapter {
+            notifyChanged(): void {}
+        })()
+        child.eAdapters().add(adapter)
         r.eContents().add(root)
         expect(r.isLoaded()).toBe(true)
 
@@ -84,6 +83,8 @@ describe("EResourceImpl", () => {
         expect((root as EObjectInternal).eProxyURI()?.toString()).toBe("file:///a.xml#/")
         expect((child as EObjectInternal).eProxyURI()?.toString()).toBe("file:///a.xml#//@children.0")
         expect(child.eAdapters().isEmpty()).toBe(true)
+        // eAdapters().clear() unsets the targets, as EMF AbstractEList.didClear (soft.go audit A09)
+        expect(adapter.getTarget()).toBeNull()
 
         r.eContents().add(root)
         expect(r.eContents().size()).toBe(1)
