@@ -88,6 +88,10 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
         }
     }
 
+    // setCache sets whether the object caches the values it reads from its store. Not caching with a
+    // store, the single values are read again from it; the lists and maps, switched to the new
+    // caching, are kept, as their holders keep them: the next read made a second list (soft.go
+    // audit E06).
     setCache(cache: boolean): void {
         if (this._cache != cache) {
             this._cache = cache
@@ -96,8 +100,17 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
                     v.setCache(cache)
                 }
             }
-            if (!cache) {
-                this.clearCache()
+            if (!cache && this.getEStore()) {
+                this.dropCachedValues((feature) => feature.isMany())
+            }
+        }
+    }
+
+    // dropCachedValues drops the cached values of the features keep does not report.
+    private dropCachedValues(keep: (feature: EStructuralFeature) => boolean): void {
+        for (const id of [...this._cachedValues.keys()]) {
+            if (!keep(this.eDynamicFeature(id))) {
+                this._cachedValues.delete(id)
             }
         }
     }

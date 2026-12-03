@@ -381,6 +381,23 @@ describe("EStoreEObjectImpl", () => {
         expect(tags.toArray()).toEqual(["after"])
     })
 
+    // a list held across a change of the caching of its object stays the list of its feature: the
+    // object dropped it, and the next read made a second list, which kept its own copy of the
+    // elements (soft.go audit E06)
+    test.each([true, false])("listKeptBySetCache cache=%s", (cache) => {
+        const m = createModel()
+        const store = new MemoryStore()
+        const o = newObject(m.parent, store)
+        o.setCache(cache)
+        const tags = o.eGet(m.tags) as EList<string>
+        tags.add("a")
+        o.setCache(!cache)
+        expect(o.eGet(m.tags)).toBe(tags)
+        tags.add("b")
+        expect((o.eGet(m.tags) as EList<string>).toArray()).toEqual(["a", "b"])
+        expect(store.toArray(o, m.tags)).toEqual(["a", "b"])
+    })
+
     test("containment", () => {
         const m = createModel()
         const store = new MemoryStore()
