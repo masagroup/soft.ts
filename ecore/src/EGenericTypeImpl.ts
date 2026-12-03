@@ -112,6 +112,7 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
                 notifications = oldELowerBound.eInverseRemove(
                     this,
                     EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__ELOWER_BOUND,
+                    null,
                     notifications
                 )
             }
@@ -119,6 +120,7 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
                 notifications = newELowerBound.eInverseAdd(
                     this,
                     EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__ELOWER_BOUND,
+                    null,
                     notifications
                 )
             }
@@ -239,6 +241,7 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
                 notifications = oldEUpperBound.eInverseRemove(
                     this,
                     EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__EUPPER_BOUND,
+                    null,
                     notifications
                 )
             }
@@ -246,6 +249,7 @@ export class EGenericTypeImpl extends EObjectImpl implements EGenericType {
                 notifications = newEUpperBound.eInverseAdd(
                     this,
                     EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__EUPPER_BOUND,
+                    null,
                     notifications
                 )
             }

@@ -323,6 +323,9 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
             newParentBranch != this.eInternalContainer() ||
             (newParentBranch != null && this.eContainerFeatureID() != LibraryConstants.LIBRARY__PARENT_BRANCH)
         ) {
+            if (ecore.EcoreUtils.isAncestor(this, newParentBranch)) {
+                throw new Error("Recursive containment not allowed")
+            }
             let notifications: ecore.ENotificationChain | null = null
             if (this.eInternalContainer() != null) {
                 notifications = this.eBasicRemoveFromContainer(notifications)
@@ -330,7 +333,8 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
             if (ecore.isEObjectInternal(newParentBranch)) {
                 notifications = newParentBranch.eInverseAdd(
                     this,
-                    newParentBranch.eClass().getFeatureID(getLibraryPackage().getLibrary_Branches()),
+                    LibraryConstants.LIBRARY__BRANCHES,
+                    getLibraryPackage().getLibrary(),
                     notifications
                 )
             }
@@ -387,6 +391,7 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
                 notifications = oldProprietary.eInverseRemove(
                     this,
                     ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__PROPRIETARY,
+                    null,
                     notifications
                 )
             }
@@ -394,6 +399,7 @@ export class LibraryImpl extends ecore.EObjectImpl implements Library {
                 notifications = newProprietary.eInverseAdd(
                     this,
                     ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__PROPRIETARY,
+                    null,
                     notifications
                 )
             }

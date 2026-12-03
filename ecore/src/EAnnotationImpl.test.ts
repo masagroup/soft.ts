@@ -82,7 +82,9 @@ describe("EAnnotationImpl", () => {
         // set value
         when(mockValue.eClass()).thenReturn(getEcorePackage().getEModelElement())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseAdd(o, EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS, null)).thenReturn(null)
+        when(mockValue.eInverseAdd(o, EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS, getEcorePackage().getEModelElement(), null)).thenReturn(
+            null
+        )
         when(mockValue.eResource()).thenReturn(resource)
         o.setEModelElement(value)
         verify(mockResource.attached(o)).once()
@@ -110,9 +112,11 @@ describe("EAnnotationImpl", () => {
         when(mockValue.eStaticClass()).thenReturn(null!)
         when(mockOther.eClass()).thenReturn(getEcorePackage().getEModelElement())
         when(mockOther.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseRemove(o, EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS, null)).thenReturn(null)
+        when(mockValue.eInverseRemove(o, EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS, null, null)).thenReturn(null)
         when(mockValue.eResource()).thenReturn(resource)
-        when(mockOther.eInverseAdd(o, EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS, null)).thenReturn(null)
+        when(mockOther.eInverseAdd(o, EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS, getEcorePackage().getEModelElement(), null)).thenReturn(
+            null
+        )
         when(mockOther.eResource()).thenReturn(otherResource)
         o.setEModelElement(other)
         verify(mockResource.detached(o)).once()
@@ -221,7 +225,7 @@ describe("EAnnotationImpl", () => {
             const l = new ImmutableEList<EObject>([value])
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EANNOTATION__CONTENTS, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EANNOTATION__CONTENTS, null, anything())).thenReturn(null)
 
             // set list with new contents
             o.eSetFromID(EcoreConstants.EANNOTATION__CONTENTS, l)
@@ -230,7 +234,7 @@ describe("EAnnotationImpl", () => {
             expect(o.getContents().get(0)).toBe(value)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            verify(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EANNOTATION__CONTENTS, anything())).once()
+            verify(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EANNOTATION__CONTENTS, null, anything())).once()
         }
 
         {
@@ -256,12 +260,14 @@ describe("EAnnotationImpl", () => {
             when(mockValue.eStaticClass()).thenReturn(null!)
             when(mockValue.eIsProxy()).thenReturn(false)
             when(mockValue.eResource()).thenReturn(null)
-            when(mockValue.eInverseAdd(o, EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS, null)).thenReturn(null)
+            when(
+                mockValue.eInverseAdd(o, EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS, getEcorePackage().getEModelElement(), null)
+            ).thenReturn(null)
             o.eSetFromID(EcoreConstants.EANNOTATION__EMODEL_ELEMENT, value)
             expect(o.eGetFromID(EcoreConstants.EANNOTATION__EMODEL_ELEMENT, false)).toBe(value)
             verify(mockValue.eIsProxy()).once()
             verify(mockValue.eResource()).once()
-            verify(mockValue.eInverseAdd(o, EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS, null)).once()
+            verify(mockValue.eInverseAdd(o, EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS, getEcorePackage().getEModelElement(), null)).once()
         }
         {
             // list with a value
@@ -358,7 +364,9 @@ describe("EAnnotationImpl", () => {
             when(mockOther.eResource()).thenReturn(null)
             when(mockOther.eIsProxy()).thenReturn(false)
             when(mockValue.eResource()).thenReturn(null)
-            when(mockValue.eInverseRemove(o, EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS, null)).thenReturn(null)
+            when(
+                mockValue.eInverseRemove(o, EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS, getEcorePackage().getEModelElement(), null)
+            ).thenReturn(null)
             o.eBasicInverseAdd(other, EcoreConstants.EANNOTATION__EMODEL_ELEMENT, null)
             expect(o.getEModelElement()).toBe(other)
         }
@@ -379,7 +387,7 @@ describe("EAnnotationImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EANNOTATION__CONTENTS, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EANNOTATION__CONTENTS, null, anything())).thenReturn(null)
 
             o.getContents().add(value)
 

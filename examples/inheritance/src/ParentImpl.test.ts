@@ -42,7 +42,9 @@ describe("ParentImpl", () => {
         const value = instance(mockValue)
         when(mockValue.eClass()).thenReturn(getInheritancePackage().getChild())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseAdd(o, InheritanceConstants.CHILD__PARENT, null)).thenReturn(null)
+        when(
+            mockValue.eInverseAdd(o, InheritanceConstants.CHILD__PARENT, getInheritancePackage().getChild(), null)
+        ).thenReturn(null)
         o.setChild(value)
         verify(mockAdapter.notifyChanged(anything())).once()
         {
@@ -61,8 +63,12 @@ describe("ParentImpl", () => {
         when(mockOther.eStaticClass()).thenReturn(null!)
         when(mockValue.eClass()).thenReturn(getInheritancePackage().getChild())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseRemove(o, InheritanceConstants.CHILD__PARENT, null)).thenReturn(null)
-        when(mockOther.eInverseAdd(o, InheritanceConstants.CHILD__PARENT, null)).thenReturn(null)
+        when(
+            mockValue.eInverseRemove(o, InheritanceConstants.CHILD__PARENT, getInheritancePackage().getChild(), null)
+        ).thenReturn(null)
+        when(
+            mockOther.eInverseAdd(o, InheritanceConstants.CHILD__PARENT, getInheritancePackage().getChild(), null)
+        ).thenReturn(null)
         o.setChild(other)
         verify(mockAdapter.notifyChanged(anything())).once()
         {
@@ -117,10 +123,14 @@ describe("ParentImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(getInheritancePackage().getChild())
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, InheritanceConstants.CHILD__PARENT, null)).thenReturn(null)
+            when(
+                mockValue.eInverseAdd(o, InheritanceConstants.CHILD__PARENT, getInheritancePackage().getChild(), null)
+            ).thenReturn(null)
             o.eSetFromID(InheritanceConstants.PARENT__CHILD, value)
             expect(o.eGetFromID(InheritanceConstants.PARENT__CHILD, false)).toBe(value)
-            verify(mockValue.eInverseAdd(o, InheritanceConstants.CHILD__PARENT, null)).once()
+            verify(
+                mockValue.eInverseAdd(o, InheritanceConstants.CHILD__PARENT, getInheritancePackage().getChild(), null)
+            ).once()
         }
     })
 
@@ -160,7 +170,12 @@ describe("ParentImpl", () => {
             const mockOther = mock<ChildInternal>()
             const other = instance(mockOther)
             when(
-                mockValue.eInverseRemove(o, ecore.EOPPOSITE_FEATURE_BASE - InheritanceConstants.PARENT__CHILD, null)
+                mockValue.eInverseRemove(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - InheritanceConstants.PARENT__CHILD,
+                    null,
+                    null
+                )
             ).thenReturn(null)
             o.eBasicInverseAdd(other, InheritanceConstants.PARENT__CHILD, null)
             expect(o.getChild()).toBe(other)

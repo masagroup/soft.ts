@@ -76,7 +76,9 @@ describe("BookImpl", () => {
         const value = instance(mockValue)
         when(mockValue.eClass()).thenReturn(getLibraryPackage().getWriter())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseAdd(o, LibraryConstants.WRITER__BOOKS, null)).thenReturn(null)
+        when(
+            mockValue.eInverseAdd(o, LibraryConstants.WRITER__BOOKS, getLibraryPackage().getWriter(), null)
+        ).thenReturn(null)
         o.author = value
         verify(mockAdapter.notifyChanged(anything())).once()
         {
@@ -95,8 +97,12 @@ describe("BookImpl", () => {
         when(mockOther.eStaticClass()).thenReturn(null!)
         when(mockValue.eClass()).thenReturn(getLibraryPackage().getWriter())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseRemove(o, LibraryConstants.WRITER__BOOKS, null)).thenReturn(null)
-        when(mockOther.eInverseAdd(o, LibraryConstants.WRITER__BOOKS, null)).thenReturn(null)
+        when(
+            mockValue.eInverseRemove(o, LibraryConstants.WRITER__BOOKS, getLibraryPackage().getWriter(), null)
+        ).thenReturn(null)
+        when(
+            mockOther.eInverseAdd(o, LibraryConstants.WRITER__BOOKS, getLibraryPackage().getWriter(), null)
+        ).thenReturn(null)
         o.author = other
         verify(mockAdapter.notifyChanged(anything())).once()
         {
@@ -259,10 +265,14 @@ describe("BookImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(getLibraryPackage().getWriter())
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, LibraryConstants.WRITER__BOOKS, null)).thenReturn(null)
+            when(
+                mockValue.eInverseAdd(o, LibraryConstants.WRITER__BOOKS, getLibraryPackage().getWriter(), null)
+            ).thenReturn(null)
             o.eSetFromID(LibraryConstants.BOOK__AUTHOR, value)
             expect(o.eGetFromID(LibraryConstants.BOOK__AUTHOR, false)).toBe(value)
-            verify(mockValue.eInverseAdd(o, LibraryConstants.WRITER__BOOKS, null)).once()
+            verify(
+                mockValue.eInverseAdd(o, LibraryConstants.WRITER__BOOKS, getLibraryPackage().getWriter(), null)
+            ).once()
         }
         {
             const value = BookCategory.SCIENCE_FICTION
@@ -377,7 +387,9 @@ describe("BookImpl", () => {
             const other = instance(mockOther)
             when(mockOther.eIsProxy()).thenReturn(false)
             when(mockValue.eClass()).thenReturn(getLibraryPackage().getWriter())
-            when(mockValue.eInverseRemove(o, LibraryConstants.WRITER__BOOKS, null)).thenReturn(null)
+            when(
+                mockValue.eInverseRemove(o, LibraryConstants.WRITER__BOOKS, getLibraryPackage().getWriter(), null)
+            ).thenReturn(null)
             o.eBasicInverseAdd(other, LibraryConstants.BOOK__AUTHOR, null)
             expect(o.author).toBe(other)
         }

@@ -61,10 +61,10 @@ describe("BasicEObjectList", () => {
         const l = new BasicEObjectList(owner, 1, -1, false, true, false, false, false)
 
         when(mockOwner.eDeliver()).thenReturn(false)
-        when(mockOwner.eInverseAdd(owner, -2, null)).thenReturn(null)
+        when(mockOwner.eInverseAdd(owner, -2, null, null)).thenReturn(null)
         expect(l.add(object)).toBeTruthy()
 
-        when(mockOwner.eInverseRemove(owner, -2, null)).thenReturn(null)
+        when(mockOwner.eInverseRemove(owner, -2, null, null)).thenReturn(null)
         expect(l.remove(object)).toBeTruthy()
     })
 
@@ -79,10 +79,10 @@ describe("BasicEObjectList", () => {
         const l = new BasicEObjectList(owner, 1, 2, false, true, true, false, false)
 
         when(mockOwner.eDeliver()).thenReturn(false)
-        when(mockOwner.eInverseAdd(owner, 2, null)).thenReturn(null)
+        when(mockOwner.eInverseAdd(owner, 2, null, null)).thenReturn(null)
         expect(l.add(object)).toBeTruthy()
 
-        when(mockOwner.eInverseRemove(owner, 2, null)).thenReturn(null)
+        when(mockOwner.eInverseRemove(owner, 2, null, null)).thenReturn(null)
         expect(l.remove(object)).toBeTruthy()
     })
 

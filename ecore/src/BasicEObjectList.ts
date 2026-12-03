@@ -215,9 +215,9 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
         const internal = this.forceCast<EObjectInternal>(o)
         if (internal != null && this._owner != null && this._inverse) {
             if (this._opposite) {
-                return internal.eInverseAdd(this._owner, this.inverseFeatureID(internal), notifications)
+                return internal.eInverseAdd(this._owner, this.inverseFeatureID(internal), null, notifications)
             } else {
-                return internal.eInverseAdd(this._owner, EOPPOSITE_FEATURE_BASE - this._featureID, notifications)
+                return internal.eInverseAdd(this._owner, EOPPOSITE_FEATURE_BASE - this._featureID, null, notifications)
             }
         }
         return notifications
@@ -227,9 +227,9 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
         const internal = this.forceCast<EObjectInternal>(o)
         if (internal != null && this._owner != null && this._inverse) {
             if (this._opposite) {
-                return internal.eInverseRemove(this._owner, this.inverseFeatureID(internal), notifications)
+                return internal.eInverseRemove(this._owner, this.inverseFeatureID(internal), null, notifications)
             } else {
-                return internal.eInverseRemove(this._owner, EOPPOSITE_FEATURE_BASE - this._featureID, notifications)
+                return internal.eInverseRemove(this._owner, EOPPOSITE_FEATURE_BASE - this._featureID, null, notifications)
             }
         }
         return notifications

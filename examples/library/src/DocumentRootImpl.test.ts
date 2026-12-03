@@ -113,6 +113,7 @@ describe("DocumentRootImpl", () => {
                 mockValue.eInverseAdd(
                     o,
                     ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.DOCUMENT_ROOT__LIBRARY,
+                    null,
                     anything()
                 )
             ).thenReturn(null)
@@ -122,6 +123,7 @@ describe("DocumentRootImpl", () => {
                 mockValue.eInverseAdd(
                     o,
                     ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.DOCUMENT_ROOT__LIBRARY,
+                    null,
                     anything()
                 )
             ).once()

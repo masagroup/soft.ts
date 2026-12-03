@@ -61,7 +61,9 @@ describe("ETypeParameterImpl", () => {
             const l = new ImmutableEList<EGenericType>([value])
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.ETYPE_PARAMETER__EBOUNDS, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.ETYPE_PARAMETER__EBOUNDS, null, anything())).thenReturn(
+                null
+            )
 
             // set list with new contents
             o.eSetFromID(EcoreConstants.ETYPE_PARAMETER__EBOUNDS, l)
@@ -70,7 +72,7 @@ describe("ETypeParameterImpl", () => {
             expect(o.getEBounds().get(0)).toBe(value)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            verify(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.ETYPE_PARAMETER__EBOUNDS, anything())).once()
+            verify(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.ETYPE_PARAMETER__EBOUNDS, null, anything())).once()
         }
     })
 
@@ -107,7 +109,9 @@ describe("ETypeParameterImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.ETYPE_PARAMETER__EBOUNDS, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.ETYPE_PARAMETER__EBOUNDS, null, anything())).thenReturn(
+                null
+            )
 
             o.getEBounds().add(value)
 

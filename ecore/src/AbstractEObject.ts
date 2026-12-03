@@ -393,11 +393,11 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                                 const featureID = this.eClass().getFeatureID(dynamicFeature)
                                 if (oldValue) {
                                     const oldObject = oldValue as EObjectInternal
-                                    notifications = oldObject.eInverseRemove(this, EOPPOSITE_FEATURE_BASE - featureID, notifications)
+                                    notifications = oldObject.eInverseRemove(this, EOPPOSITE_FEATURE_BASE - featureID, null, notifications)
                                 }
                                 if (newValue) {
                                     const newObject = newValue as EObjectInternal
-                                    notifications = newObject.eInverseAdd(this, EOPPOSITE_FEATURE_BASE - featureID, notifications)
+                                    notifications = newObject.eInverseAdd(this, EOPPOSITE_FEATURE_BASE - featureID, null, notifications)
                                 }
                             } else {
                                 const dynamicReference = dynamicFeature as EReference
@@ -406,12 +406,12 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                                 if (oldValue) {
                                     const oldObject = oldValue as EObjectInternal
                                     const featureID = oldObject.eClass().getFeatureID(reverseFeature)
-                                    notifications = oldObject.eInverseRemove(this, featureID, notifications)
+                                    notifications = oldObject.eInverseRemove(this, featureID, null, notifications)
                                 }
                                 if (newValue) {
                                     const newObject = newValue as EObjectInternal
                                     const featureID = newObject.eClass().getFeatureID(reverseFeature)
-                                    notifications = newObject.eInverseAdd(this, featureID, notifications)
+                                    notifications = newObject.eInverseAdd(this, featureID, null, notifications)
                                 }
                             }
                             if (notifications) {
@@ -472,11 +472,11 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                                 const featureID = this.eClass().getFeatureID(dynamicFeature)
                                 if (oldValue) {
                                     const oldObject = oldValue as EObjectInternal
-                                    notifications = oldObject.eInverseRemove(this, EOPPOSITE_FEATURE_BASE - featureID, notifications)
+                                    notifications = oldObject.eInverseRemove(this, EOPPOSITE_FEATURE_BASE - featureID, null, notifications)
                                 }
                                 if (newValue) {
                                     const newObject = newValue as EObjectInternal
-                                    notifications = newObject.eInverseAdd(this, EOPPOSITE_FEATURE_BASE - featureID, notifications)
+                                    notifications = newObject.eInverseAdd(this, EOPPOSITE_FEATURE_BASE - featureID, null, notifications)
                                 }
                             } else {
                                 const dynamicReference = dynamicFeature as EReference
@@ -485,12 +485,12 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                                 if (oldValue) {
                                     const oldObject = oldValue as EObjectInternal
                                     const featureID = oldObject.eClass().getFeatureID(reverseFeature)
-                                    notifications = oldObject.eInverseRemove(this, featureID, notifications)
+                                    notifications = oldObject.eInverseRemove(this, featureID, null, notifications)
                                 }
                                 if (newValue) {
                                     const newObject = newValue as EObjectInternal
                                     const featureID = newObject.eClass().getFeatureID(reverseFeature)
-                                    notifications = newObject.eInverseAdd(this, featureID, notifications)
+                                    notifications = newObject.eInverseAdd(this, featureID, null, notifications)
                                 }
                             }
                             if (notifications) {
@@ -630,7 +630,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                     // a container reference is the opposite of a containment
                     const reverseFeature = (dynamicFeature as EReference).getEOpposite()!
                     const featureID = newContainer.eClass().getFeatureID(reverseFeature)
-                    notifications = newContainer.eInverseAdd(this, featureID, notifications)
+                    notifications = newContainer.eInverseAdd(this, featureID, null, notifications)
                 }
                 notifications = this.eBasicSetContainer(newContainer, featureID, notifications)
                 if (notifications) {
@@ -653,10 +653,10 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                 if (!isBidirectional(dynamicFeature)) {
                     const featureID = this.eClass().getFeatureID(dynamicFeature)
                     if (oldObject) {
-                        notifications = oldObject.eInverseRemove(this, EOPPOSITE_FEATURE_BASE - featureID, notifications)
+                        notifications = oldObject.eInverseRemove(this, EOPPOSITE_FEATURE_BASE - featureID, null, notifications)
                     }
                     if (newObject) {
-                        notifications = newObject.eInverseAdd(this, EOPPOSITE_FEATURE_BASE - featureID, notifications)
+                        notifications = newObject.eInverseAdd(this, EOPPOSITE_FEATURE_BASE - featureID, null, notifications)
                     }
                 } else {
                     const dynamicReference = dynamicFeature as EReference
@@ -664,11 +664,11 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                     const reverseFeature = dynamicReference.getEOpposite()!
                     if (oldObject) {
                         const featureID = oldObject.eClass().getFeatureID(reverseFeature)
-                        notifications = oldObject.eInverseRemove(this, featureID, notifications)
+                        notifications = oldObject.eInverseRemove(this, featureID, null, notifications)
                     }
                     if (newObject) {
                         const featureID = newObject.eClass().getFeatureID(reverseFeature)
-                        notifications = newObject.eInverseAdd(this, featureID, notifications)
+                        notifications = newObject.eInverseAdd(this, featureID, null, notifications)
                     }
                 }
                 // basic set
@@ -809,12 +809,12 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
             if (isEObjectInternal(oldValue)) {
                 if (!isBidirectional(dynamicFeature)) {
                     const featureID = this.eClass().getFeatureID(dynamicFeature)
-                    notifications = oldValue.eInverseRemove(this, EOPPOSITE_FEATURE_BASE - featureID, notifications)
+                    notifications = oldValue.eInverseRemove(this, EOPPOSITE_FEATURE_BASE - featureID, null, notifications)
                 } else {
                     // bidirectional: the reference has an opposite
                     const reverseFeature = (dynamicFeature as EReference).getEOpposite()!
                     const featureID = oldValue.eClass().getFeatureID(reverseFeature)
-                    notifications = oldValue.eInverseRemove(this, featureID, notifications)
+                    notifications = oldValue.eInverseRemove(this, featureID, null, notifications)
                 }
             }
             // basic unset
@@ -867,10 +867,10 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         }
     }
 
-    eInverseAdd(otherEnd: EObject, featureID: number, n: ENotificationChain | null): ENotificationChain | null {
+    eInverseAdd(otherEnd: EObject, featureID: number, baseClass: EClass | null, n: ENotificationChain | null): ENotificationChain | null {
         let notifications = n
         if (featureID >= 0) {
-            return this.eBasicInverseAdd(otherEnd, featureID, notifications)
+            return this.eBasicInverseAdd(otherEnd, baseClass ? this.eDerivedFeatureID(baseClass, featureID) : featureID, notifications)
         } else {
             notifications = this.eBasicRemoveFromContainer(notifications)
             return this.eBasicSetContainer(otherEnd, featureID, notifications)
@@ -917,13 +917,13 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
             if (oldObject) {
                 if (isContains(dynamicFeature)) {
                     const featureID = this.eClass().getFeatureID(dynamicFeature)
-                    notifications = oldObject.eInverseRemove(this, EOPPOSITE_FEATURE_BASE - featureID, notifications)
+                    notifications = oldObject.eInverseRemove(this, EOPPOSITE_FEATURE_BASE - featureID, null, notifications)
                 } else if (isBidirectional(dynamicFeature)) {
                     const dynamicReference = dynamicFeature as EReference
                     // bidirectional: the reference has an opposite
                     const reverseFeature = dynamicReference.getEOpposite()!
                     const featureID = oldObject.eClass().getFeatureID(reverseFeature)
-                    notifications = oldObject.eInverseRemove(this, featureID, notifications)
+                    notifications = oldObject.eInverseRemove(this, featureID, null, notifications)
                 }
             }
 
@@ -943,9 +943,14 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         return notifications
     }
 
-    eInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null {
+    eInverseRemove(
+        otherEnd: EObject,
+        featureID: number,
+        baseClass: EClass | null,
+        notifications: ENotificationChain | null
+    ): ENotificationChain | null {
         return featureID >= 0
-            ? this.eBasicInverseRemove(otherEnd, featureID, notifications)
+            ? this.eBasicInverseRemove(otherEnd, baseClass ? this.eDerivedFeatureID(baseClass, featureID) : featureID, notifications)
             : this.eBasicSetContainer(null, featureID, notifications)
     }
 
@@ -1072,7 +1077,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         else {
             const eContainer = this.eInternalContainer()
             if (isEObjectInternal(eContainer))
-                return eContainer.eInverseRemove(this, EOPPOSITE_FEATURE_BASE - this.eInternalContainerFeatureID(), notifications)
+                return eContainer.eInverseRemove(this, EOPPOSITE_FEATURE_BASE - this.eInternalContainerFeatureID(), null, notifications)
         }
         return notifications
     }
@@ -1086,7 +1091,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                 if (isEObjectInternal(eContainer)) {
                     // the id of the opposite in the class of the container
                     const featureID = eContainer.eClass()?.getFeatureID(inverseFeature) ?? -1
-                    return eContainer.eInverseRemove(this, featureID >= 0 ? featureID : inverseFeature.getFeatureID(), notifications)
+                    return eContainer.eInverseRemove(this, featureID >= 0 ? featureID : inverseFeature.getFeatureID(), null, notifications)
                 }
             }
         }

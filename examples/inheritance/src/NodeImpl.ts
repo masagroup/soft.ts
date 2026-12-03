@@ -78,14 +78,16 @@ export class NodeImpl extends NamedImpl implements Node {
             if (ecore.isEObjectInternal(oldLink)) {
                 notifications = oldLink.eInverseRemove(
                     this,
-                    oldLink.eClass().getFeatureID(getInheritancePackage().getAnchor_Linked()),
+                    InheritanceConstants.ANCHOR__LINKED,
+                    getInheritancePackage().getAnchor(),
                     notifications
                 )
             }
             if (ecore.isEObjectInternal(newLink)) {
                 notifications = newLink.eInverseAdd(
                     this,
-                    newLink.eClass().getFeatureID(getInheritancePackage().getAnchor_Linked()),
+                    InheritanceConstants.ANCHOR__LINKED,
+                    getInheritancePackage().getAnchor(),
                     notifications
                 )
             }
@@ -205,7 +207,8 @@ export class NodeImpl extends NamedImpl implements Node {
                 if (ecore.isEObjectInternal(link)) {
                     msgs = link.eInverseRemove(
                         this,
-                        link.eClass().getFeatureID(getInheritancePackage().getAnchor_Linked()),
+                        InheritanceConstants.ANCHOR__LINKED,
+                        getInheritancePackage().getAnchor(),
                         msgs
                     )
                 }

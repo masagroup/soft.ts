@@ -495,9 +495,9 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
                 // OPPOSITE: the reference has an opposite
                 const inverseReference = (this._s.feature as EReference).getEOpposite()!
                 const inverseFeatureID = e.eClass().getFeatureID(inverseReference)
-                return e.eInverseAdd(this._owner, inverseFeatureID, notifications)
+                return e.eInverseAdd(this._owner, inverseFeatureID, null, notifications)
             } else {
-                return e.eInverseAdd(this._owner, EOPPOSITE_FEATURE_BASE - this.getFeatureID(), notifications)
+                return e.eInverseAdd(this._owner, EOPPOSITE_FEATURE_BASE - this.getFeatureID(), null, notifications)
             }
         }
         return notifications
@@ -509,9 +509,9 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
                 // OPPOSITE: the reference has an opposite
                 const inverseReference = (this._s.feature as EReference).getEOpposite()!
                 const inverseFeatureID = e.eClass().getFeatureID(inverseReference)
-                return e.eInverseRemove(this._owner, inverseFeatureID, notifications)
+                return e.eInverseRemove(this._owner, inverseFeatureID, null, notifications)
             } else {
-                return e.eInverseRemove(this._owner, EOPPOSITE_FEATURE_BASE - this.getFeatureID(), notifications)
+                return e.eInverseRemove(this._owner, EOPPOSITE_FEATURE_BASE - this.getFeatureID(), null, notifications)
             }
         }
         return notifications

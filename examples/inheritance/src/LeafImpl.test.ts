@@ -53,7 +53,9 @@ describe("LeafImpl", () => {
         // set value
         when(mockValue.eClass()).thenReturn(getInheritancePackage().getParent())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseAdd(o, InheritanceConstants.PARENT__CHILD, null)).thenReturn(null)
+        when(
+            mockValue.eInverseAdd(o, InheritanceConstants.PARENT__CHILD, getInheritancePackage().getParent(), null)
+        ).thenReturn(null)
         when(mockValue.eResource()).thenReturn(resource)
         o.setParent(value)
         verify(mockResource.attached(o)).once()
@@ -81,9 +83,11 @@ describe("LeafImpl", () => {
         when(mockValue.eStaticClass()).thenReturn(null!)
         when(mockOther.eClass()).thenReturn(getInheritancePackage().getParent())
         when(mockOther.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseRemove(o, InheritanceConstants.PARENT__CHILD, null)).thenReturn(null)
+        when(mockValue.eInverseRemove(o, InheritanceConstants.PARENT__CHILD, null, null)).thenReturn(null)
         when(mockValue.eResource()).thenReturn(resource)
-        when(mockOther.eInverseAdd(o, InheritanceConstants.PARENT__CHILD, null)).thenReturn(null)
+        when(
+            mockOther.eInverseAdd(o, InheritanceConstants.PARENT__CHILD, getInheritancePackage().getParent(), null)
+        ).thenReturn(null)
         when(mockOther.eResource()).thenReturn(otherResource)
         o.setParent(other)
         verify(mockResource.detached(o)).once()
@@ -158,12 +162,16 @@ describe("LeafImpl", () => {
             when(mockValue.eStaticClass()).thenReturn(null!)
             when(mockValue.eIsProxy()).thenReturn(false)
             when(mockValue.eResource()).thenReturn(null)
-            when(mockValue.eInverseAdd(o, InheritanceConstants.PARENT__CHILD, null)).thenReturn(null)
+            when(
+                mockValue.eInverseAdd(o, InheritanceConstants.PARENT__CHILD, getInheritancePackage().getParent(), null)
+            ).thenReturn(null)
             o.eSetFromID(InheritanceConstants.LEAF__PARENT, value)
             expect(o.eGetFromID(InheritanceConstants.LEAF__PARENT, false)).toBe(value)
             verify(mockValue.eIsProxy()).once()
             verify(mockValue.eResource()).once()
-            verify(mockValue.eInverseAdd(o, InheritanceConstants.PARENT__CHILD, null)).once()
+            verify(
+                mockValue.eInverseAdd(o, InheritanceConstants.PARENT__CHILD, getInheritancePackage().getParent(), null)
+            ).once()
         }
     })
 
@@ -207,7 +215,14 @@ describe("LeafImpl", () => {
             when(mockOther.eResource()).thenReturn(null)
             when(mockOther.eIsProxy()).thenReturn(false)
             when(mockValue.eResource()).thenReturn(null)
-            when(mockValue.eInverseRemove(o, InheritanceConstants.PARENT__CHILD, null)).thenReturn(null)
+            when(
+                mockValue.eInverseRemove(
+                    o,
+                    InheritanceConstants.PARENT__CHILD,
+                    getInheritancePackage().getParent(),
+                    null
+                )
+            ).thenReturn(null)
             o.eBasicInverseAdd(other, InheritanceConstants.LEAF__PARENT, null)
             expect(o.getParent()).toBe(other)
         }

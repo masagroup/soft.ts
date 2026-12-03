@@ -188,7 +188,7 @@ describe("Notifying lists", () => {
         const a = m.newA() as EObject as EObjectInternal
         const b = m.newB()
         record(a)
-        const notifications = a.eInverseAdd(b, m.A.getFeatureID(m.Ab), null)
+        const notifications = a.eInverseAdd(b, m.A.getFeatureID(m.Ab), null, null)
         expect(notifications).not.toBeNull()
         expect(notifications).not.toBeUndefined()
         expect(a.eGet(m.Ab)).toBe(b)

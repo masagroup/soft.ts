@@ -331,10 +331,12 @@ describe("EGenericTypeImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__ELOWER_BOUND, anything())).thenReturn(null)
+            when(
+                mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__ELOWER_BOUND, null, anything())
+            ).thenReturn(null)
             o.eSetFromID(EcoreConstants.EGENERIC_TYPE__ELOWER_BOUND, value)
             expect(o.eGetFromID(EcoreConstants.EGENERIC_TYPE__ELOWER_BOUND, false)).toBe(value)
-            verify(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__ELOWER_BOUND, anything())).once()
+            verify(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__ELOWER_BOUND, null, anything())).once()
         }
         {
             // list with a value
@@ -343,9 +345,9 @@ describe("EGenericTypeImpl", () => {
             const l = new ImmutableEList<EGenericType>([value])
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__ETYPE_ARGUMENTS, anything())).thenReturn(
-                null
-            )
+            when(
+                mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__ETYPE_ARGUMENTS, null, anything())
+            ).thenReturn(null)
 
             // set list with new contents
             o.eSetFromID(EcoreConstants.EGENERIC_TYPE__ETYPE_ARGUMENTS, l)
@@ -354,7 +356,9 @@ describe("EGenericTypeImpl", () => {
             expect(o.getETypeArguments().get(0)).toBe(value)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            verify(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__ETYPE_ARGUMENTS, anything())).once()
+            verify(
+                mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__ETYPE_ARGUMENTS, null, anything())
+            ).once()
         }
 
         {
@@ -368,10 +372,12 @@ describe("EGenericTypeImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__EUPPER_BOUND, anything())).thenReturn(null)
+            when(
+                mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__EUPPER_BOUND, null, anything())
+            ).thenReturn(null)
             o.eSetFromID(EcoreConstants.EGENERIC_TYPE__EUPPER_BOUND, value)
             expect(o.eGetFromID(EcoreConstants.EGENERIC_TYPE__EUPPER_BOUND, false)).toBe(value)
-            verify(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__EUPPER_BOUND, anything())).once()
+            verify(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__EUPPER_BOUND, null, anything())).once()
         }
     })
 
@@ -440,9 +446,9 @@ describe("EGenericTypeImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__ETYPE_ARGUMENTS, anything())).thenReturn(
-                null
-            )
+            when(
+                mockValue.eInverseAdd(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EGENERIC_TYPE__ETYPE_ARGUMENTS, null, anything())
+            ).thenReturn(null)
 
             o.getETypeArguments().add(value)
 

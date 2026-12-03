@@ -59,7 +59,12 @@ describe("GroupImpl", () => {
       when(mockValue.eClass()).thenReturn(null!);
       when(mockValue.eStaticClass()).thenReturn(null!);
       when(
-        mockValue.eInverseAdd(o, TournamentConstants.TEAM__GROUP, anything()),
+        mockValue.eInverseAdd(
+          o,
+          TournamentConstants.TEAM__GROUP,
+          null,
+          anything(),
+        ),
       ).thenReturn(null);
 
       // set list with new contents
@@ -70,7 +75,12 @@ describe("GroupImpl", () => {
       when(mockValue.eClass()).thenReturn(null!);
       when(mockValue.eStaticClass()).thenReturn(null!);
       verify(
-        mockValue.eInverseAdd(o, TournamentConstants.TEAM__GROUP, anything()),
+        mockValue.eInverseAdd(
+          o,
+          TournamentConstants.TEAM__GROUP,
+          null,
+          anything(),
+        ),
       ).once();
     }
   });
@@ -128,7 +138,12 @@ describe("GroupImpl", () => {
       when(mockValue.eClass()).thenReturn(null!);
       when(mockValue.eStaticClass()).thenReturn(null!);
       when(
-        mockValue.eInverseAdd(o, TournamentConstants.TEAM__GROUP, anything()),
+        mockValue.eInverseAdd(
+          o,
+          TournamentConstants.TEAM__GROUP,
+          null,
+          anything(),
+        ),
       ).thenReturn(null);
 
       o.getTeams().add(value);

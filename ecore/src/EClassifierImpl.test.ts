@@ -247,7 +247,7 @@ describe("EClassifierImpl", () => {
             when(mockOther.eResource()).thenReturn(null)
             when(mockOther.eIsProxy()).thenReturn(false)
             when(mockValue.eResource()).thenReturn(null)
-            when(mockValue.eInverseRemove(o, EcoreConstants.EPACKAGE__ECLASSIFIERS, null)).thenReturn(null)
+            when(mockValue.eInverseRemove(o, EcoreConstants.EPACKAGE__ECLASSIFIERS, getEcorePackage().getEPackage(), null)).thenReturn(null)
             o.eBasicInverseAdd(other, EcoreConstants.ECLASSIFIER__EPACKAGE, null)
             expect(o.getEPackage()).toBe(other)
         }

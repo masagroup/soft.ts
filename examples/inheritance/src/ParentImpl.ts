@@ -37,14 +37,16 @@ export class ParentImpl extends ecore.EObjectImpl implements Parent {
             if (ecore.isEObjectInternal(oldChild)) {
                 notifications = oldChild.eInverseRemove(
                     this,
-                    oldChild.eClass().getFeatureID(getInheritancePackage().getChild_Parent()),
+                    InheritanceConstants.CHILD__PARENT,
+                    getInheritancePackage().getChild(),
                     notifications
                 )
             }
             if (ecore.isEObjectInternal(newChild)) {
                 notifications = newChild.eInverseAdd(
                     this,
-                    newChild.eClass().getFeatureID(getInheritancePackage().getChild_Parent()),
+                    InheritanceConstants.CHILD__PARENT,
+                    getInheritancePackage().getChild(),
                     notifications
                 )
             }
@@ -139,6 +141,7 @@ export class ParentImpl extends ecore.EObjectImpl implements Parent {
                     msgs = child.eInverseRemove(
                         this,
                         ecore.EOPPOSITE_FEATURE_BASE - InheritanceConstants.PARENT__CHILD,
+                        null,
                         msgs
                     )
                 }

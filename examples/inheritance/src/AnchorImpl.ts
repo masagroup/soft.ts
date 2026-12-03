@@ -79,14 +79,16 @@ export class AnchorImpl extends ecore.EObjectImpl implements Anchor {
             if (ecore.isEObjectInternal(oldLinked)) {
                 notifications = oldLinked.eInverseRemove(
                     this,
-                    oldLinked.eClass().getFeatureID(getInheritancePackage().getLinkable_Link()),
+                    InheritanceConstants.LINKABLE__LINK,
+                    getInheritancePackage().getLinkable(),
                     notifications
                 )
             }
             if (ecore.isEObjectInternal(newLinked)) {
                 notifications = newLinked.eInverseAdd(
                     this,
-                    newLinked.eClass().getFeatureID(getInheritancePackage().getLinkable_Link()),
+                    InheritanceConstants.LINKABLE__LINK,
+                    getInheritancePackage().getLinkable(),
                     notifications
                 )
             }
@@ -106,7 +108,8 @@ export class AnchorImpl extends ecore.EObjectImpl implements Anchor {
             if (ecore.isEObjectInternal(this._linked)) {
                 notifications = this._linked.eInverseRemove(
                     this,
-                    this._linked.eClass().getFeatureID(getInheritancePackage().getLinkable_Link()),
+                    InheritanceConstants.LINKABLE__LINK,
+                    getInheritancePackage().getLinkable(),
                     notifications
                 )
             }
@@ -246,7 +249,8 @@ export class AnchorImpl extends ecore.EObjectImpl implements Anchor {
                 if (ecore.isEObjectInternal(linked)) {
                     msgs = linked.eInverseRemove(
                         this,
-                        linked.eClass().getFeatureID(getInheritancePackage().getLinkable_Link()),
+                        InheritanceConstants.LINKABLE__LINK,
+                        getInheritancePackage().getLinkable(),
                         msgs
                     )
                 }

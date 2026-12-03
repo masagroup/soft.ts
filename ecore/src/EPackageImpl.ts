@@ -24,6 +24,7 @@ import {
     EcoreConstants,
     EventType,
     Notification,
+    ecoreClassWhenBuilt,
     getEcorePackage,
     isEObjectInternal
 } from "./internal.js"
@@ -74,10 +75,20 @@ export class EPackageImpl extends ENamedElementImpl implements EPackage {
         if (newEFactoryInstance != oldEFactoryInstance) {
             let notifications: ENotificationChain | null = null
             if (isEObjectInternal(oldEFactoryInstance)) {
-                notifications = oldEFactoryInstance.eInverseRemove(this, EcoreConstants.EFACTORY__EPACKAGE, notifications)
+                notifications = oldEFactoryInstance.eInverseRemove(
+                    this,
+                    EcoreConstants.EFACTORY__EPACKAGE,
+                    ecoreClassWhenBuilt(() => getEcorePackage().getEFactory()),
+                    notifications
+                )
             }
             if (isEObjectInternal(newEFactoryInstance)) {
-                notifications = newEFactoryInstance.eInverseAdd(this, EcoreConstants.EFACTORY__EPACKAGE, notifications)
+                notifications = newEFactoryInstance.eInverseAdd(
+                    this,
+                    EcoreConstants.EFACTORY__EPACKAGE,
+                    ecoreClassWhenBuilt(() => getEcorePackage().getEFactory()),
+                    notifications
+                )
             }
             notifications = this.basicSetEFactoryInstance(newEFactoryInstance, notifications)
             if (notifications != null) {
@@ -326,7 +337,12 @@ export class EPackageImpl extends ENamedElementImpl implements EPackage {
                 let msgs = notifications
                 const eFactoryInstance = this.getEFactoryInstance()
                 if (isEObjectInternal(eFactoryInstance)) {
-                    msgs = eFactoryInstance.eInverseRemove(this, EOPPOSITE_FEATURE_BASE - EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, msgs)
+                    msgs = eFactoryInstance.eInverseRemove(
+                        this,
+                        EOPPOSITE_FEATURE_BASE - EcoreConstants.EPACKAGE__EFACTORY_INSTANCE,
+                        null,
+                        msgs
+                    )
                 }
                 return this.basicSetEFactoryInstance(otherEnd as EFactory, msgs)
             }

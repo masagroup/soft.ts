@@ -75,7 +75,9 @@ describe("NodeImpl", () => {
         const value = instance(mockValue)
         when(mockValue.eClass()).thenReturn(getInheritancePackage().getAnchor())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseAdd(o, InheritanceConstants.ANCHOR__LINKED, null)).thenReturn(null)
+        when(
+            mockValue.eInverseAdd(o, InheritanceConstants.ANCHOR__LINKED, getInheritancePackage().getAnchor(), null)
+        ).thenReturn(null)
         o.setLink(value)
         verify(mockAdapter.notifyChanged(anything())).once()
         {
@@ -94,8 +96,12 @@ describe("NodeImpl", () => {
         when(mockOther.eStaticClass()).thenReturn(null!)
         when(mockValue.eClass()).thenReturn(getInheritancePackage().getAnchor())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseRemove(o, InheritanceConstants.ANCHOR__LINKED, null)).thenReturn(null)
-        when(mockOther.eInverseAdd(o, InheritanceConstants.ANCHOR__LINKED, null)).thenReturn(null)
+        when(
+            mockValue.eInverseRemove(o, InheritanceConstants.ANCHOR__LINKED, getInheritancePackage().getAnchor(), null)
+        ).thenReturn(null)
+        when(
+            mockOther.eInverseAdd(o, InheritanceConstants.ANCHOR__LINKED, getInheritancePackage().getAnchor(), null)
+        ).thenReturn(null)
         o.setLink(other)
         verify(mockAdapter.notifyChanged(anything())).once()
         {
@@ -164,10 +170,14 @@ describe("NodeImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(getInheritancePackage().getAnchor())
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, InheritanceConstants.ANCHOR__LINKED, null)).thenReturn(null)
+            when(
+                mockValue.eInverseAdd(o, InheritanceConstants.ANCHOR__LINKED, getInheritancePackage().getAnchor(), null)
+            ).thenReturn(null)
             o.eSetFromID(InheritanceConstants.NODE__LINK, value)
             expect(o.eGetFromID(InheritanceConstants.NODE__LINK, false)).toBe(value)
-            verify(mockValue.eInverseAdd(o, InheritanceConstants.ANCHOR__LINKED, null)).once()
+            verify(
+                mockValue.eInverseAdd(o, InheritanceConstants.ANCHOR__LINKED, getInheritancePackage().getAnchor(), null)
+            ).once()
         }
     })
 
@@ -209,7 +219,14 @@ describe("NodeImpl", () => {
             const other = instance(mockOther)
             when(mockOther.eIsProxy()).thenReturn(false)
             when(mockValue.eClass()).thenReturn(getInheritancePackage().getAnchor())
-            when(mockValue.eInverseRemove(o, InheritanceConstants.ANCHOR__LINKED, null)).thenReturn(null)
+            when(
+                mockValue.eInverseRemove(
+                    o,
+                    InheritanceConstants.ANCHOR__LINKED,
+                    getInheritancePackage().getAnchor(),
+                    null
+                )
+            ).thenReturn(null)
             o.eBasicInverseAdd(other, InheritanceConstants.NODE__LINK, null)
             expect(o.getLink()).toBe(other)
         }

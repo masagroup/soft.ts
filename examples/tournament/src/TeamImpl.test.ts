@@ -75,7 +75,9 @@ describe("TeamImpl", () => {
         const value = instance(mockValue)
         when(mockValue.eClass()).thenReturn(getTournamentPackage().getGroup())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseAdd(o, TournamentConstants.GROUP__TEAMS, null)).thenReturn(null)
+        when(
+            mockValue.eInverseAdd(o, TournamentConstants.GROUP__TEAMS, getTournamentPackage().getGroup(), null)
+        ).thenReturn(null)
         o.setGroup(value)
         verify(mockAdapter.notifyChanged(anything())).once()
         {
@@ -94,8 +96,12 @@ describe("TeamImpl", () => {
         when(mockOther.eStaticClass()).thenReturn(null!)
         when(mockValue.eClass()).thenReturn(getTournamentPackage().getGroup())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseRemove(o, TournamentConstants.GROUP__TEAMS, null)).thenReturn(null)
-        when(mockOther.eInverseAdd(o, TournamentConstants.GROUP__TEAMS, null)).thenReturn(null)
+        when(
+            mockValue.eInverseRemove(o, TournamentConstants.GROUP__TEAMS, getTournamentPackage().getGroup(), null)
+        ).thenReturn(null)
+        when(
+            mockOther.eInverseAdd(o, TournamentConstants.GROUP__TEAMS, getTournamentPackage().getGroup(), null)
+        ).thenReturn(null)
         o.setGroup(other)
         verify(mockAdapter.notifyChanged(anything())).once()
         {
@@ -150,10 +156,14 @@ describe("TeamImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(getTournamentPackage().getGroup())
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, TournamentConstants.GROUP__TEAMS, null)).thenReturn(null)
+            when(
+                mockValue.eInverseAdd(o, TournamentConstants.GROUP__TEAMS, getTournamentPackage().getGroup(), null)
+            ).thenReturn(null)
             o.eSetFromID(TournamentConstants.TEAM__GROUP, value)
             expect(o.eGetFromID(TournamentConstants.TEAM__GROUP, false)).toBe(value)
-            verify(mockValue.eInverseAdd(o, TournamentConstants.GROUP__TEAMS, null)).once()
+            verify(
+                mockValue.eInverseAdd(o, TournamentConstants.GROUP__TEAMS, getTournamentPackage().getGroup(), null)
+            ).once()
         }
     })
 
@@ -195,7 +205,9 @@ describe("TeamImpl", () => {
             const other = instance(mockOther)
             when(mockOther.eIsProxy()).thenReturn(false)
             when(mockValue.eClass()).thenReturn(getTournamentPackage().getGroup())
-            when(mockValue.eInverseRemove(o, TournamentConstants.GROUP__TEAMS, null)).thenReturn(null)
+            when(
+                mockValue.eInverseRemove(o, TournamentConstants.GROUP__TEAMS, getTournamentPackage().getGroup(), null)
+            ).thenReturn(null)
             o.eBasicInverseAdd(other, TournamentConstants.TEAM__GROUP, null)
             expect(o.getGroup()).toBe(other)
         }

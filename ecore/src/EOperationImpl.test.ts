@@ -156,7 +156,7 @@ describe("EOperationImpl", () => {
             const l = new ImmutableEList<EParameter>([value])
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EcoreConstants.EPARAMETER__EOPERATION, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EcoreConstants.EPARAMETER__EOPERATION, null, anything())).thenReturn(null)
 
             // set list with new contents
             o.eSetFromID(EcoreConstants.EOPERATION__EPARAMETERS, l)
@@ -165,7 +165,7 @@ describe("EOperationImpl", () => {
             expect(o.getEParameters().get(0)).toBe(value)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            verify(mockValue.eInverseAdd(o, EcoreConstants.EPARAMETER__EOPERATION, anything())).once()
+            verify(mockValue.eInverseAdd(o, EcoreConstants.EPARAMETER__EOPERATION, null, anything())).once()
         }
 
         {
@@ -239,7 +239,7 @@ describe("EOperationImpl", () => {
             when(mockOther.eResource()).thenReturn(null)
             when(mockOther.eIsProxy()).thenReturn(false)
             when(mockValue.eResource()).thenReturn(null)
-            when(mockValue.eInverseRemove(o, EcoreConstants.ECLASS__EOPERATIONS, null)).thenReturn(null)
+            when(mockValue.eInverseRemove(o, EcoreConstants.ECLASS__EOPERATIONS, getEcorePackage().getEClass(), null)).thenReturn(null)
             o.eBasicInverseAdd(other, EcoreConstants.EOPERATION__ECONTAINING_CLASS, null)
             expect(o.getEContainingClass()).toBe(other)
         }
@@ -271,7 +271,7 @@ describe("EOperationImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EcoreConstants.EPARAMETER__EOPERATION, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EcoreConstants.EPARAMETER__EOPERATION, null, anything())).thenReturn(null)
 
             o.getEParameters().add(value)
 
