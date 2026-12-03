@@ -314,6 +314,11 @@ export class BinaryDecoder implements EDecoder {
                 }
                 objects[i - duplicateCount] = o
             }
+            // the encoder writes the whole list: the values the opposites put in it are all in it. A
+            // list given twice for an object, or with other values, is refused (audit G04)
+            if (duplicateCount != existingSize) {
+                throw new Error(`invalid list: ${existingSize - duplicateCount} of its ${existingSize} values are not in the input`)
+            }
 
             // the new objects go before the duplicates, as in EMF's BinaryResourceImpl, so that the
             // moves below put every duplicate at its encoded position
