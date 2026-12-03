@@ -449,13 +449,39 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         }
     }
 
+    // doUnload unloads the resource as EMF ResourceImpl.doUnload: its contents are cleared, which
+    // detaches them, then each former object of the resource is made a proxy of its uri, and loses
+    // its adapters (unloaded). The objects were dropped without being told, and kept answering the
+    // resource (soft.go audit D06).
     protected doUnload(): void {
-        this._contents = null
+        const objects: EObjectInternal[] = []
+        const fragments: string[] = []
+        if (this._contents && !this._contents.isEmpty()) {
+            // the fragments of the objects while they are in the resource
+            for (const eObject of this.eAllContentsResolve(this, false)) {
+                if (eObject.eResource() === this) {
+                    objects.push(eObject as EObjectInternal)
+                    fragments.push(this.getURIFragment(eObject))
+                }
+            }
+            this._contents.clear()
+        }
+        objects.forEach((eObject, i) => this.unloadedObject(eObject, fragments[i]))
         this._errors = null
         this._warnings = null
         this._objectIDManager?.clear()
         this._idIndex = null
         this._idIndexKeys = null
+    }
+
+    // unloadedObject makes eObject, of fragment in the resource before its unload, a proxy, and removes
+    // its adapters, as EMF ResourceImpl.unloaded.
+    private unloadedObject(eObject: EObjectInternal, fragment: string): void {
+        // the uri of an unresolved containment proxy is kept
+        if (!eObject.eIsProxy() && this._uri) {
+            eObject.eSetProxyURI(this._uri.withFragment(fragment))
+        }
+        eObject.eAdapters().clear()
     }
 
     async save(options?: Map<string, any>): Promise<void> {
