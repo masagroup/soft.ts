@@ -9,7 +9,7 @@
 
 import { describe, expect, test } from "vitest"
 import { BinaryDecoder } from "./BinaryDecoder.js"
-import { EcoreConstants, EDiagnostic, EResourceSetImpl, URI } from "./internal.js"
+import { EClass, EcoreConstants, EDiagnostic, EResourceSetImpl, URI } from "./internal.js"
 import { Encoder } from "./msgpack/Encoder.js"
 
 const binarySignature = Uint8Array.from([137, 101, 109, 102, 10, 13, 26, 10])
@@ -88,5 +88,36 @@ describe("BinaryDecoder invalid input", () => {
         const result = new BinaryDecoder(other).decodeObject(encode(object))
         expect(result.isErr()).toBeTruthy()
         expect(result.isErr() ? result.error.message : "").toContain(message)
+    })
+})
+
+// the roots of a resource are not null, and each one is given once: a null root was added to the
+// contents, a root given twice was added once (soft.go audit G08)
+describe("BinaryDecoder invalid roots", () => {
+    test.each([
+        ["null root", [1, -1], "invalid root 0: a resource holds no null"],
+        ["null root after a root", [2, ...firstEcoreObject("EPackage"), 0, -1], "invalid root 1: a resource holds no null"],
+        ["root twice", [2, ...firstEcoreObject("EPackage"), 0, 0], "invalid root 1: an object of class 'EPackage' is already a root"]
+    ])("%s", (_, values, message) => {
+        const eResource = new EResourceSetImpl().createResource(new URI("file:///invalid.bin"))
+        new BinaryDecoder(eResource).decode(encode(values))
+        const messages = eResource
+            .getErrors()
+            .toArray()
+            .map((d: EDiagnostic) => d.message)
+        expect(messages[0]).toBe(message)
+        expect(eResource.eContents().isEmpty()).toBeTruthy()
+    })
+
+    test("root referenced by a root before it", () => {
+        // the super type of the class is a new object (id 1) of the known class 0, EClass, given
+        // again by its id in the roots
+        const values = [2, ...firstEcoreObject("EClass"), 1, "eSuperTypes", 1, 1, 0, 0, 0, 0, 1]
+        const eResource = new EResourceSetImpl().createResource(new URI("file:///valid.bin"))
+        new BinaryDecoder(eResource).decode(encode(values))
+        expect(eResource.getErrors().isEmpty()).toBeTruthy()
+        const contents = eResource.eContents()
+        expect(contents.size()).toBe(2)
+        expect((contents.get(0) as EClass).getESuperTypes().get(0)).toBe(contents.get(1))
     })
 })

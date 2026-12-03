@@ -141,9 +141,19 @@ export class BinaryDecoder implements EDecoder {
         // objects
         const size = this.decodeSize()
         const objects: EObject[] = []
+        const roots = new Set<EObject>()
         for (let i = 0; i < size; i++) {
-            // the encoder writes no null root object
-            objects.push(this.decodeEObject()!)
+            // the encoder writes each root once, and no null: a null root was added to the contents, a
+            // root given twice was added once (soft.go audit G08)
+            const object = this.decodeEObject()
+            if (!object) {
+                throw new Error(`invalid root ${i}: a resource holds no null`)
+            }
+            if (roots.has(object)) {
+                throw new Error(`invalid root ${i}: an object of class '${object.eClass().getName()}' is already a root`)
+            }
+            roots.add(object)
+            objects.push(object)
         }
         // an invalid model, a class among its own super types, is an error: the resource stays empty
         const err = checkSuperTypes(this._objects)
