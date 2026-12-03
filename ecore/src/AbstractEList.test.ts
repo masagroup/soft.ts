@@ -8,8 +8,8 @@
 // *****************************************************************************
 
 import { spy, verify, when } from "ts-mockito"
-import { describe, test } from "vitest"
-import { AbstractEList, Collection } from "./internal.js"
+import { describe, expect, test } from "vitest"
+import { AbstractEList, BasicEList, Collection } from "./internal.js"
 
 class EListTest<E> extends AbstractEList<E> {
     removeAt(index: number): E {
@@ -54,5 +54,16 @@ describe("AbstractEList", () => {
         l.clear()
         verify(s.removeAt(1)).once()
         verify(s.removeAt(0)).once()
+    })
+})
+
+describe("AbstractEList addUnique", () => {
+    // addUnique appends without the duplicate check add makes on a unique list
+    test("addUnique", () => {
+        const l = new BasicEList<number>([], true)
+        l.add(1)
+        expect(l.add(1)).toBeFalsy()
+        l.addUnique(2)
+        expect(l.toArray()).toEqual([1, 2])
     })
 })

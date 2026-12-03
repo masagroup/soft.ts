@@ -19,6 +19,8 @@ import {
     EObjectInternal,
     EPackage,
     EReference,
+    EResourceSetImpl,
+    EventType,
     getEcoreFactory,
     getEcorePackage,
     ImmutableEList,
@@ -27,6 +29,7 @@ import {
     XMIProcessor,
     XMLProcessor
 } from "./internal.js"
+import { list, newMetaModel, newProxy, record } from "./testing/NotifyingLists.js"
 
 function loadPackage(filename: string): EPackage {
     const xmiProcessor = new XMIProcessor()
@@ -433,5 +436,41 @@ describe("EcoreUtils", () => {
 
             await expect(EcoreUtils["resolveCrossReferencesAsync"](o1)).resolves.not.toThrow()
         })
+    })
+})
+
+describe("ecore go parity", () => {
+    test("proxy cycle", () => {
+        const f = getEcoreFactory()
+        const rs = new EResourceSetImpl()
+        const ra = rs.createResource(new URI("memory:/a"))
+        const rb = rs.createResource(new URI("memory:/b"))
+        const proxyA = f.createEClass()
+        ;(proxyA as any as EObjectInternal).eSetProxyURI(new URI("memory:/a#/"))
+        const proxyB = f.createEClass()
+        ;(proxyB as any as EObjectInternal).eSetProxyURI(new URI("memory:/b#/"))
+        ra.eContents().add(proxyB)
+        rb.eContents().add(proxyA)
+        let resolved: EObject | undefined
+        expect(() => (resolved = EcoreUtils.resolveInResourceSet(proxyA, rs))).not.toThrow()
+        expect(resolved).toBe(proxyA)
+    })
+})
+
+describe("Notifiers", () => {
+    test("resolveAllAsync sends only RESOLVE", async () => {
+        const m = newMetaModel()
+        m.Arefs.setResolveProxies(false)
+        const rs = new EResourceSetImpl()
+        const resource = rs.createResource(new URI("file:///r.xmi"))
+        const a = m.newA()
+        const b = m.newB()
+        resource.eContents().add(a)
+        resource.eContents().add(b)
+        list(a, m.Arefs).add(newProxy(m, resource, b))
+        const ra = record(a)
+        await EcoreUtils.resolveAllAsync(a)
+        expect(list(a, m.Arefs).get(0)).toBe(b)
+        expect(ra.eventTypes()).toEqual([EventType.RESOLVE])
     })
 })

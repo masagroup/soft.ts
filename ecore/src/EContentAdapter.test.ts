@@ -19,9 +19,12 @@ import {
     EObject,
     EObjectInternal,
     EReference,
+    EResourceSetImpl,
     EventType,
-    ImmutableEList
+    ImmutableEList,
+    URI
 } from "./internal.js"
+import { list, newMetaModel } from "./testing/NotifyingLists.js"
 
 describe("EContentAdapter", () => {
     test("convert", () => {
@@ -398,5 +401,27 @@ describe("EContentAdapter", () => {
 
             adapter.notifyChanged(notification)
         })
+    })
+})
+
+describe("Notifiers", () => {
+    test("content adapter with cross resource containment", () => {
+        const m = newMetaModel()
+        m.Achildren.setResolveProxies(true)
+        const rs = new EResourceSetImpl()
+        const r1 = rs.createResource(new URI("file:///r1.xmi"))
+        const r2 = rs.createResource(new URI("file:///r2.xmi"))
+        const a = m.newA()
+        const b = m.newB()
+        r1.eContents().add(a)
+        list(a, m.Achildren).add(b)
+        r2.eContents().add(b)
+        expect(b.eContainer()).toBe(a)
+        expect(b.eResource()).toBe(r2)
+        const adapter = new EContentAdapter()
+        r2.eAdapters().add(adapter)
+        expect(b.eAdapters().contains(adapter)).toBeTruthy()
+        expect(() => r2.eContents().remove(b)).not.toThrow()
+        expect(b.eAdapters().contains(adapter)).toBeFalsy()
     })
 })

@@ -32,3 +32,24 @@ describe("BasicEDataTypeList", () => {
         expect(l.getFeature()).toBe(feature)
     })
 })
+
+describe("unsettable lists", () => {
+    test("BasicEDataTypeList", () => {
+        // not unsettable: set when not empty
+        let l = new BasicEDataTypeList<number>(null!, 1, true, false)
+        expect(l.isSet()).toBeFalsy()
+        l.add(1)
+        expect(l.isSet()).toBeTruthy()
+        l.unset()
+        expect(l.isSet()).toBeFalsy()
+        expect(l.isEmpty()).toBeTruthy()
+
+        // unsettable: set from its first change
+        l = new BasicEDataTypeList<number>(null!, 1, true, true)
+        expect(l.isSet()).toBeFalsy()
+        l.clear()
+        expect(l.isSet()).toBeTruthy()
+        l.unset()
+        expect(l.isSet()).toBeFalsy()
+    })
+})

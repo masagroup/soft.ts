@@ -18,6 +18,7 @@ import {
     EClass,
     EList,
     EObject,
+    EObjectInternal,
     EPackage,
     EPackageRegistryImpl,
     EResource,
@@ -33,6 +34,7 @@ import {
     XMLOptions,
     XMLProcessor
 } from "./internal.js"
+import { createModel } from "./testing/CodecRegressions.js"
 
 function loadPackage(filename: string): EPackage {
     const xmiProcessor = new XMIProcessor()
@@ -204,5 +206,66 @@ describe("BinaryEncoder", () => {
         const whole = new BinaryEncoder(derivedResource).encode(derivedResource)
         expect(whole.isOk()).toBeTruthy()
         check(decode(whole.unwrap(), false))
+    })
+})
+
+describe("BinaryEncoder", () => {
+    test("encodeObject encodes references outside the object as proxies", () => {
+        const { resourceSet, nodeClass, ePackage, children, ref, name } = createModel()
+        const eResource = resourceSet.createResource(new URI("file:///a.bin"))
+        const factory = ePackage.getEFactoryInstance()
+        const root = factory.create(nodeClass)
+        const a = factory.create(nodeClass)
+        const b = factory.create(nodeClass)
+        b.eSet(name, "b")
+        const rootChildren = root.eGet(children) as EList<EObject>
+        rootChildren.add(a)
+        rootChildren.add(b)
+        a.eSet(ref, b)
+        eResource.eContents().add(root)
+
+        const result = new BinaryEncoder(eResource).encodeObject(a)
+        expect(result.isOk()).toBeTruthy()
+
+        const eDecodedResource = resourceSet.createResource(new URI("file:///a2.bin"))
+        const decoded = new BinaryDecoder(eDecodedResource).decodeObject(result.unwrap())
+        expect(decoded.isOk()).toBeTruthy()
+        const eRef = decoded.unwrap().eGet(ref) as EObjectInternal
+        expect(eRef.eIsProxy()).toBeTruthy()
+        expect(eRef.eProxyURI()!.fragment).toBe("//@children.1")
+    })
+
+    test("namespace attribute", () => {
+        const factory = getEcoreFactory()
+        const ePackage = factory.createEPackage()
+        ePackage.setName("ns")
+        ePackage.setNsPrefix("ns")
+        ePackage.setNsURI("urn:codec-regressions-ns")
+        const eClass = factory.createEClass()
+        eClass.setName("Root")
+        ePackage.getEClassifiers().add(eClass)
+        const prefixes = factory.createEAttribute()
+        prefixes.setName("prefixes")
+        prefixes.setEType(getEcorePackage().getEString())
+        prefixes.setTransient(true)
+        const annotation = factory.createEAnnotation()
+        annotation.setSource("http:///org/eclipse/emf/ecore/util/ExtendedMetaData")
+        annotation.getDetails().put("name", "xmlns:prefix")
+        prefixes.getEAnnotations().add(annotation)
+        eClass.getEStructuralFeatures().add(prefixes)
+
+        const resourceSet = new EResourceSetImpl()
+        resourceSet.getPackageRegistry().registerPackage(ePackage)
+        const eResource = resourceSet.createResource(new URI("file:///a.bin"))
+        const eObject = ePackage.getEFactoryInstance().create(eClass)
+        eObject.eSet(prefixes, "value")
+        eResource.eContents().add(eObject)
+
+        const encode = (options: Map<string, any>) =>
+            Buffer.from(new BinaryEncoder(eResource, options).encode(eResource).unwrap()).toString()
+        expect(encode(new Map())).toContain("prefixes")
+        expect(encode(new Map([[BinaryOptions.BINARY_OPTION_NAMESPACE_ATTRIBUTE, true]]))).toContain("prefixes")
+        expect(encode(new Map([[BinaryOptions.BINARY_OPTION_NAMESPACE_ATTRIBUTE, false]]))).not.toContain("prefixes")
+        expect(encode(null!)).not.toContain("prefixes")
     })
 })
