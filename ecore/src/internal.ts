@@ -57,6 +57,7 @@ export * from "./EGenericType.js"
 export * from "./ETypeParameter.js"
 export * from "./EcoreConstants.js"
 export * from "./EcorePackage.js"
+export * from "./EcorePackageReady.js"
 export * from "./EcoreFactory.js"
 
 export * from "./AbstractEList.js"

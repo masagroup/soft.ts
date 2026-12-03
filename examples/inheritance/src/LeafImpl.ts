@@ -35,6 +35,9 @@ export class LeafImpl extends NamedImpl implements Leaf {
             newParent != this.eInternalContainer() ||
             (newParent != null && this.eContainerFeatureID() != InheritanceConstants.LEAF__PARENT)
         ) {
+            if (ecore.EcoreUtils.isAncestor(this, newParent)) {
+                throw new Error("Recursive containment not allowed")
+            }
             let notifications: ecore.ENotificationChain | null = null
             if (this.eInternalContainer() != null) {
                 notifications = this.eBasicRemoveFromContainer(notifications)
@@ -42,7 +45,8 @@ export class LeafImpl extends NamedImpl implements Leaf {
             if (ecore.isEObjectInternal(newParent)) {
                 notifications = newParent.eInverseAdd(
                     this,
-                    newParent.eClass().getFeatureID(getInheritancePackage().getParent_Child()),
+                    InheritanceConstants.PARENT__CHILD,
+                    getInheritancePackage().getParent(),
                     notifications
                 )
             }

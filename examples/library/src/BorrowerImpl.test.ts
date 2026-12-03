@@ -51,7 +51,7 @@ describe("BorrowerImpl", () => {
             when(mockValue.eIsProxy()).thenReturn(false)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, LibraryConstants.LENDABLE__BORROWERS, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, LibraryConstants.LENDABLE__BORROWERS, null, anything())).thenReturn(null)
 
             // set list with new contents
             o.eSetFromID(LibraryConstants.BORROWER__BORROWED, l)
@@ -60,7 +60,7 @@ describe("BorrowerImpl", () => {
             expect(o.borrowed.get(0)).toBe(value)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            verify(mockValue.eInverseAdd(o, LibraryConstants.LENDABLE__BORROWERS, anything())).once()
+            verify(mockValue.eInverseAdd(o, LibraryConstants.LENDABLE__BORROWERS, null, anything())).once()
         }
     })
 
@@ -114,7 +114,7 @@ describe("BorrowerImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, LibraryConstants.LENDABLE__BORROWERS, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, LibraryConstants.LENDABLE__BORROWERS, null, anything())).thenReturn(null)
 
             o.borrowed.add(value)
 

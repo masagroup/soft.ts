@@ -98,7 +98,7 @@ describe("CirculatingItemImpl", () => {
             when(mockValue.eIsProxy()).thenReturn(false)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, LibraryConstants.BORROWER__BORROWED, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, LibraryConstants.BORROWER__BORROWED, null, anything())).thenReturn(null)
 
             // set list with new contents
             o.eSetFromID(LibraryConstants.CIRCULATING_ITEM__BORROWERS, l)
@@ -107,7 +107,7 @@ describe("CirculatingItemImpl", () => {
             expect(o.borrowers.get(0)).toBe(value)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            verify(mockValue.eInverseAdd(o, LibraryConstants.BORROWER__BORROWED, anything())).once()
+            verify(mockValue.eInverseAdd(o, LibraryConstants.BORROWER__BORROWED, null, anything())).once()
         }
 
         {
@@ -173,7 +173,7 @@ describe("CirculatingItemImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, LibraryConstants.BORROWER__BORROWED, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, LibraryConstants.BORROWER__BORROWED, null, anything())).thenReturn(null)
 
             o.borrowers.add(value)
 

@@ -334,7 +334,7 @@ describe("EClassImpl", () => {
             const l = new ImmutableEList<EOperation>([value])
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EcoreConstants.EOPERATION__ECONTAINING_CLASS, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EcoreConstants.EOPERATION__ECONTAINING_CLASS, null, anything())).thenReturn(null)
 
             // set list with new contents
             o.eSetFromID(EcoreConstants.ECLASS__EOPERATIONS, l)
@@ -343,7 +343,7 @@ describe("EClassImpl", () => {
             expect(o.getEOperations().get(0)).toBe(value)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            verify(mockValue.eInverseAdd(o, EcoreConstants.EOPERATION__ECONTAINING_CLASS, anything())).once()
+            verify(mockValue.eInverseAdd(o, EcoreConstants.EOPERATION__ECONTAINING_CLASS, null, anything())).once()
         }
 
         {
@@ -353,7 +353,7 @@ describe("EClassImpl", () => {
             const l = new ImmutableEList<EStructuralFeature>([value])
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EcoreConstants.ESTRUCTURAL_FEATURE__ECONTAINING_CLASS, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EcoreConstants.ESTRUCTURAL_FEATURE__ECONTAINING_CLASS, null, anything())).thenReturn(null)
 
             // set list with new contents
             o.eSetFromID(EcoreConstants.ECLASS__ESTRUCTURAL_FEATURES, l)
@@ -362,7 +362,7 @@ describe("EClassImpl", () => {
             expect(o.getEStructuralFeatures().get(0)).toBe(value)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            verify(mockValue.eInverseAdd(o, EcoreConstants.ESTRUCTURAL_FEATURE__ECONTAINING_CLASS, anything())).once()
+            verify(mockValue.eInverseAdd(o, EcoreConstants.ESTRUCTURAL_FEATURE__ECONTAINING_CLASS, null, anything())).once()
         }
 
         {
@@ -501,7 +501,7 @@ describe("EClassImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EcoreConstants.EOPERATION__ECONTAINING_CLASS, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EcoreConstants.EOPERATION__ECONTAINING_CLASS, null, anything())).thenReturn(null)
 
             o.getEOperations().add(value)
 
@@ -517,7 +517,7 @@ describe("EClassImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EcoreConstants.ESTRUCTURAL_FEATURE__ECONTAINING_CLASS, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EcoreConstants.ESTRUCTURAL_FEATURE__ECONTAINING_CLASS, null, anything())).thenReturn(null)
 
             o.getEStructuralFeatures().add(value)
 

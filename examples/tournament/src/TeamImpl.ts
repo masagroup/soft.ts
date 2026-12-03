@@ -78,14 +78,16 @@ export class TeamImpl extends NamedElementImpl implements Team {
             if (ecore.isEObjectInternal(oldGroup)) {
                 notifications = oldGroup.eInverseRemove(
                     this,
-                    oldGroup.eClass().getFeatureID(getTournamentPackage().getGroup_Teams()),
+                    TournamentConstants.GROUP__TEAMS,
+                    getTournamentPackage().getGroup(),
                     notifications
                 )
             }
             if (ecore.isEObjectInternal(newGroup)) {
                 notifications = newGroup.eInverseAdd(
                     this,
-                    newGroup.eClass().getFeatureID(getTournamentPackage().getGroup_Teams()),
+                    TournamentConstants.GROUP__TEAMS,
+                    getTournamentPackage().getGroup(),
                     notifications
                 )
             }
@@ -190,7 +192,8 @@ export class TeamImpl extends NamedElementImpl implements Team {
                 if (ecore.isEObjectInternal(group)) {
                     msgs = group.eInverseRemove(
                         this,
-                        group.eClass().getFeatureID(getTournamentPackage().getGroup_Teams()),
+                        TournamentConstants.GROUP__TEAMS,
+                        getTournamentPackage().getGroup(),
                         msgs
                     )
                 }

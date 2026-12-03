@@ -65,7 +65,7 @@ describe("EPackageImpl", () => {
         const value = instance(mockValue)
         when(mockValue.eClass()).thenReturn(getEcorePackage().getEFactory())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseAdd(o, EcoreConstants.EFACTORY__EPACKAGE, null)).thenReturn(null)
+        when(mockValue.eInverseAdd(o, EcoreConstants.EFACTORY__EPACKAGE, getEcorePackage().getEFactory(), null)).thenReturn(null)
         o.setEFactoryInstance(value)
         verify(mockAdapter.notifyChanged(anything())).once()
         {
@@ -84,8 +84,8 @@ describe("EPackageImpl", () => {
         when(mockOther.eStaticClass()).thenReturn(null!)
         when(mockValue.eClass()).thenReturn(getEcorePackage().getEFactory())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseRemove(o, EcoreConstants.EFACTORY__EPACKAGE, null)).thenReturn(null)
-        when(mockOther.eInverseAdd(o, EcoreConstants.EFACTORY__EPACKAGE, null)).thenReturn(null)
+        when(mockValue.eInverseRemove(o, EcoreConstants.EFACTORY__EPACKAGE, getEcorePackage().getEFactory(), null)).thenReturn(null)
+        when(mockOther.eInverseAdd(o, EcoreConstants.EFACTORY__EPACKAGE, getEcorePackage().getEFactory(), null)).thenReturn(null)
         o.setEFactoryInstance(other)
         verify(mockAdapter.notifyChanged(anything())).once()
         {
@@ -239,7 +239,7 @@ describe("EPackageImpl", () => {
             const l = new ImmutableEList<EClassifier>([value])
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EcoreConstants.ECLASSIFIER__EPACKAGE, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EcoreConstants.ECLASSIFIER__EPACKAGE, null, anything())).thenReturn(null)
 
             // set list with new contents
             o.eSetFromID(EcoreConstants.EPACKAGE__ECLASSIFIERS, l)
@@ -248,7 +248,7 @@ describe("EPackageImpl", () => {
             expect(o.getEClassifiers().get(0)).toBe(value)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            verify(mockValue.eInverseAdd(o, EcoreConstants.ECLASSIFIER__EPACKAGE, anything())).once()
+            verify(mockValue.eInverseAdd(o, EcoreConstants.ECLASSIFIER__EPACKAGE, null, anything())).once()
         }
 
         {
@@ -256,10 +256,10 @@ describe("EPackageImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(getEcorePackage().getEFactory())
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EcoreConstants.EFACTORY__EPACKAGE, null)).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EcoreConstants.EFACTORY__EPACKAGE, getEcorePackage().getEFactory(), null)).thenReturn(null)
             o.eSetFromID(EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, value)
             expect(o.eGetFromID(EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, false)).toBe(value)
-            verify(mockValue.eInverseAdd(o, EcoreConstants.EFACTORY__EPACKAGE, null)).once()
+            verify(mockValue.eInverseAdd(o, EcoreConstants.EFACTORY__EPACKAGE, getEcorePackage().getEFactory(), null)).once()
         }
         {
             // list with a value
@@ -268,7 +268,7 @@ describe("EPackageImpl", () => {
             const l = new ImmutableEList<EPackage>([value])
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EcoreConstants.EPACKAGE__ESUPER_PACKAGE, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EcoreConstants.EPACKAGE__ESUPER_PACKAGE, null, anything())).thenReturn(null)
 
             // set list with new contents
             o.eSetFromID(EcoreConstants.EPACKAGE__ESUB_PACKAGES, l)
@@ -277,7 +277,7 @@ describe("EPackageImpl", () => {
             expect(o.getESubPackages().get(0)).toBe(value)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            verify(mockValue.eInverseAdd(o, EcoreConstants.EPACKAGE__ESUPER_PACKAGE, anything())).once()
+            verify(mockValue.eInverseAdd(o, EcoreConstants.EPACKAGE__ESUPER_PACKAGE, null, anything())).once()
         }
 
         {
@@ -368,7 +368,9 @@ describe("EPackageImpl", () => {
             reset(mockValue)
             const mockOther = mock<EFactoryInternal>()
             const other = instance(mockOther)
-            when(mockValue.eInverseRemove(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, null)).thenReturn(null)
+            when(mockValue.eInverseRemove(o, EOPPOSITE_FEATURE_BASE - EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, null, null)).thenReturn(
+                null
+            )
             o.eBasicInverseAdd(other, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, null)
             expect(o.getEFactoryInstance()).toBe(other)
         }
@@ -394,7 +396,9 @@ describe("EPackageImpl", () => {
             when(mockOther.eResource()).thenReturn(null)
             when(mockOther.eIsProxy()).thenReturn(false)
             when(mockValue.eResource()).thenReturn(null)
-            when(mockValue.eInverseRemove(o, EcoreConstants.EPACKAGE__ESUB_PACKAGES, null)).thenReturn(null)
+            when(mockValue.eInverseRemove(o, EcoreConstants.EPACKAGE__ESUB_PACKAGES, getEcorePackage().getEPackage(), null)).thenReturn(
+                null
+            )
             o.eBasicInverseAdd(other, EcoreConstants.EPACKAGE__ESUPER_PACKAGE, null)
             expect(o.getESuperPackage()).toBe(other)
         }
@@ -415,7 +419,7 @@ describe("EPackageImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EcoreConstants.ECLASSIFIER__EPACKAGE, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EcoreConstants.ECLASSIFIER__EPACKAGE, null, anything())).thenReturn(null)
 
             o.getEClassifiers().add(value)
 
@@ -436,7 +440,7 @@ describe("EPackageImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EcoreConstants.EPACKAGE__ESUPER_PACKAGE, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EcoreConstants.EPACKAGE__ESUPER_PACKAGE, null, anything())).thenReturn(null)
 
             o.getESubPackages().add(value)
 

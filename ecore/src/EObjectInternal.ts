@@ -37,8 +37,21 @@ export interface EObjectInternal extends EObject {
     eSetInternalResource(resource: EResource | null): void
     eSetResource(resource: EResource | null, notifications: ENotificationChain | null): ENotificationChain | null
 
-    eInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null
-    eInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null
+    // eInverseAdd and eInverseRemove receive the id of a feature in baseClass, as EMF: the receiver maps it to
+    // its id in its own class with eDerivedFeatureID. baseClass null: featureID is already an id in the
+    // class of the receiver, or a container id (EOPPOSITE_FEATURE_BASE - id).
+    eInverseAdd(
+        otherEnd: EObject,
+        featureID: number,
+        baseClass: EClass | null,
+        notifications: ENotificationChain | null
+    ): ENotificationChain | null
+    eInverseRemove(
+        otherEnd: EObject,
+        featureID: number,
+        baseClass: EClass | null,
+        notifications: ENotificationChain | null
+    ): ENotificationChain | null
     eBasicInverseAdd(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null
     eBasicInverseRemove(otherEnd: EObject, featureID: number, notifications: ENotificationChain | null): ENotificationChain | null
 

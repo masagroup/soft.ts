@@ -63,7 +63,7 @@ describe("EFactoryImpl", () => {
         // set value
         when(mockValue.eClass()).thenReturn(getEcorePackage().getEPackage())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseAdd(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, null)).thenReturn(null)
+        when(mockValue.eInverseAdd(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, getEcorePackage().getEPackage(), null)).thenReturn(null)
         when(mockValue.eResource()).thenReturn(resource)
         o.setEPackage(value)
         verify(mockResource.attached(o)).once()
@@ -91,9 +91,9 @@ describe("EFactoryImpl", () => {
         when(mockValue.eStaticClass()).thenReturn(null!)
         when(mockOther.eClass()).thenReturn(getEcorePackage().getEPackage())
         when(mockOther.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseRemove(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, null)).thenReturn(null)
+        when(mockValue.eInverseRemove(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, null, null)).thenReturn(null)
         when(mockValue.eResource()).thenReturn(resource)
-        when(mockOther.eInverseAdd(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, null)).thenReturn(null)
+        when(mockOther.eInverseAdd(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, getEcorePackage().getEPackage(), null)).thenReturn(null)
         when(mockOther.eResource()).thenReturn(otherResource)
         o.setEPackage(other)
         verify(mockResource.detached(o)).once()
@@ -167,12 +167,14 @@ describe("EFactoryImpl", () => {
             when(mockValue.eStaticClass()).thenReturn(null!)
             when(mockValue.eIsProxy()).thenReturn(false)
             when(mockValue.eResource()).thenReturn(null)
-            when(mockValue.eInverseAdd(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, null)).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, getEcorePackage().getEPackage(), null)).thenReturn(
+                null
+            )
             o.eSetFromID(EcoreConstants.EFACTORY__EPACKAGE, value)
             expect(o.eGetFromID(EcoreConstants.EFACTORY__EPACKAGE, false)).toBe(value)
             verify(mockValue.eIsProxy()).once()
             verify(mockValue.eResource()).once()
-            verify(mockValue.eInverseAdd(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, null)).once()
+            verify(mockValue.eInverseAdd(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, getEcorePackage().getEPackage(), null)).once()
         }
     })
 
@@ -224,7 +226,9 @@ describe("EFactoryImpl", () => {
             when(mockOther.eResource()).thenReturn(null)
             when(mockOther.eIsProxy()).thenReturn(false)
             when(mockValue.eResource()).thenReturn(null)
-            when(mockValue.eInverseRemove(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, null)).thenReturn(null)
+            when(mockValue.eInverseRemove(o, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, getEcorePackage().getEPackage(), null)).thenReturn(
+                null
+            )
             o.eBasicInverseAdd(other, EcoreConstants.EFACTORY__EPACKAGE, null)
             expect(o.getEPackage()).toBe(other)
         }

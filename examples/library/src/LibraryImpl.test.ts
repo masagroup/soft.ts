@@ -145,7 +145,9 @@ describe("LibraryImpl", () => {
         // set value
         when(mockValue.eClass()).thenReturn(getLibraryPackage().getLibrary())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseAdd(o, LibraryConstants.LIBRARY__BRANCHES, null)).thenReturn(null)
+        when(
+            mockValue.eInverseAdd(o, LibraryConstants.LIBRARY__BRANCHES, getLibraryPackage().getLibrary(), null)
+        ).thenReturn(null)
         when(mockValue.eResource()).thenReturn(resource)
         o.parentBranch = value
         verify(mockResource.attached(o)).once()
@@ -173,9 +175,11 @@ describe("LibraryImpl", () => {
         when(mockValue.eStaticClass()).thenReturn(null!)
         when(mockOther.eClass()).thenReturn(getLibraryPackage().getLibrary())
         when(mockOther.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseRemove(o, LibraryConstants.LIBRARY__BRANCHES, null)).thenReturn(null)
+        when(mockValue.eInverseRemove(o, LibraryConstants.LIBRARY__BRANCHES, null, null)).thenReturn(null)
         when(mockValue.eResource()).thenReturn(resource)
-        when(mockOther.eInverseAdd(o, LibraryConstants.LIBRARY__BRANCHES, null)).thenReturn(null)
+        when(
+            mockOther.eInverseAdd(o, LibraryConstants.LIBRARY__BRANCHES, getLibraryPackage().getLibrary(), null)
+        ).thenReturn(null)
         when(mockOther.eResource()).thenReturn(otherResource)
         o.parentBranch = other
         verify(mockResource.detached(o)).once()
@@ -361,7 +365,12 @@ describe("LibraryImpl", () => {
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
             when(
-                mockValue.eInverseAdd(o, ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__BOOKS, anything())
+                mockValue.eInverseAdd(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__BOOKS,
+                    null,
+                    anything()
+                )
             ).thenReturn(null)
 
             // set list with new contents
@@ -372,7 +381,12 @@ describe("LibraryImpl", () => {
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
             verify(
-                mockValue.eInverseAdd(o, ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__BOOKS, anything())
+                mockValue.eInverseAdd(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__BOOKS,
+                    null,
+                    anything()
+                )
             ).once()
         }
 
@@ -384,7 +398,12 @@ describe("LibraryImpl", () => {
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
             when(
-                mockValue.eInverseAdd(o, ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__BORROWERS, anything())
+                mockValue.eInverseAdd(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__BORROWERS,
+                    null,
+                    anything()
+                )
             ).thenReturn(null)
 
             // set list with new contents
@@ -395,7 +414,12 @@ describe("LibraryImpl", () => {
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
             verify(
-                mockValue.eInverseAdd(o, ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__BORROWERS, anything())
+                mockValue.eInverseAdd(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__BORROWERS,
+                    null,
+                    anything()
+                )
             ).once()
         }
 
@@ -406,7 +430,7 @@ describe("LibraryImpl", () => {
             const l = new ecore.ImmutableEList<Library>([value])
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, LibraryConstants.LIBRARY__PARENT_BRANCH, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, LibraryConstants.LIBRARY__PARENT_BRANCH, null, anything())).thenReturn(null)
 
             // set list with new contents
             o.eSetFromID(LibraryConstants.LIBRARY__BRANCHES, l)
@@ -415,7 +439,7 @@ describe("LibraryImpl", () => {
             expect(o.branches.get(0)).toBe(value)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            verify(mockValue.eInverseAdd(o, LibraryConstants.LIBRARY__PARENT_BRANCH, anything())).once()
+            verify(mockValue.eInverseAdd(o, LibraryConstants.LIBRARY__PARENT_BRANCH, null, anything())).once()
         }
 
         {
@@ -426,7 +450,12 @@ describe("LibraryImpl", () => {
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
             when(
-                mockValue.eInverseAdd(o, ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__EMPLOYEES, anything())
+                mockValue.eInverseAdd(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__EMPLOYEES,
+                    null,
+                    anything()
+                )
             ).thenReturn(null)
 
             // set list with new contents
@@ -437,7 +466,12 @@ describe("LibraryImpl", () => {
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
             verify(
-                mockValue.eInverseAdd(o, ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__EMPLOYEES, anything())
+                mockValue.eInverseAdd(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__EMPLOYEES,
+                    null,
+                    anything()
+                )
             ).once()
         }
 
@@ -453,12 +487,16 @@ describe("LibraryImpl", () => {
             when(mockValue.eStaticClass()).thenReturn(null!)
             when(mockValue.eIsProxy()).thenReturn(false)
             when(mockValue.eResource()).thenReturn(null)
-            when(mockValue.eInverseAdd(o, LibraryConstants.LIBRARY__BRANCHES, null)).thenReturn(null)
+            when(
+                mockValue.eInverseAdd(o, LibraryConstants.LIBRARY__BRANCHES, getLibraryPackage().getLibrary(), null)
+            ).thenReturn(null)
             o.eSetFromID(LibraryConstants.LIBRARY__PARENT_BRANCH, value)
             expect(o.eGetFromID(LibraryConstants.LIBRARY__PARENT_BRANCH, false)).toBe(value)
             verify(mockValue.eIsProxy()).once()
             verify(mockValue.eResource()).once()
-            verify(mockValue.eInverseAdd(o, LibraryConstants.LIBRARY__BRANCHES, null)).once()
+            verify(
+                mockValue.eInverseAdd(o, LibraryConstants.LIBRARY__BRANCHES, getLibraryPackage().getLibrary(), null)
+            ).once()
         }
         {
             const mockValue = mock<PersonInternal>()
@@ -469,6 +507,7 @@ describe("LibraryImpl", () => {
                 mockValue.eInverseAdd(
                     o,
                     ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__PROPRIETARY,
+                    null,
                     anything()
                 )
             ).thenReturn(null)
@@ -478,6 +517,7 @@ describe("LibraryImpl", () => {
                 mockValue.eInverseAdd(
                     o,
                     ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__PROPRIETARY,
+                    null,
                     anything()
                 )
             ).once()
@@ -490,7 +530,12 @@ describe("LibraryImpl", () => {
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
             when(
-                mockValue.eInverseAdd(o, ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__STOCK, anything())
+                mockValue.eInverseAdd(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__STOCK,
+                    null,
+                    anything()
+                )
             ).thenReturn(null)
 
             // set list with new contents
@@ -501,7 +546,12 @@ describe("LibraryImpl", () => {
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
             verify(
-                mockValue.eInverseAdd(o, ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__STOCK, anything())
+                mockValue.eInverseAdd(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__STOCK,
+                    null,
+                    anything()
+                )
             ).once()
         }
 
@@ -513,7 +563,12 @@ describe("LibraryImpl", () => {
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
             when(
-                mockValue.eInverseAdd(o, ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__WRITERS, anything())
+                mockValue.eInverseAdd(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__WRITERS,
+                    null,
+                    anything()
+                )
             ).thenReturn(null)
 
             // set list with new contents
@@ -524,7 +579,12 @@ describe("LibraryImpl", () => {
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
             verify(
-                mockValue.eInverseAdd(o, ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__WRITERS, anything())
+                mockValue.eInverseAdd(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__WRITERS,
+                    null,
+                    anything()
+                )
             ).once()
         }
     })
@@ -640,7 +700,9 @@ describe("LibraryImpl", () => {
             when(mockOther.eResource()).thenReturn(null)
             when(mockOther.eIsProxy()).thenReturn(false)
             when(mockValue.eResource()).thenReturn(null)
-            when(mockValue.eInverseRemove(o, LibraryConstants.LIBRARY__BRANCHES, null)).thenReturn(null)
+            when(
+                mockValue.eInverseRemove(o, LibraryConstants.LIBRARY__BRANCHES, getLibraryPackage().getLibrary(), null)
+            ).thenReturn(null)
             o.eBasicInverseAdd(other, LibraryConstants.LIBRARY__PARENT_BRANCH, null)
             expect(o.parentBranch).toBe(other)
         }
@@ -662,7 +724,12 @@ describe("LibraryImpl", () => {
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
             when(
-                mockValue.eInverseAdd(o, ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__BOOKS, anything())
+                mockValue.eInverseAdd(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__BOOKS,
+                    null,
+                    anything()
+                )
             ).thenReturn(null)
 
             o.books.add(value)
@@ -680,7 +747,12 @@ describe("LibraryImpl", () => {
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
             when(
-                mockValue.eInverseAdd(o, ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__BORROWERS, anything())
+                mockValue.eInverseAdd(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__BORROWERS,
+                    null,
+                    anything()
+                )
             ).thenReturn(null)
 
             o.borrowers.add(value)
@@ -697,7 +769,7 @@ describe("LibraryImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, LibraryConstants.LIBRARY__PARENT_BRANCH, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, LibraryConstants.LIBRARY__PARENT_BRANCH, null, anything())).thenReturn(null)
 
             o.branches.add(value)
 
@@ -714,7 +786,12 @@ describe("LibraryImpl", () => {
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
             when(
-                mockValue.eInverseAdd(o, ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__EMPLOYEES, anything())
+                mockValue.eInverseAdd(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__EMPLOYEES,
+                    null,
+                    anything()
+                )
             ).thenReturn(null)
 
             o.employees.add(value)
@@ -742,7 +819,12 @@ describe("LibraryImpl", () => {
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
             when(
-                mockValue.eInverseAdd(o, ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__STOCK, anything())
+                mockValue.eInverseAdd(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__STOCK,
+                    null,
+                    anything()
+                )
             ).thenReturn(null)
 
             o.stock.add(value)
@@ -760,7 +842,12 @@ describe("LibraryImpl", () => {
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
             when(
-                mockValue.eInverseAdd(o, ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__WRITERS, anything())
+                mockValue.eInverseAdd(
+                    o,
+                    ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.LIBRARY__WRITERS,
+                    null,
+                    anything()
+                )
             ).thenReturn(null)
 
             o.writers.add(value)

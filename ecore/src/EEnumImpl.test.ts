@@ -73,7 +73,7 @@ describe("EEnumImpl", () => {
             const l = new ImmutableEList<EEnumLiteral>([value])
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EcoreConstants.EENUM_LITERAL__EENUM, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EcoreConstants.EENUM_LITERAL__EENUM, null, anything())).thenReturn(null)
 
             // set list with new contents
             o.eSetFromID(EcoreConstants.EENUM__ELITERALS, l)
@@ -82,7 +82,7 @@ describe("EEnumImpl", () => {
             expect(o.getELiterals().get(0)).toBe(value)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            verify(mockValue.eInverseAdd(o, EcoreConstants.EENUM_LITERAL__EENUM, anything())).once()
+            verify(mockValue.eInverseAdd(o, EcoreConstants.EENUM_LITERAL__EENUM, null, anything())).once()
         }
     })
 
@@ -144,7 +144,7 @@ describe("EEnumImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, EcoreConstants.EENUM_LITERAL__EENUM, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, EcoreConstants.EENUM_LITERAL__EENUM, null, anything())).thenReturn(null)
 
             o.getELiterals().add(value)
 

@@ -152,14 +152,16 @@ export class BookImpl extends CirculatingItemImpl implements Book {
             if (ecore.isEObjectInternal(oldAuthor)) {
                 notifications = oldAuthor.eInverseRemove(
                     this,
-                    oldAuthor.eClass().getFeatureID(getLibraryPackage().getWriter_Books()),
+                    LibraryConstants.WRITER__BOOKS,
+                    getLibraryPackage().getWriter(),
                     notifications
                 )
             }
             if (ecore.isEObjectInternal(newAuthor)) {
                 notifications = newAuthor.eInverseAdd(
                     this,
-                    newAuthor.eClass().getFeatureID(getLibraryPackage().getWriter_Books()),
+                    LibraryConstants.WRITER__BOOKS,
+                    getLibraryPackage().getWriter(),
                     notifications
                 )
             }
@@ -453,7 +455,8 @@ export class BookImpl extends CirculatingItemImpl implements Book {
                 if (ecore.isEObjectInternal(author)) {
                     msgs = author.eInverseRemove(
                         this,
-                        author.eClass().getFeatureID(getLibraryPackage().getWriter_Books()),
+                        LibraryConstants.WRITER__BOOKS,
+                        getLibraryPackage().getWriter(),
                         msgs
                     )
                 }

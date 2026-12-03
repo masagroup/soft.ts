@@ -51,7 +51,7 @@ describe("GroupImpl", () => {
             when(mockValue.eIsProxy()).thenReturn(false)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, TournamentConstants.TEAM__GROUP, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, TournamentConstants.TEAM__GROUP, null, anything())).thenReturn(null)
 
             // set list with new contents
             o.eSetFromID(TournamentConstants.GROUP__TEAMS, l)
@@ -60,7 +60,7 @@ describe("GroupImpl", () => {
             expect(o.getTeams().get(0)).toBe(value)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            verify(mockValue.eInverseAdd(o, TournamentConstants.TEAM__GROUP, anything())).once()
+            verify(mockValue.eInverseAdd(o, TournamentConstants.TEAM__GROUP, null, anything())).once()
         }
     })
 
@@ -114,7 +114,7 @@ describe("GroupImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, TournamentConstants.TEAM__GROUP, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, TournamentConstants.TEAM__GROUP, null, anything())).thenReturn(null)
 
             o.getTeams().add(value)
 

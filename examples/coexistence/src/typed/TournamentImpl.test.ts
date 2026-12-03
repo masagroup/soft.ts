@@ -93,6 +93,7 @@ describe("TournamentImpl", () => {
         mockValue.eInverseAdd(
           o,
           ecore.EOPPOSITE_FEATURE_BASE - TournamentConstants.TOURNAMENT__GROUPS,
+          null,
           anything(),
         ),
       ).thenReturn(null);
@@ -108,6 +109,7 @@ describe("TournamentImpl", () => {
         mockValue.eInverseAdd(
           o,
           ecore.EOPPOSITE_FEATURE_BASE - TournamentConstants.TOURNAMENT__GROUPS,
+          null,
           anything(),
         ),
       ).once();
@@ -125,6 +127,7 @@ describe("TournamentImpl", () => {
           o,
           ecore.EOPPOSITE_FEATURE_BASE -
             TournamentConstants.TOURNAMENT__MATCHES,
+          null,
           anything(),
         ),
       ).thenReturn(null);
@@ -141,6 +144,7 @@ describe("TournamentImpl", () => {
           o,
           ecore.EOPPOSITE_FEATURE_BASE -
             TournamentConstants.TOURNAMENT__MATCHES,
+          null,
           anything(),
         ),
       ).once();
@@ -157,6 +161,7 @@ describe("TournamentImpl", () => {
         mockValue.eInverseAdd(
           o,
           ecore.EOPPOSITE_FEATURE_BASE - TournamentConstants.TOURNAMENT__TEAMS,
+          null,
           anything(),
         ),
       ).thenReturn(null);
@@ -172,6 +177,7 @@ describe("TournamentImpl", () => {
         mockValue.eInverseAdd(
           o,
           ecore.EOPPOSITE_FEATURE_BASE - TournamentConstants.TOURNAMENT__TEAMS,
+          null,
           anything(),
         ),
       ).once();
@@ -233,6 +239,7 @@ describe("TournamentImpl", () => {
         mockValue.eInverseAdd(
           o,
           ecore.EOPPOSITE_FEATURE_BASE - TournamentConstants.TOURNAMENT__GROUPS,
+          null,
           anything(),
         ),
       ).thenReturn(null);
@@ -260,6 +267,7 @@ describe("TournamentImpl", () => {
           o,
           ecore.EOPPOSITE_FEATURE_BASE -
             TournamentConstants.TOURNAMENT__MATCHES,
+          null,
           anything(),
         ),
       ).thenReturn(null);
@@ -286,6 +294,7 @@ describe("TournamentImpl", () => {
         mockValue.eInverseAdd(
           o,
           ecore.EOPPOSITE_FEATURE_BASE - TournamentConstants.TOURNAMENT__TEAMS,
+          null,
           anything(),
         ),
       ).thenReturn(null);

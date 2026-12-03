@@ -64,7 +64,7 @@ describe("WriterImpl", () => {
             when(mockValue.eIsProxy()).thenReturn(false)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, LibraryConstants.BOOK__AUTHOR, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, LibraryConstants.BOOK__AUTHOR, null, anything())).thenReturn(null)
 
             // set list with new contents
             o.eSetFromID(LibraryConstants.WRITER__BOOKS, l)
@@ -73,7 +73,7 @@ describe("WriterImpl", () => {
             expect(o.books.get(0)).toBe(value)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            verify(mockValue.eInverseAdd(o, LibraryConstants.BOOK__AUTHOR, anything())).once()
+            verify(mockValue.eInverseAdd(o, LibraryConstants.BOOK__AUTHOR, null, anything())).once()
         }
 
         expect(() => o.eSetFromID(LibraryConstants.WRITER__NAME, null)).toThrow(Error)
@@ -133,7 +133,7 @@ describe("WriterImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(null!)
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, LibraryConstants.BOOK__AUTHOR, anything())).thenReturn(null)
+            when(mockValue.eInverseAdd(o, LibraryConstants.BOOK__AUTHOR, null, anything())).thenReturn(null)
 
             o.books.add(value)
 

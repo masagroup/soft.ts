@@ -19,7 +19,8 @@ import {
     EcoreConstants,
     EcoreFactory,
     EcorePackage,
-    getEcoreFactory
+    getEcoreFactory,
+    setEcorePackageReady
 } from "./internal.js"
 
 export class EcorePackageImpl extends EPackageExt implements EcorePackage {
@@ -83,6 +84,7 @@ export class EcorePackageImpl extends EPackageExt implements EcorePackage {
         if (!this._instance) {
             this._instance = new EcorePackageImpl()
             this._instance.initialize(getEcoreFactory(), getEcoreFactory())
+            setEcorePackageReady()
         }
         return this._instance
     }

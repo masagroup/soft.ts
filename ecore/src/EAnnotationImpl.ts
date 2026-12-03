@@ -23,8 +23,10 @@ import {
     ENotifyingList,
     EObject,
     EcoreConstants,
+    EcoreUtils,
     EventType,
     Notification,
+    ecoreClassWhenBuilt,
     getEcorePackage,
     isEObjectInternal,
     isEObjectList
@@ -92,12 +94,20 @@ export class EAnnotationImpl extends EModelElementExt implements EAnnotation {
             newEModelElement != this.eInternalContainer() ||
             (newEModelElement != null && this.eContainerFeatureID() != EcoreConstants.EANNOTATION__EMODEL_ELEMENT)
         ) {
+            if (EcoreUtils.isAncestor(this, newEModelElement)) {
+                throw new Error("Recursive containment not allowed")
+            }
             let notifications: ENotificationChain | null = null
             if (this.eInternalContainer() != null) {
                 notifications = this.eBasicRemoveFromContainer(notifications)
             }
             if (isEObjectInternal(newEModelElement)) {
-                notifications = newEModelElement.eInverseAdd(this, EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS, notifications)
+                notifications = newEModelElement.eInverseAdd(
+                    this,
+                    EcoreConstants.EMODEL_ELEMENT__EANNOTATIONS,
+                    ecoreClassWhenBuilt(() => getEcorePackage().getEModelElement()),
+                    notifications
+                )
             }
             notifications = this.basicSetEModelElement(newEModelElement, notifications)
             if (notifications != null) {

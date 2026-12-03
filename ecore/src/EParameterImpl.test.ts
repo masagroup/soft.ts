@@ -74,7 +74,9 @@ describe("EParameterImpl", () => {
             when(mockOther.eResource()).thenReturn(null)
             when(mockOther.eIsProxy()).thenReturn(false)
             when(mockValue.eResource()).thenReturn(null)
-            when(mockValue.eInverseRemove(o, EcoreConstants.EOPERATION__EPARAMETERS, null)).thenReturn(null)
+            when(mockValue.eInverseRemove(o, EcoreConstants.EOPERATION__EPARAMETERS, getEcorePackage().getEOperation(), null)).thenReturn(
+                null
+            )
             o.eBasicInverseAdd(other, EcoreConstants.EPARAMETER__EOPERATION, null)
             expect(o.getEOperation()).toBe(other)
         }

@@ -210,7 +210,7 @@ describe("EEnumLiteralImpl", () => {
             when(mockOther.eResource()).thenReturn(null)
             when(mockOther.eIsProxy()).thenReturn(false)
             when(mockValue.eResource()).thenReturn(null)
-            when(mockValue.eInverseRemove(o, EcoreConstants.EENUM__ELITERALS, null)).thenReturn(null)
+            when(mockValue.eInverseRemove(o, EcoreConstants.EENUM__ELITERALS, getEcorePackage().getEEnum(), null)).thenReturn(null)
             o.eBasicInverseAdd(other, EcoreConstants.EENUM_LITERAL__EENUM, null)
             expect(o.getEEnum()).toBe(other)
         }

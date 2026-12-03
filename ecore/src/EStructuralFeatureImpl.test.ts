@@ -395,7 +395,9 @@ describe("EStructuralFeatureImpl", () => {
             when(mockOther.eResource()).thenReturn(null)
             when(mockOther.eIsProxy()).thenReturn(false)
             when(mockValue.eResource()).thenReturn(null)
-            when(mockValue.eInverseRemove(o, EcoreConstants.ECLASS__ESTRUCTURAL_FEATURES, null)).thenReturn(null)
+            when(mockValue.eInverseRemove(o, EcoreConstants.ECLASS__ESTRUCTURAL_FEATURES, getEcorePackage().getEClass(), null)).thenReturn(
+                null
+            )
             o.eBasicInverseAdd(other, EcoreConstants.ESTRUCTURAL_FEATURE__ECONTAINING_CLASS, null)
             expect(o.getEContainingClass()).toBe(other)
         }

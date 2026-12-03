@@ -75,7 +75,9 @@ describe("AnchorImpl", () => {
         const value = instance(mockValue)
         when(mockValue.eClass()).thenReturn(getInheritancePackage().getLinkable())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseAdd(o, InheritanceConstants.LINKABLE__LINK, null)).thenReturn(null)
+        when(
+            mockValue.eInverseAdd(o, InheritanceConstants.LINKABLE__LINK, getInheritancePackage().getLinkable(), null)
+        ).thenReturn(null)
         o.setLinked(value)
         verify(mockAdapter.notifyChanged(anything())).once()
         {
@@ -94,8 +96,17 @@ describe("AnchorImpl", () => {
         when(mockOther.eStaticClass()).thenReturn(null!)
         when(mockValue.eClass()).thenReturn(getInheritancePackage().getLinkable())
         when(mockValue.eStaticClass()).thenReturn(null!)
-        when(mockValue.eInverseRemove(o, InheritanceConstants.LINKABLE__LINK, null)).thenReturn(null)
-        when(mockOther.eInverseAdd(o, InheritanceConstants.LINKABLE__LINK, null)).thenReturn(null)
+        when(
+            mockValue.eInverseRemove(
+                o,
+                InheritanceConstants.LINKABLE__LINK,
+                getInheritancePackage().getLinkable(),
+                null
+            )
+        ).thenReturn(null)
+        when(
+            mockOther.eInverseAdd(o, InheritanceConstants.LINKABLE__LINK, getInheritancePackage().getLinkable(), null)
+        ).thenReturn(null)
         o.setLinked(other)
         verify(mockAdapter.notifyChanged(anything())).once()
         {
@@ -182,10 +193,24 @@ describe("AnchorImpl", () => {
             const value = instance(mockValue)
             when(mockValue.eClass()).thenReturn(getInheritancePackage().getLinkable())
             when(mockValue.eStaticClass()).thenReturn(null!)
-            when(mockValue.eInverseAdd(o, InheritanceConstants.LINKABLE__LINK, null)).thenReturn(null)
+            when(
+                mockValue.eInverseAdd(
+                    o,
+                    InheritanceConstants.LINKABLE__LINK,
+                    getInheritancePackage().getLinkable(),
+                    null
+                )
+            ).thenReturn(null)
             o.eSetFromID(InheritanceConstants.ANCHOR__LINKED, value)
             expect(o.eGetFromID(InheritanceConstants.ANCHOR__LINKED, false)).toBe(value)
-            verify(mockValue.eInverseAdd(o, InheritanceConstants.LINKABLE__LINK, null)).once()
+            verify(
+                mockValue.eInverseAdd(
+                    o,
+                    InheritanceConstants.LINKABLE__LINK,
+                    getInheritancePackage().getLinkable(),
+                    null
+                )
+            ).once()
         }
     })
 
@@ -227,7 +252,14 @@ describe("AnchorImpl", () => {
             const other = instance(mockOther)
             when(mockOther.eIsProxy()).thenReturn(false)
             when(mockValue.eClass()).thenReturn(getInheritancePackage().getLinkable())
-            when(mockValue.eInverseRemove(o, InheritanceConstants.LINKABLE__LINK, null)).thenReturn(null)
+            when(
+                mockValue.eInverseRemove(
+                    o,
+                    InheritanceConstants.LINKABLE__LINK,
+                    getInheritancePackage().getLinkable(),
+                    null
+                )
+            ).thenReturn(null)
             o.eBasicInverseAdd(other, InheritanceConstants.ANCHOR__LINKED, null)
             expect(o.getLinked()).toBe(other)
         }

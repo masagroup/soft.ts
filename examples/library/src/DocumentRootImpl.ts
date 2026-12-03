@@ -76,6 +76,7 @@ export class DocumentRootImpl extends ecore.EObjectImpl implements DocumentRoot 
                 notifications = oldLibrary.eInverseRemove(
                     this,
                     ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.DOCUMENT_ROOT__LIBRARY,
+                    null,
                     notifications
                 )
             }
@@ -83,6 +84,7 @@ export class DocumentRootImpl extends ecore.EObjectImpl implements DocumentRoot 
                 notifications = newLibrary.eInverseAdd(
                     this,
                     ecore.EOPPOSITE_FEATURE_BASE - LibraryConstants.DOCUMENT_ROOT__LIBRARY,
+                    null,
                     notifications
                 )
             }

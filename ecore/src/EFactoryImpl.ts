@@ -19,8 +19,10 @@ import {
     EObject,
     EPackage,
     EcoreConstants,
+    EcoreUtils,
     EventType,
     Notification,
+    ecoreClassWhenBuilt,
     getEcorePackage,
     isEObjectInternal
 } from "./internal.js"
@@ -48,12 +50,20 @@ export class EFactoryImpl extends EModelElementExt implements EFactory {
             newEPackage != this.eInternalContainer() ||
             (newEPackage != null && this.eContainerFeatureID() != EcoreConstants.EFACTORY__EPACKAGE)
         ) {
+            if (EcoreUtils.isAncestor(this, newEPackage)) {
+                throw new Error("Recursive containment not allowed")
+            }
             let notifications: ENotificationChain | null = null
             if (this.eInternalContainer() != null) {
                 notifications = this.eBasicRemoveFromContainer(notifications)
             }
             if (isEObjectInternal(newEPackage)) {
-                notifications = newEPackage.eInverseAdd(this, EcoreConstants.EPACKAGE__EFACTORY_INSTANCE, notifications)
+                notifications = newEPackage.eInverseAdd(
+                    this,
+                    EcoreConstants.EPACKAGE__EFACTORY_INSTANCE,
+                    ecoreClassWhenBuilt(() => getEcorePackage().getEPackage()),
+                    notifications
+                )
             }
             notifications = this.basicSetEPackage(newEPackage, notifications)
             if (notifications != null) {
