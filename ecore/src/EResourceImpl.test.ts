@@ -8,6 +8,9 @@ import {
     EObjectInternal,
     EResourceImpl,
     EResourceListener,
+    EResourceSetImpl,
+    EURIConverterImpl,
+    EURIHandler,
     getEcoreFactory,
     getEcorePackage,
     isEResource,
@@ -85,5 +88,60 @@ describe("EResourceImpl", () => {
         r.eContents().add(root)
         expect(r.eContents().size()).toBe(1)
         expect(root.eResource()).toBe(r)
+    })
+
+    // a resource whose reader cannot be created, or that no codec decodes, is loaded with the error,
+    // as EMF ResourceImpl.load which sets it loaded before rethrowing: it stayed not loaded, and each
+    // lookup of the resource, each proxy resolution, read the document again (soft.go audit D05)
+    test.each([false, true])("loadFailedIsLoaded async=%s", async (async) => {
+        let readers = 0
+        const handler: EURIHandler = {
+            canHandle: () => true,
+            createReadStream: async () => {
+                readers++
+                throw new Error("no such file")
+            },
+            createWriteStream: async () => null,
+            readSync: () => {
+                readers++
+                throw new Error("no such file")
+            },
+            writeSync: () => {}
+        }
+        const converter = new EURIConverterImpl()
+        converter.getURIHandlers().add(handler)
+        const rs = new EResourceSetImpl()
+        rs.setURIConverter(converter)
+        const uri = new URI("missing.xml#//@a.0")
+        for (let i = 0; i < 10; i++) {
+            try {
+                expect(async ? await rs.getEObjectAsync(uri, true) : rs.getEObject(uri, true)).toBeNull()
+            } catch (e) {
+                expect(i).toBe(0)
+            }
+        }
+        expect(readers).toBe(1)
+        expect(rs.getResources().size()).toBe(1)
+        const r = rs.getResources().get(0)
+        expect(r.isLoaded()).toBe(true)
+        expect(r.isLoading()).toBe(false)
+        expect(r.getErrors().size()).toBe(1)
+        expect(r.getErrors().get(0).message).toBe("Unable to create reader for 'missing.xml' :no such file")
+
+        // a caller retries with unload then load
+        r.unload()
+        await expect(async ? r.load() : Promise.resolve().then(() => r.loadSync())).rejects.toThrow("no such file")
+        expect(readers).toBe(2)
+    })
+
+    test("loadNoCodecIsLoaded", () => {
+        const r = new EResourceImpl()
+        r.setURI(new URI("model.nocodec"))
+        expect(() => r.loadFromString("")).toThrow(/Unable to find codec/)
+        expect(r.isLoaded()).toBe(true)
+        expect(r.getErrors().size()).toBe(1)
+        // not loaded again
+        r.loadFromString("")
+        expect(r.getErrors().size()).toBe(1)
     })
 })

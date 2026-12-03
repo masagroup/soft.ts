@@ -317,7 +317,13 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
             const uriConverter = this.getURIConverter()
             // a resource without uri has nothing to load from (soft.go)
             if (uriConverter && this._uri) {
-                const s = await uriConverter.createReadStream(this._uri)
+                let s: ReadableStreamLike<BufferLike> | null
+                try {
+                    s = await uriConverter.createReadStream(this._uri)
+                } catch (err) {
+                    this.readerFailed(err)
+                    throw err
+                }
                 if (s) {
                     await this.doLoadFromStream(s, options)
                 }
@@ -340,9 +346,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
                 if (!codec) {
                     const uri = this._uri?.toString() ?? ""
                     const msg = `Unable to find decoder for ':${uri}'`
-                    const errors = this.getErrors()
-                    errors.clear()
-                    errors.add(new EDiagnosticImpl(msg, uri, 0, 0))
+                    this.loadFailed(msg)
                     throw new Error(msg)
                 }
 
@@ -351,9 +355,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
                 if (!decoder) {
                     const uri = this._uri?.toString() ?? ""
                     const msg = `Unable to find codec for ':${uri}'`
-                    const errors = this.getErrors()
-                    errors.clear()
-                    errors.add(new EDiagnosticImpl(msg, uri, 0, 0))
+                    this.loadFailed(msg)
                     throw new Error(msg)
                 }
 
@@ -379,7 +381,13 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
             const uriConverter = this.getURIConverter()
             // a resource without uri has nothing to load from (soft.go)
             if (uriConverter && this._uri) {
-                const buffer = uriConverter.readSync(this._uri)
+                let buffer: BufferLike | null
+                try {
+                    buffer = uriConverter.readSync(this._uri)
+                } catch (err) {
+                    this.readerFailed(err)
+                    throw err
+                }
                 if (buffer) {
                     this.loadFromBuffer(buffer, options)
                 }
@@ -396,9 +404,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
             if (!codec) {
                 const uri = this._uri?.toString() ?? ""
                 const msg = `Unable to find codec for ':${uri}'`
-                const errors = this.getErrors()
-                errors.clear()
-                errors.add(new EDiagnosticImpl(msg, uri, 0, 0))
+                this.loadFailed(msg)
                 throw new Error(msg)
             }
 
@@ -407,9 +413,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
             if (!decoder) {
                 const uri = this._uri?.toString() ?? ""
                 const msg = `Unable to find decoder for ':${uri}'`
-                const errors = this.getErrors()
-                errors.clear()
-                errors.add(new EDiagnosticImpl(msg, uri, 0, 0))
+                this.loadFailed(msg)
                 throw new Error(msg)
             }
 
@@ -425,6 +429,27 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
             } finally {
                 this.setLoading(false)
             }
+        }
+    }
+
+    // readerFailed makes the resource loaded with the failure to create its reader as its error
+    private readerFailed(err: unknown): void {
+        const message = err instanceof Error ? err.message : String(err)
+        this.loadFailed(`Unable to create reader for '${this._uri?.toString() ?? ""}' :${message}`)
+    }
+
+    // loadFailed makes the resource loaded, with message as its only error, as EMF ResourceImpl.load
+    // does when the input stream cannot be created, before it rethrows: the load is attempted once,
+    // it was attempted again at each lookup of the resource in its set, each proxy resolution
+    // (soft.go audit D05). A caller that wants to retry calls unload then load.
+    private loadFailed(message: string): void {
+        const n = this.basicSetLoaded(true, null)
+        this._warnings?.clear()
+        const errors = this.getErrors()
+        errors.clear()
+        errors.add(new EDiagnosticImpl(message, this._uri?.toString() ?? "", 0, 0))
+        if (n) {
+            n.dispatch()
         }
     }
 
