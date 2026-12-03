@@ -167,6 +167,11 @@ export class XMLEncoder implements EEncoder {
         if (!this._extendedMetaData) {
             this._extendedMetaData = new ExtendedMetaData()
         }
+        // a character no XML document can hold is an error of the save, as EMF's XMLSaveImpl.Escape
+        // throws it: written as is, it made the document unreadable
+        this._str.onInvalidCharacter = (message: string) => {
+            this.error(new EDiagnosticImpl(message, this._resource?.getURI()?.toString() ?? "", 0, 0))
+        }
     }
 
     // setExtendedMetaData sets the ExtendedMetaData of the names and kinds of the features, none (null)
