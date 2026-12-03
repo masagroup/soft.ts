@@ -463,13 +463,18 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
         if (!uriConverter) throw new Error(`Unable to find converter for ':${this._uri}'`)
         // a resource without uri has nowhere to save to (soft.go)
         if (!this._uri) return
+        // the encoder before the stream: a resource no codec can encode leaves the file as it was
+        const encoder = this.newEncoder(options)
         const s = await uriConverter.createWriteStream(this._uri)
         if (s) {
+            // a failed encoding aborts the stream: the file handler then leaves the file as it was
             try {
-                await this.doSaveToStream(s, options)
-            } finally {
-                await s.close()
+                await encoder.encodeAsync(this, s)
+            } catch (err) {
+                await s.abort(err).catch(() => {})
+                throw err
             }
+            await s.close()
         }
     }
 
@@ -478,7 +483,12 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
     }
 
     protected async doSaveToStream(stream: WritableStream, options?: Map<string, any>): Promise<void> {
-        // find codec
+        await this.newEncoder(options).encodeAsync(this, stream)
+    }
+
+    // the encoder of the codec of the uri of the resource; with none, the error is the error of the
+    // resource and is thrown
+    private newEncoder(options?: Map<string, any>): EEncoder {
         const codecs = this.getCodecRegistry()
         const codec = codecs.getCodec(this._uri)
         if (!codec) {
@@ -489,7 +499,6 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
             errors.add(new EDiagnosticImpl(msg, uri, 0, 0))
             throw new Error(msg)
         }
-        // find encoder
         const encoder = codec.newEncoder(this, options)
         if (!encoder) {
             const uri = this._uri?.toString() ?? ""
@@ -499,8 +508,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
             errors.add(new EDiagnosticImpl(msg, uri, 0, 0))
             throw new Error(msg)
         }
-        // encode resource
-        await encoder.encodeAsync(this, stream)
+        return encoder
     }
 
     saveSync(options?: Map<string, any>) {
@@ -521,28 +529,7 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
     }
 
     saveToBuffer(options?: Map<string, any>): Uint8Array | null {
-        const codecs = this.getCodecRegistry()
-        const codec = codecs.getCodec(this._uri)
-        if (!codec) {
-            const uri = this._uri?.toString() ?? ""
-            const msg = `Unable to find codec for ':${uri}'`
-            const errors = this.getErrors()
-            errors.clear()
-            errors.add(new EDiagnosticImpl(msg, uri, 0, 0))
-            throw new Error(msg)
-        }
-
-        const encoder = codec.newEncoder(this, options)
-        if (!encoder) {
-            const uri = this._uri?.toString() ?? ""
-            const msg = `Unable to find encoder for ':${uri}'`
-            const errors = this.getErrors()
-            errors.clear()
-            errors.add(new EDiagnosticImpl(msg, uri, 0, 0))
-            throw new Error(msg)
-        }
-
-        return this.doSaveToBytes(encoder)
+        return this.doSaveToBytes(this.newEncoder(options))
     }
 
     protected doSaveToBytes(encoder: EEncoder): Uint8Array | null {
