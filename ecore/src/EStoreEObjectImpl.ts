@@ -71,8 +71,21 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
         return this._store
     }
 
+    // setEStore sets the store of the object, and of the lists it holds: a list read before the
+    // object was added to a store wrote to no store, and its elements were lost (soft.go audit E03).
+    // The maps are kept in memory (eCreateMap).
     setEStore(store: EStore | null): void {
+        if (this._store === store) {
+            return
+        }
         this._store = store
+        if (store) {
+            for (const v of this._cachedValues.values()) {
+                if (v instanceof EStoreList) {
+                    v.setEStore(store)
+                }
+            }
+        }
     }
 
     setCache(cache: boolean): void {

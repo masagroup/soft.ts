@@ -366,6 +366,21 @@ describe("EStoreEObjectImpl", () => {
         expect(store.toArray(o, m.tags)).toEqual(["c"])
     })
 
+    // a list read before the object is added to a store writes to the store: setEStore did not
+    // bind it, and its elements were lost (soft.go audit E03)
+    test.each([true, false])("listBoundToStore cache=%s", (cache) => {
+        const m = createModel()
+        const o = newObject(m.parent, null)
+        o.setCache(cache)
+        const tags = o.eGet(m.tags) as EList<string>
+        const store = new MemoryStore()
+        o.setEStore(store)
+        expect((tags as EStoreList<string>).getEStore()).toBe(store)
+        tags.add("after")
+        expect(store.toArray(o, m.tags)).toEqual(["after"])
+        expect(tags.toArray()).toEqual(["after"])
+    })
+
     test("containment", () => {
         const m = createModel()
         const store = new MemoryStore()
