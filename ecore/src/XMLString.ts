@@ -20,6 +20,31 @@ function escapeXML(str: string, isAttribute: boolean = false): string {
     return res
 }
 
+// isXMLCharacter reports whether the UTF-16 code unit c, the code unit after it being next, starts a
+// character of the Char production of XML 1.0: not a control character other than tab, line feed and
+// carriage return, not U+FFFE or U+FFFF, and not a surrogate that is not part of a pair
+function isXMLCharacter(c: number, next: number): boolean {
+    if (c >= 0x20 && c <= 0xd7ff) return true
+    if (c == 0x09 || c == 0x0a || c == 0x0d) return true
+    if (c >= 0xe000 && c <= 0xfffd) return true
+    return c >= 0xd800 && c <= 0xdbff && next >= 0xdc00 && next <= 0xdfff
+}
+
+// invalidXMLCharacter returns a message telling the first character of str that no XML document can
+// hold, as EMF's XMLSaveImpl.Escape reports it, or "" when str can be written
+export function invalidXMLCharacter(str: string): string {
+    for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i)
+        if (c >= 0x20 && c <= 0xd7ff) continue
+        const next = i + 1 < str.length ? str.charCodeAt(i + 1) : 0
+        if (!isXMLCharacter(c, next)) {
+            return `An invalid XML character (Unicode: 0x${c.toString(16).toUpperCase()}) was found`
+        }
+        if (c >= 0xd800 && c <= 0xdbff) i++
+    }
+    return ""
+}
+
 class XMLStringSegment {
     buffer: string = ""
     lineWidth: number = 0
@@ -36,6 +61,9 @@ export class XMLString {
     lastElementIsStart: boolean = false
     lastElementHasText: boolean = false
     elementNames: string[] = []
+    // called with a message for a value holding a character no XML document can hold: written as
+    // is, it would make the document unreadable
+    onInvalidCharacter: ((message: string) => void) | null = null
 
     constructor() {
         this.currentSegment = new XMLStringSegment()
@@ -155,7 +183,18 @@ export class XMLString {
     }
 
     addAttributeContent(content: string) {
-        this.add(escapeXML(content, true))
+        this.add(this.escape(content, true))
+    }
+
+    private escape(content: string, isAttribute: boolean): string {
+        if (this.onInvalidCharacter && content) {
+            const message = invalidXMLCharacter(content)
+            if (message) {
+                const where = isAttribute ? "attribute value" : "element content"
+                this.onInvalidCharacter(`${message} in the ${where}: ${JSON.stringify(content)}`)
+            }
+        }
+        return escapeXML(content, isAttribute)
     }
 
     endAttribute() {
@@ -192,7 +231,7 @@ export class XMLString {
         this.add("<")
         this.add(name)
         this.add(">")
-        this.add(escapeXML(content, false))
+        this.add(this.escape(content, false))
         this.add("</")
         this.depth--
         this.add(name)
@@ -208,7 +247,7 @@ export class XMLString {
             this.add(">")
             this.lastElementIsStart = false
         }
-        this.add(escapeXML(content, false))
+        this.add(this.escape(content, false))
         this.lastElementHasText = true
     }
 

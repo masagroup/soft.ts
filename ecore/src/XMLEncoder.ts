@@ -101,6 +101,9 @@ interface SchemaLocation {
 export class XMLEncoder implements EEncoder {
     protected _resource: EResource
     protected _str: XMLString = new XMLString()
+    // the object encodeObject encodes when it is in no resource: the references to its tree are
+    // written as if it were the root of the resource
+    private _topObject: EObject | null = null
     private _packages: Map<string, string> = new Map<string, string>()
     private _uriToPrefixes: Map<string, string[]> = new Map<string, string[]>()
     private _prefixesToURI: Map<string, string> = new Map<string, string>()
@@ -166,6 +169,11 @@ export class XMLEncoder implements EEncoder {
         }
         if (!this._extendedMetaData) {
             this._extendedMetaData = new ExtendedMetaData()
+        }
+        // a character no XML document can hold is an error of the save, as EMF's XMLSaveImpl.Escape
+        // throws it: written as is, it made the document unreadable
+        this._str.onInvalidCharacter = (message: string) => {
+            this.error(new EDiagnosticImpl(message, this._resource?.getURI()?.toString() ?? "", 0, 0))
         }
     }
 
@@ -237,7 +245,17 @@ export class XMLEncoder implements EEncoder {
         // the errors the resource already has, as the ones of its loading, are not the ones of this encoding
         const errors = this._resource.getErrors()
         const errorCount = errors.size()
-        this.encodeTopObject(contents.get(0))
+        const topObjectsElement = this.topObjectsElement()
+        if (contents.size() > 1 && topObjectsElement != "") {
+            this.encodeTopObjects(topObjectsElement, contents)
+        } else {
+            if (contents.size() > 1) {
+                const uri = this._resource.getURI()?.toString() ?? ""
+                const message = `The resource has ${contents.size()} root objects: an XML document holds the first one only`
+                this._resource.getWarnings().add(new EDiagnosticImpl(message, uri, 0, 0))
+            }
+            this.encodeTopObject(contents.get(0))
+        }
         const bytes = errors.size() == errorCount ? this.toBytes() : null
 
         if (errors.size() == errorCount) {
@@ -255,6 +273,7 @@ export class XMLEncoder implements EEncoder {
                 error = diagnostic
             }
         }
+        this._topObject = eObject.eResource() ? null : eObject
         this.encodeTopObject(eObject)
         const bytes = error ? null : this.toBytes()
         if (error) {
@@ -293,6 +312,27 @@ export class XMLEncoder implements EEncoder {
         } else {
             return Promise.reject(r.error)
         }
+    }
+
+    // topObjectsElement is the name of the element that holds the roots of a resource with several
+    // roots (xmi:XMI, as EMF's XMISaveImpl.writeTopObjects). Without one, the document holds the first
+    // root only, as EMF's XMLSaveImpl writes it, and the resource gets a warning.
+    protected topObjectsElement(): string {
+        return ""
+    }
+
+    // encodeTopObjects writes every root of contents in the element name, as EMF's
+    // XMISaveImpl.writeTopObjects: the namespaces are declared on that element
+    private encodeTopObjects(name: string, contents: EList<EObject>) {
+        this.saveHeader()
+        this._rootPackage = contents.get(0).eClass().getEPackage()
+        this._str.startElement(name)
+        for (const eObject of contents) {
+            this.saveTopObject(eObject)
+        }
+        this._str.endElement()
+        this._str.resetToFirstElementMark()
+        this.saveNamespaces()
     }
 
     private encodeTopObject(eObject: EObject) {
@@ -993,8 +1033,37 @@ export class XMLEncoder implements EEncoder {
         return uri ? uri.withFragment(fragment) : new URI({ fragment: fragment })
     }
 
+    // getIDRef returns the reference to eObject, an object of the document: its fragment in the
+    // resource, or in the tree of the top object encodeObject encodes when that one is in no resource
+    // (the resource gives "/-1" to an object it does not contain, which could not be read back). An
+    // object in no resource and out of that tree keeps "/-1", as EMF's XMLHelperImpl.getIDREF writes it.
     private getIDRef(eObject: EObject): string {
-        return this._resource ? "#" + this._resource.getURIFragment(eObject) : ""
+        if (!this._resource) return ""
+        const fragment = this._resource.getURIFragment(eObject)
+        if (fragment == "/-1") {
+            const topFragment = this.getTopObjectFragment(eObject)
+            if (topFragment != null) return "#" + topFragment
+        }
+        return "#" + fragment
+    }
+
+    // getTopObjectFragment returns the fragment of eObject in the tree of the top object, as the
+    // resource would give it if the top object were its first root, null when eObject is out of that
+    // tree
+    private getTopObjectFragment(eObject: EObject): string | null {
+        if (!this._topObject) return null
+        const segments: string[] = []
+        for (let current: EObject = eObject; isEObjectInternal(current);) {
+            if (current == this._topObject) {
+                return "/" + ["", ...segments].join("/")
+            }
+            const container = current.eInternalContainer()
+            const feature = current.eContainingFeature()
+            if (!isEObjectInternal(container) || !feature) break
+            segments.unshift(container.eURIFragmentSegment(feature, current))
+            current = container
+        }
+        return null
     }
 
     private getClassQName(eClass: EClass): string {

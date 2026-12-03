@@ -41,6 +41,18 @@ export class XMIDecoder extends XMLDecoder {
         return xsiType
     }
 
+    // xmi:XMI holds the roots of a document with several roots, as EMF's XMIHandler reads it
+    protected isTopObjectsElement(uri: string, local: string): boolean {
+        if (uri != XMIConstants.xmiURI || local != XMIConstants.xmiTag) {
+            return false
+        }
+        const version = this.getAttributeValue(XMIConstants.xmiURI, XMIConstants.versionAttrib)
+        if (version && version.length > 0) {
+            this._xmiVersion = version
+        }
+        return true
+    }
+
     protected handleAttributes(object: EObject) {
         const version = this.getAttributeValue(XMIConstants.xmiURI, XMIConstants.versionAttrib)
         if (version && version.length > 0) {

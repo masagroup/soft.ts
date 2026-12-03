@@ -8,7 +8,7 @@
 // *****************************************************************************
 
 import { describe, expect, test } from "vitest"
-import { EClass, EcoreUtils, EList, EObject, EReference, getEcoreFactory, UNBOUNDED_MULTIPLICITY } from "./internal.js"
+import { EClass, EcoreUtils, EList, EObject, EReference, EResourceImpl, getEcoreFactory, UNBOUNDED_MULTIPLICITY } from "./internal.js"
 
 // a dynamic class Node with a containment children and its container parent
 function newNodeClass(): { eClass: EClass; children: EReference; parent: EReference } {
@@ -83,6 +83,37 @@ describe("recursive containment", () => {
         c.container = asEObject(d)
         expect(EcoreUtils.isAncestor(other, asEObject(c))).toBe(false)
         expect(EcoreUtils.isAncestor(asEObject(e), asEObject(c))).toBe(true)
+    })
+
+    // a containment cycle built through the containment lists, which EMF does not refuse either:
+    // eResource ends, as EMF's eInternalResource
+    test("eResource ends on a cycle", () => {
+        // a contains itself
+        const a = newNode()
+        ;(a.eGet(children) as EList<EObject>).add(a)
+        expect(a.eResource()).toBeNull()
+        // b and c contain each other, d is in c: the cycle does not go through d
+        const b = newNode()
+        const c = newNode()
+        const d = newNode()
+        ;(b.eGet(children) as EList<EObject>).add(c)
+        ;(c.eGet(children) as EList<EObject>).add(b)
+        ;(c.eGet(children) as EList<EObject>).add(d)
+        expect(b.eResource()).toBeNull()
+        expect(c.eResource()).toBeNull()
+        expect(d.eResource()).toBeNull()
+    })
+
+    // a resource is found through the containers, as before
+    test("eResource through the containers", () => {
+        const r = new EResourceImpl()
+        const a = newNode()
+        const b = newNode()
+        const c = newNode()
+        r.eContents().add(a)
+        ;(a.eGet(children) as EList<EObject>).add(b)
+        ;(b.eGet(children) as EList<EObject>).add(c)
+        expect(c.eResource()).toBe(r)
     })
 
     test("container set to another branch", () => {

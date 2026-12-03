@@ -165,15 +165,22 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
         return this.eInternalContainerFeatureID()
     }
 
+    // the resource the object is directly in, else the resource of its container. As EMF's
+    // BasicEObjectImpl.eInternalResource, the containers are walked in a loop that a containment
+    // cycle cannot make endless: the walk stops when it comes back to the object, and after 100,000
+    // containers it starts again from the last one, in case the object leads to a cycle it is not
+    // part of
     eResource(): EResource | null {
-        let resource = this.eInternalResource()
-        if (!resource) {
-            const container = this.eInternalContainer()
-            if (container) {
-                resource = container.eResource()
-            }
+        const resource = this.eInternalResource()
+        if (resource) return resource
+        let count = 0
+        for (let container = this.eInternalContainer(); container != null && container != this;) {
+            if (++count > 100000 || !isEObjectInternal(container)) return container.eResource()
+            const containerResource = container.eInternalResource()
+            if (containerResource) return containerResource
+            container = container.eInternalContainer()
         }
-        return resource
+        return null
     }
 
     eSetResource(newResource: EResource | null, n: ENotificationChain | null): ENotificationChain | null {
