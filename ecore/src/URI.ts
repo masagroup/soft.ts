@@ -306,6 +306,12 @@ export class URI {
         return new URI({ ...this.parts(), query: "" })
     }
 
+    // withFragment returns this uri with fragment as its fragment: an empty authority stays, as
+    // "file:///a.xml#f", which a uri built from the parts would lose ("file:/a.xml#f")
+    withFragment(fragment: string): URI {
+        return new URI({ ...this.parts(), fragment: fragment })
+    }
+
     private parts(): URIParts {
         return {
             scheme: this.scheme,

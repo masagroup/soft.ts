@@ -986,15 +986,8 @@ export class XMLEncoder implements EEncoder {
     private getResourceHRef(resource: EResource, object: EObject): URI {
         // the uri of the resource, the fragment alone for a resource without uri
         const uri = resource.getURI()
-        return new URI({
-            scheme: uri?.scheme,
-            user: uri?.user,
-            host: uri?.host,
-            port: uri?.port,
-            path: uri?.path,
-            query: uri?.query,
-            fragment: resource.getURIFragment(object)
-        })
+        const fragment = resource.getURIFragment(object)
+        return uri ? uri.withFragment(fragment) : new URI({ fragment: fragment })
     }
 
     private getIDRef(eObject: EObject): string {
