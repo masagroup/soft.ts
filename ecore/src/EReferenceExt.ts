@@ -7,7 +7,7 @@
 //
 // *****************************************************************************
 
-import { EClass, EReference, EReferenceImpl, EStructuralFeature, isEClass } from "./internal.js"
+import { EClass, EcoreConstants, EReference, EReferenceImpl, EStructuralFeature, isEClass } from "./internal.js"
 
 export function isEReference(s: any): s is EReference {
     return typeof s === "object" && s !== null && "getEReferenceType" in s
@@ -32,6 +32,14 @@ export function isProxy(feature: EStructuralFeature): boolean {
 export class EReferenceExt extends EReferenceImpl {
     constructor() {
         super()
+    }
+
+    // setContainment sets whether the reference is a containment and invalidates the caches of the
+    // containing class, as EMF EReferenceImpl.setContainment: the class kept the reference in its
+    // cross references (soft.go audit C04)
+    setContainment(newContainment: boolean): void {
+        super.setContainment(newContainment)
+        this.setClassModified(EcoreConstants.ECLASS__EREFERENCES)
     }
 
     isContainer(): boolean {
