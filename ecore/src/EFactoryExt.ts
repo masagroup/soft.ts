@@ -7,7 +7,7 @@
 //
 // *****************************************************************************
 
-import { DynamicEObjectImpl, EClass, EDataType, EFactoryImpl, EObject, EPackage, isEEnum } from "./internal.js"
+import { DataTypeConversions, DynamicEObjectImpl, EClass, EDataType, EFactoryImpl, EObject, EPackage, isEEnum } from "./internal.js"
 
 function getInstanceTypeName(eDataType: EDataType): string {
     const eAnnotation =
@@ -130,24 +130,8 @@ export class EFactoryExt extends EFactoryImpl {
             case "boolean":
             case "bool":
             case "java.lang.Boolean":
-                // the literals of go strconv.ParseBool
-                switch (literalValue) {
-                    case "1":
-                    case "t":
-                    case "T":
-                    case "TRUE":
-                    case "true":
-                    case "True":
-                        return true
-                    case "0":
-                    case "f":
-                    case "F":
-                    case "FALSE":
-                    case "false":
-                    case "False":
-                        return false
-                }
-                throw invalid()
+                // true or false in any case, as EMF booleanValueOf, the generated factories and soft.go
+                return DataTypeConversions.booleanFromString(literalValue, eDataType.getName())
             case "string":
             case "java.lang.String":
                 return literalValue

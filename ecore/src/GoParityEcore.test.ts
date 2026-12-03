@@ -254,8 +254,11 @@ describe("ecore go parity", () => {
         expect(create("float64", "-Inf")).toBe(-Infinity)
         expect(create("float64", "NaN")).toBeNaN()
         expect(() => create("float32", "1e39")).toThrow()
-        expect(create("bool", "T")).toBe(true)
-        expect(create("bool", "0")).toBe(false)
+        // soft.go EFactoryExt reads a boolean as EMF: true or false in any case, not the other strconv.ParseBool literals
+        expect(create("bool", "TRUE")).toBe(true)
+        expect(create("bool", "False")).toBe(false)
+        expect(() => create("bool", "T")).toThrow(/not a valid literal/)
+        expect(() => create("bool", "0")).toThrow(/not a valid literal/)
         expect(() => create("bool", "yes")).toThrow()
     })
 })
