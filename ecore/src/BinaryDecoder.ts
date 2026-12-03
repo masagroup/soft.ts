@@ -279,7 +279,7 @@ export class BinaryDecoder implements EDecoder {
     }
 
     private decodeEObjects(list: EList<EObject>) {
-        let size = this.decodeSize()
+        const size = this.decodeSize()
         const objects: EObject[] = []
         for (let i = 0; i < size; i++) {
             // the encoder writes no null element in a list
@@ -315,12 +315,14 @@ export class BinaryDecoder implements EDecoder {
                 objects[i - duplicateCount] = o
             }
 
-            size -= existingSize
-            list.addAll(new ImmutableEList<EObject>(objects))
-            for (let i = 0; i < existingSize; i++) {
+            // the new objects go before the duplicates, as in EMF's BinaryResourceImpl, so that the
+            // moves below put every duplicate at its encoded position
+            const newCount = size - duplicateCount
+            list.insertAll(0, new ImmutableEList<EObject>(objects.slice(0, newCount)))
+            for (let i = 0; i < duplicateCount; i++) {
                 const newPosition = indices[i]
-                const oldPosition = size + i
-                if (newPosition != oldPosition) {
+                const oldPosition = newCount + i
+                if (newPosition != oldPosition && newPosition < list.size() && oldPosition < list.size()) {
                     list.moveTo(oldPosition, newPosition)
                 }
             }
