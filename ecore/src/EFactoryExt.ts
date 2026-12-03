@@ -9,6 +9,7 @@
 
 import {
     DataTypeConversions,
+    DynamicEMapEntryImpl,
     DynamicEObjectImpl,
     EClass,
     EDataType,
@@ -16,7 +17,8 @@ import {
     EObject,
     EPackage,
     getDataTypeInstanceTypeName,
-    isEEnum
+    isEEnum,
+    isMapEntry
 } from "./internal.js"
 
 // parseIntegerLiteral parses a decimal integer of bits bits (0: no limit), as go strconv.ParseInt and
@@ -69,7 +71,8 @@ export class EFactoryExt extends EFactoryImpl {
     create(eClass: EClass): EObject {
         if (this.getEPackage() != eClass.getEPackage() || eClass.isAbstract())
             throw new Error("The class '" + eClass.getName() + "' is not a valid classifier")
-        const eObject = new DynamicEObjectImpl()
+        // an object of a map entry class is a map entry, as soft.go
+        const eObject = isMapEntry(eClass) ? new DynamicEMapEntryImpl() : new DynamicEObjectImpl()
         eObject.setEClass(eClass)
         return eObject
     }
