@@ -29,6 +29,19 @@ describe("EReferenceExt", () => {
         expect(r.getEReferenceType()).toBeNull()
     })
 
+    // getEReferenceTypeAsync threw (soft.ts audit D10)
+    test("getEReferenceTypeAsync", async () => {
+        const r = new EReferenceExt()
+        expect(await r.getEReferenceTypeAsync()).toBeNull()
+
+        const c = getEcoreFactory().createEClass()
+        r.setEType(c)
+        expect(await r.getEReferenceTypeAsync()).toBe(c)
+
+        r.setEType(getEcorePackage().getEString())
+        expect(await r.getEReferenceTypeAsync()).toBeNull()
+    })
+
     test("basicGetEReferenceType", () => {
         const r = new EReferenceExt()
         expect(r.basicGetEReferenceType()).toBeNull()

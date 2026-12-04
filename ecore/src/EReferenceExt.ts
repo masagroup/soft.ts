@@ -53,6 +53,13 @@ export class EReferenceExt extends EReferenceImpl {
         return isEClass(eType) ? eType : null!
     }
 
+    // getEReferenceTypeAsync resolves the type as getETypeAsync: the generated default threw (soft.ts
+    // audit D10)
+    async getEReferenceTypeAsync(): Promise<EClass> {
+        const eType = await this.getETypeAsync()
+        return isEClass(eType) ? eType : null!
+    }
+
     // get the basic value of eReferenceType with no proxy resolution
     basicGetEReferenceType(): EClass {
         const eType = this.basicGetEType()
