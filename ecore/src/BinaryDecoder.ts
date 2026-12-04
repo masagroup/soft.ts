@@ -151,6 +151,7 @@ export class BinaryDecoder implements EDecoder {
     }
 
     private decodeResource() {
+        this.resetTables()
         this.decodeSignature()
         this.decodeVersion()
 
@@ -179,6 +180,15 @@ export class BinaryDecoder implements EDecoder {
 
         // add objects to resource
         this._resource.eContents().addAll(new ImmutableEList(objects))
+    }
+
+    // resetTables forgets the objects, packages, uris and enum literals of a previous decoding: a
+    // resource is encoded from scratch (soft.ts audit C09). decodeObject keeps them.
+    private resetTables() {
+        this._objects = []
+        this._packageData = []
+        this._uris = []
+        this._enumLiterals = []
     }
 
     private addError(e: unknown): Error {

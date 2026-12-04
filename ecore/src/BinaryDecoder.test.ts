@@ -8,7 +8,7 @@
 // *****************************************************************************
 
 import id128 from "id128"
-import { afterEach, describe, expect, test } from "vitest"
+import { afterEach, beforeEach, describe, expect, test } from "vitest"
 import { BinaryDecoder } from "./BinaryDecoder.js"
 import {
     BinaryOptions,
@@ -182,6 +182,12 @@ describe("BinaryDecoder", () => {
             const expectedUUID = id128.Uuid4.fromCanonical("75aa92db-b419-4259-93c4-0e542d33aa35")
             const receivedUUID = idManager.getID(eLibrary)
             expect(expectedUUID.equal(receivedUUID)).toBeTruthy()
+        })
+
+        // each test decodes into the resource emptied: the decoder decodes each resource from
+        // scratch, a second decoding of the file gave new objects of the same ids
+        beforeEach(() => {
+            eResource.eContents().clear()
         })
 
         test("decode", () => {
@@ -923,5 +929,29 @@ describe("BinaryDecoder package loading", () => {
         eResource = decodeShop(eResourceSet, bytes, noLoading)
         expect(eResource.getErrors().isEmpty()).toBeTruthy()
         expect(eResource.eContents().get(0).eClass().getEPackage()).toBe(ePackageResource.eContents().get(0))
+    })
+})
+
+// an encoder or a decoder used for a second resource started from the tables of the first: the
+// encoder wrote only back references, the decoder read them as objects of the first (soft.ts audit C09)
+describe("BinaryEncoder and BinaryDecoder used twice", () => {
+    test("encode and decode twice", () => {
+        const { resourceSet, nodeClass, ePackage, name } = createModel()
+        const r = resourceSet.createResource(new URI("file:///twice.bin"))
+        const o = ePackage.getEFactoryInstance().create(nodeClass)
+        o.eSet(name, "n")
+        r.eContents().add(o)
+        const encoder = new BinaryEncoder(r)
+        const first = encoder.encode(r).unwrap()
+        const second = encoder.encode(r).unwrap()
+        expect(Array.from(second)).toEqual(Array.from(first))
+
+        const decoded = resourceSet.createResource(new URI("file:///twice2.bin"))
+        const decoder = new BinaryDecoder(decoded)
+        expect(decoder.decode(first).isOk()).toBeTruthy()
+        expect(decoder.decode(second).isOk()).toBeTruthy()
+        expect(decoded.eContents().size()).toBe(2)
+        expect(decoded.eContents().get(0)).not.toBe(decoded.eContents().get(1))
+        expect(decoded.eContents().get(1).eGet(name)).toBe("n")
     })
 })
