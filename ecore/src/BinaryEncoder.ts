@@ -233,7 +233,6 @@ export class BinaryEncoder implements EEncoder {
         } else {
             ePackageData = new PackageData()
             ePackageData.id = this._packageDataMap.size
-            ePackageData.classData = new Array(ePackage.getEClassifiers().size())
             this.encodeNumber(ePackageData.id)
             this.encodeString(ePackage.getNsURI())
             this.encodeURI(EcoreUtils.getURI(ePackage))
@@ -394,8 +393,9 @@ export class BinaryEncoder implements EEncoder {
         const eFeatures = eClass.getEAllStructuralFeatures()
         // the class of an encoded object belongs to a package
         const ePackageData = this.encodePackage(eClass.getEPackage()!)
-        const eClassData = new ClassData(this.newClassID(ePackageData), ePackageData.id)
-        ePackageData.classData[eClassData.id] = eClassData
+        // the table grows: a class added to the package after its first encoding gets the next id
+        const eClassData = new ClassData(ePackageData.classData.length, ePackageData.id)
+        ePackageData.classData.push(eClassData)
         for (const eFeature of eFeatures) {
             eClassData.featureData.push(this.newFeatureData(eFeature))
         }
@@ -429,16 +429,6 @@ export class BinaryEncoder implements EEncoder {
             }
         }
         return eFeatureData
-    }
-
-    private newClassID(ePackageData: PackageData): number {
-        for (let i = 0; i < ePackageData.classData.length; i++) {
-            const c = ePackageData.classData[i]
-            if (c == null) {
-                return i
-            }
-        }
-        return -1
     }
 
     private reinitializeState() {
