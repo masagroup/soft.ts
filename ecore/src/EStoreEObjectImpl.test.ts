@@ -399,6 +399,25 @@ describe("EStoreEObjectImpl", () => {
         expect(store.toArray(o, m.tags)).toEqual(["a", "b"])
     })
 
+    // an object detached from its store keeps its lists, the ones it never read too: they were
+    // created after the detach, empty and without store (soft.go audit E10)
+    test.each([true, false])("detachedKeepsItsListsNeverRead cache=%s", (cache) => {
+        const m = createModel()
+        const store = new MemoryStore()
+        const o = newObject(m.parent, store)
+        o.setCache(cache)
+        // in the store only, never read by the object
+        store.add(o, m.tags, 0, "a")
+
+        o.setEStore(null)
+        const tags = o.eGet(m.tags) as EStoreList<string>
+        expect(tags.getEStore()).toBeNull()
+        expect(tags.toArray()).toEqual(["a"])
+        tags.add("b")
+        expect((o.eGet(m.tags) as EList<string>).toArray()).toEqual(["a", "b"])
+        expect(store.toArray(o, m.tags), "the store is left").toEqual(["a"])
+    })
+
     // the cache is the only place of the values of the transient features and of the maps:
     // clearCache, setCache and setEStore dropped them with the values read from the store, and
     // setEStore gave its store to the list of a transient feature (soft.go audit E07)
