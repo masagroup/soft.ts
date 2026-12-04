@@ -830,4 +830,21 @@ describe("XMLEncoder document root", () => {
         expect(result.isErr()).toBeTruthy()
         expect(eResource.getErrors().get(0).message).toContain("no root element")
     })
+
+    // a feature set to null and a kind="attribute" feature of a document root are no root element: a
+    // null value writes nothing, and a global attribute is no element (soft.go dc8fa35)
+    test("a document root without element value writes no document", () => {
+        const m = new DocumentRootModel()
+        const title = newDocumentRootAttribute(m, "title", { name: "title", namespace: "##targetNamespace" })
+        title.setUnsettable(true)
+        const lang = newDocumentRootAttribute(m, "lang", { name: "lang", kind: "attribute", namespace: "##targetNamespace" })
+        const root = m.ePackage.getEFactoryInstance().create(m.documentRoot)
+        root.eSet(title, null)
+        root.eSet(lang, "fr")
+        const eResource = m.newResourceSet().createResource(new URI("nil.xml"))
+        eResource.eContents().add(root)
+        const result = new XMLEncoder(eResource, options()).encode(eResource)
+        expect(result.isErr()).toBeTruthy()
+        expect(eResource.getErrors().get(0).message).toContain("no root element")
+    })
 })

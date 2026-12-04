@@ -360,12 +360,11 @@ export class XMLEncoder implements EEncoder {
             }
         }
 
-        // object
-        this.saveTopObject(eObject)
-
-        // namespaces
-        this._str.resetToFirstElementMark()
-        this.saveNamespaces()
+        // object, and its namespaces: none when it writes no element, as they would follow the header
+        if (this.saveTopObject(eObject)) {
+            this._str.resetToFirstElementMark()
+            this.saveNamespaces()
+        }
     }
 
     private saveHeader() {
@@ -408,10 +407,16 @@ export class XMLEncoder implements EEncoder {
     }
 
     // hasRootElement returns whether the document root eObject has a feature to write as the root
-    // element of the document
+    // element of the document: a feature to save, with a value (a null single value writes nothing),
+    // that is not a kind="attribute" feature, a global attribute of the schema
     private hasRootElement(eObject: EObject): boolean {
         for (const eFeature of eObject.eClass().getEAllStructuralFeatures()) {
-            if (this.getSaveFeatureKind(eFeature) != SaveFeatureKind.Transient && this.shouldSaveFeature(eObject, eFeature)) {
+            if (
+                this.getSaveFeatureKind(eFeature) != SaveFeatureKind.Transient &&
+                this.shouldSaveFeature(eObject, eFeature) &&
+                (eFeature.isMany() || eObject.eGetResolve(eFeature, false) != null) &&
+                this._extendedMetaData?.getFeatureKind(eFeature) !== "attribute"
+            ) {
                 return true
             }
         }
@@ -1286,13 +1291,14 @@ export class XMLEncoder implements EEncoder {
                 }
             if (!f.isMany()) {
                 // a data type feature of a document root is a root element of simple type, as the
-                // decoder reads it: the document root has no element to hold an attribute or a text
-                if (this.isDocumentRootFeature(f)) {
+                // decoder reads it: the document root has no element to hold an attribute or a text. A
+                // kind="attribute" feature, a global attribute of the schema, is not one.
+                const featureKind = this._extendedMetaData?.getFeatureKind(f)
+                if (this.isDocumentRootFeature(f) && featureKind !== "attribute") {
                     return SaveFeatureKind.DataTypeElementSingle
                 }
                 // a kind="simple" attribute is the text of the element, a kind="element" one a child
                 // element, as the decoder reads them
-                const featureKind = this._extendedMetaData?.getFeatureKind(f)
                 if (featureKind === "simple") {
                     return SaveFeatureKind.DataTypeContentSingle
                 }
