@@ -324,8 +324,12 @@ export class BinaryEncoder implements EEncoder {
                     break
                 }
                 case BinaryFeatureKind.bfkData: {
-                    const valueStr = featureData.factory.convertToString(featureData.dataType, value)
-                    this.encodeString(valueStr)
+                    if (value === null || value === undefined) {
+                        this._encoder.encodeNil()
+                    } else {
+                        const valueStr = featureData.factory.convertToString(featureData.dataType, value)
+                        this.encodeString(valueStr)
+                    }
                     break
                 }
                 case BinaryFeatureKind.bfkDataList: {
@@ -374,12 +378,22 @@ export class BinaryEncoder implements EEncoder {
                     this.encodeBoolean(value as boolean)
                     break
                 }
+                // a set string, byte array or data value may be null, for an unsettable feature or one
+                // with a default: it is written as nil (soft.ts audit C03)
                 case BinaryFeatureKind.bfkString: {
-                    this.encodeString(value as string)
+                    if (value === null || value === undefined) {
+                        this._encoder.encodeNil()
+                    } else {
+                        this.encodeString(value as string)
+                    }
                     break
                 }
                 case BinaryFeatureKind.bfkByteArray: {
-                    this.encodeBytes(value as Uint8Array)
+                    if (value === null || value === undefined) {
+                        this._encoder.encodeNil()
+                    } else {
+                        this.encodeBytes(value as Uint8Array)
+                    }
                     break
                 }
                 default: {

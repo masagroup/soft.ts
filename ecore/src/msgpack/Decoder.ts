@@ -168,6 +168,15 @@ export class Decoder {
         return BigInt(value)
     }
 
+    // decodeNil reads a nil when it is next, and returns whether it was.
+    decodeNil(): boolean {
+        if (this._bytes[this._pos] === Types.Nil) {
+            this._pos++
+            return true
+        }
+        return false
+    }
+
     isStringNext(): boolean {
         const code = this._bytes[this._pos]
         return Types.isFixedString(code) || code === Types.Str8 || code === Types.Str16 || code === Types.Str32
