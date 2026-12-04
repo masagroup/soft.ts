@@ -76,7 +76,9 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
     // The lists and maps of the transient features are kept out of the store. Not caching, the
     // single values are read from the new store, except the transient ones, which are nowhere else
     // (soft.go audit E07). Detached, the object keeps its lists and maps, read
-    // or not, with the elements of its previous store (soft.go audit E10).
+    // or not, with the elements of its previous store (soft.go audit E10), and its single values,
+    // read from the previous store when not cached (soft.go audit I08). Attached, the container known
+    // in memory is written to the new store. As soft.go SetEStoreLocked (soft.ts audit C05).
     setEStore(store: EStore | null): void {
         if (this._store === store) {
             return
@@ -86,15 +88,24 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
         if (!store && oldStore) {
             // detached: the lists and maps not read yet are created on the previous store, and all
             // of them keep their elements without store; the ones not read yet were created empty
-            // after the detach (soft.go audit E10)
+            // after the detach (soft.go audit E10). The single values not cached are read from the
+            // previous store: without store, the cache is the only place they are kept
             const count = this.eClass().getFeatureCount() - this.eStaticFeatureCount()
             for (let id = 0; id < count; id++) {
                 const feature = this.eDynamicFeature(id)
-                if (feature.isMany() && !feature.isTransient() && !this._cachedValues.has(id)) {
+                if (feature.isTransient() || this._cachedValues.has(id)) {
+                    continue
+                }
+                if (feature.isMany()) {
                     this._cachedValues.set(
                         id,
                         isMapType(feature) ? this.eCreateMap(feature, oldStore) : this.eCreateList(feature, oldStore)
                     )
+                } else if (oldStore.isSet(this, feature)) {
+                    const value = oldStore.get(this, feature, NO_INDEX)
+                    if (value !== undefined && value !== null) {
+                        this._cachedValues.set(id, value)
+                    }
                 }
             }
             for (const [id, v] of this._cachedValues) {
@@ -110,6 +121,10 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
                 if (v instanceof EStoreList && !this.eDynamicFeature(id).isTransient()) {
                     v.setEStore(store)
                 }
+            }
+            // the container known in memory: an unknown one is the one the store has
+            if (this._containerInitialized) {
+                this.setContainerInStore(super.eInternalContainer(), super.eInternalContainerFeatureID())
             }
         }
     }
@@ -187,9 +202,16 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
         }
     }
 
+    // eDynamicIsSet answers from a cached value first, as soft.go: a value set before the store was
+    // set is in the cache only (soft.ts audit C05). Not for an unsettable feature with a store: its
+    // cached value may be the default read from the store, which only the store knows is unset.
     eDynamicIsSet(dynamicFeatureID: number): boolean {
         const feature = this.eDynamicFeature(dynamicFeatureID)
         const store = feature.isTransient() ? null : this.getEStore()
+        const cached = this._cachedValues.get(dynamicFeatureID)
+        if (cached !== undefined && cached !== null && !(store && feature.isUnsettable())) {
+            return isSetValue(feature, cached)
+        }
         if (store) {
             return store.isSet(this, feature)
         }

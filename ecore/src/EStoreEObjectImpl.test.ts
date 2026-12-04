@@ -550,3 +550,73 @@ describe("EStoreEObjectImpl without store", () => {
         expect(list(o, m.Arefs).size()).toBe(1)
     })
 })
+
+// setEStore as soft.go SetEStoreLocked (soft.ts audit C05): a cached value answers eIsSet, the known
+// container is written to the new store, and a detach keeps the single values of the previous store
+describe("EStoreEObjectImpl setEStore", () => {
+    test("a value set before the store is set", () => {
+        const m = createModel()
+        const o = newObject(m.parent, null)
+        o.eSet(m.name, "a")
+        o.setEStore(new MemoryStore())
+        expect(o.eGet(m.name)).toBe("a")
+        expect(o.eIsSet(m.name)).toBeTruthy()
+    })
+
+    test("reading an unsettable value does not set it", () => {
+        const m = createModel()
+        const level = getEcoreFactory().createEAttribute()
+        level.setName("level")
+        level.setEType(getEcorePackage().getEInt())
+        level.setUnsettable(true)
+        level.setDefaultValueLiteral("3")
+        m.parent.getEStructuralFeatures().add(level)
+        const o = newObject(m.parent, new MemoryStore())
+        expect(o.eGet(level)).toBe(3)
+        expect(o.eIsSet(level)).toBeFalsy()
+    })
+
+    test("the container is written to the new store", () => {
+        const m = createModel()
+        const parent = newObject(m.parent, null)
+        const child = newObject(m.child, null)
+        ;(parent.eGet(m.children) as EList<EObject>).add(child)
+        const store = new MemoryStore()
+        child.setEStore(store)
+        expect(store.containers.get(child)).toEqual([parent, m.children])
+    })
+
+    test("an object without container writes none", () => {
+        const m = createModel()
+        const child = newObject(m.child, null)
+        const store = new MemoryStore()
+        child.setEStore(store)
+        expect(store.containers.has(child)).toBeFalsy()
+    })
+
+    test("detached without cache, the single values are kept", () => {
+        const m = createModel()
+        const store = new MemoryStore()
+        const o = newObject(m.parent, store)
+        o.setCache(false)
+        o.eSet(m.name, "a")
+        o.eSet(m.count, 7)
+        o.setEStore(null)
+        expect(o.eGet(m.name)).toBe("a")
+        expect(o.eGet(m.count)).toBe(7)
+        expect(o.eIsSet(m.count)).toBeTruthy()
+    })
+
+    test("detached with cache, the single values not read yet are kept", () => {
+        const m = createModel()
+        const store = new MemoryStore()
+        const o = newObject(m.parent, store)
+        // written by another holder of the store, never read by o
+        store.set(o, m.name, -1, "from store", false)
+        o.setEStore(null)
+        expect(o.eGet(m.name)).toBe("from store")
+        expect(o.eIsSet(m.name)).toBeTruthy()
+        // a feature the store does not hold stays unset
+        expect(o.eIsSet(m.count)).toBeFalsy()
+    })
+})
