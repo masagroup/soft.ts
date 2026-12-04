@@ -147,6 +147,27 @@ export class Decoder {
         throw new Error(`Unrecognized type byte: ${prettyByte(code)}`)
     }
 
+    // decodeBigInt decodes an integer as a bigint, exactly: a 64-bit value beyond 2^53 is not
+    // rounded as decodeNumber rounds it
+    decodeBigInt(): bigint {
+        const code = this.readU8()
+        if (code === Types.Uint64) {
+            const value = this._view.getBigUint64(this._pos)
+            this._pos += 8
+            return value
+        }
+        if (code === Types.Int64) {
+            const value = this._view.getBigInt64(this._pos)
+            this._pos += 8
+            return value
+        }
+        const value = this.number(code)
+        if (!Number.isInteger(value)) {
+            throw new Error(`invalid integer ${value}`)
+        }
+        return BigInt(value)
+    }
+
     isStringNext(): boolean {
         const code = this._bytes[this._pos]
         return Types.isFixedString(code) || code === Types.Str8 || code === Types.Str16 || code === Types.Str32
