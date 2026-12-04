@@ -125,6 +125,62 @@ describe("ecore go parity", () => {
         expect(() => create("bool", "0")).toThrow(/not a valid literal/)
         expect(() => create("bool", "yes")).toThrow()
     })
+
+    // the unsigned, byte, character, rune and date types of a dynamic package are converted both ways
+    test("more factory literals", () => {
+        const { f, p } = model()
+        const dataType = (typeName: string) => {
+            const dt = f.createEDataType()
+            dt.setName("T" + p.getEClassifiers().size())
+            dt.setInstanceTypeName(typeName)
+            p.getEClassifiers().add(dt)
+            return dt
+        }
+        const factory = p.getEFactoryInstance()
+        const date = new Date(Date.UTC(2026, 11, 3, 10, 11, 12, 345))
+        for (const [typeName, literal, value] of [
+            ["uint", "7", 7],
+            ["uint32", "4294967295", 4294967295],
+            ["uint16", "65535", 65535],
+            ["uint8", "255", 255],
+            ["byte", "-1", 255],
+            ["java.lang.Byte", "12", 12],
+            ["char", "65", 65],
+            ["java.lang.Character", "66", 66],
+            ["rune", "233", 233],
+            ["*time/time.Time", "2026-12-03T10:11:12.345Z", date],
+            ["java.util.Date", "2026-12-03T10:11:12.345Z", date]
+        ] as [string, string, any][]) {
+            const dt = dataType(typeName)
+            expect(factory.createFromString(dt, literal), typeName).toEqual(value)
+            expect(factory.convertToString(dt, value), typeName).toBe(literal)
+        }
+        // a character literal, as EMF
+        expect(factory.createFromString(dataType("char"), "a")).toBe(97)
+        expect(factory.createFromString(dataType("rune"), "é")).toBe(233)
+        // the date layouts of EcoreFactory EDate, an empty date is null
+        expect(factory.createFromString(dataType("*time/time.Time"), "2026-12-03")).toEqual(new Date(Date.UTC(2026, 11, 3)))
+        expect(factory.createFromString(dataType("*time/time.Time"), "")).toBeNull()
+        // invalid literals throw
+        for (const [typeName, literal] of [
+            ["uint", "-1"],
+            ["uint32", "4294967296"],
+            ["uint16", "x"],
+            ["uint8", "256"],
+            ["byte", "256"],
+            ["char", "256"],
+            ["rune", ""],
+            ["java.util.Date", "03/12/2026"]
+        ]) {
+            expect(() => factory.createFromString(dataType(typeName), literal), typeName).toThrow(/not a valid literal/)
+        }
+        // another type is not supported; a value of another type is printed, as EMF toString
+        const other = dataType("unknown")
+        expect(() => factory.createFromString(other, "x")).toThrow(
+            `data type '${other.getName()}' (instance type 'unknown') is not supported`
+        )
+        expect(factory.convertToString(other, "value")).toBe("value")
+    })
 })
 
 // a package shared by two implementations: Container contains many Items, Item references an Item

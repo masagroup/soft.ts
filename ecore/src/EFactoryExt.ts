@@ -115,8 +115,31 @@ export class EFactoryExt extends EFactoryImpl {
                 return Number(parseIntegerLiteral(literalValue, 16, false, invalid))
             case "int8":
                 return Number(parseIntegerLiteral(literalValue, 8, false, invalid))
-            case "byte":
+            case "uint":
+                return Number(parseIntegerLiteral(literalValue, 64, true, invalid))
+            case "uint32":
+                return Number(parseIntegerLiteral(literalValue, 32, true, invalid))
+            case "uint16":
+                return Number(parseIntegerLiteral(literalValue, 16, true, invalid))
+            case "uint8":
                 return Number(parseIntegerLiteral(literalValue, 8, true, invalid))
+            case "byte":
+            case "java.lang.Byte":
+                // a signed or an unsigned byte, as EcoreFactory EByte
+                return DataTypeConversions.byteFromString(literalValue, eDataType.getName())
+            case "char":
+            case "java.lang.Character":
+                // a code or a character, as EMF and EcoreFactory EChar
+                return DataTypeConversions.charFromString(literalValue, eDataType.getName())
+            case "rune": {
+                // a code or a character
+                if (/^[+-]?\d+$/.test(literalValue)) {
+                    return Number(parseIntegerLiteral(literalValue, 32, false, invalid))
+                }
+                const code = literalValue.codePointAt(0)
+                if (code === undefined) throw invalid()
+                return code
+            }
             case "uint64":
             case "com.google.common.primitives.UnsignedLong":
                 return parseIntegerLiteral(literalValue, 64, true, invalid)
@@ -138,11 +161,11 @@ export class EFactoryExt extends EFactoryImpl {
                 return literalValue
             case "Date":
             case "java.util.Date":
-            case "EDate": {
-                const date = new Date(literalValue)
-                if (isNaN(date.getTime())) throw invalid()
-                return date
-            }
+            case "EDate":
+            case "*time/time.Time":
+            case "*time.Time":
+                // the layouts of EcoreFactory EDate, an empty date is null
+                return DataTypeConversions.dateFromString(literalValue, eDataType.getName())
             case "byte[]":
             case "[]byte":
             case "Uint8Array":
@@ -150,7 +173,7 @@ export class EFactoryExt extends EFactoryImpl {
                 return DataTypeConversions.bytesFromString(literalValue, eDataType.getName())
         }
 
-        throw new Error("createFromString not implemented for '" + eDataType.getName() + "'")
+        throw new Error(`data type '${eDataType.getName()}' (instance type '${typeName}') is not supported`)
     }
 
     convertToString(eDataType: EDataType, instanceValue: any): string {
@@ -176,9 +199,15 @@ export class EFactoryExt extends EFactoryImpl {
             case "bool":
             case "java.lang.Boolean":
                 return instanceValue ? "true" : "false"
+            case "byte":
+            case "java.lang.Byte":
+                // signed, as EcoreFactory EByte
+                return DataTypeConversions.byteToString(instanceValue)
             case "Date":
             case "java.util.Date":
             case "EDate":
+            case "*time/time.Time":
+            case "*time.Time":
                 return instanceValue instanceof Date ? instanceValue.toISOString() : new Date(instanceValue).toISOString()
             case "byte[]":
             case "[]byte":
@@ -189,6 +218,7 @@ export class EFactoryExt extends EFactoryImpl {
                 break
         }
 
+        // any other value is printed, as EMF toString
         return instanceValue.toString()
     }
 }
