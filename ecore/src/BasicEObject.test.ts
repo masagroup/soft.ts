@@ -116,4 +116,37 @@ describe("BasicEObject contents", () => {
         expect(crossReferences.contains(eTarget)).toBeTruthy()
         expect(eReference.eAdapters().toArray()).toEqual(adapters)
     })
+
+    test("get resolves only the returned element", () => {
+        const eFactory = getEcoreFactory()
+        const eResourceSet = new EResourceSetImpl()
+        const eTargetPackage = eFactory.createEPackage()
+        const eTargetClass = eFactory.createEClass()
+        eTargetClass.setName("Target")
+        eTargetPackage.getEClassifiers().add(eTargetClass)
+        eResourceSet.createResource(new URI("memory://target.ecore")).eContents().add(eTargetPackage)
+
+        const eReference = eFactory.createEReference()
+        const eOpposite = eFactory.createEReference()
+        const eProxy = eFactory.createEClass()
+        ;(eProxy as unknown as EObjectInternal).eSetProxyURI(new URI("memory://target.ecore#//Target"))
+        eReference.setEType(eProxy)
+        eReference.setEOpposite(eOpposite)
+        const ePackage = eFactory.createEPackage()
+        const eClass = eFactory.createEClass()
+        ePackage.getEClassifiers().add(eClass)
+        eClass.getEStructuralFeatures().add(eReference)
+        eResourceSet.createResource(new URI("memory://source.ecore")).eContents().add(ePackage)
+
+        // the cross references of a reference: eType, eOpposite, eReferenceType (derived from
+        // eType), eKeys
+        const crossReferences = eReference.eCrossReferences()
+        const eTypeFeature = getEcorePackage().getETypedElement_EType()
+        // the proxy before the index is skipped, not resolved
+        expect(crossReferences.get(1)).toBe(eOpposite)
+        expect(eReference.eGetResolve(eTypeFeature, false)).toBe(eProxy)
+        // the returned proxy is resolved
+        expect(crossReferences.get(0)).toBe(eTargetClass)
+        expect(eReference.eGetResolve(eTypeFeature, false)).toBe(eTargetClass)
+    })
 })

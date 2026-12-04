@@ -39,6 +39,8 @@ abstract class AbstractContentsList extends ImmutableEList<EObject> implements E
         this._resolve = resolve
     }
 
+    // get returns the element at index: the features before it are skipped by size, and only the
+    // returned element is resolved
     get(index: number): EObject {
         if (index >= 0) {
             let i = index
@@ -52,10 +54,10 @@ abstract class AbstractContentsList extends ImmutableEList<EObject> implements E
                         }
                         i -= size
                     } else {
-                        const value = this._obj.eGetResolve(feature, this._resolve)
+                        const value = this._obj.eGetResolve(feature, false)
                         if (value != null) {
                             if (i == 0) {
-                                return value
+                                return this._resolve ? this._obj.eGetResolve(feature, true) : value
                             }
                             i--
                         }
