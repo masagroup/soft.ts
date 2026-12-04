@@ -23,6 +23,6 @@
     "@masagroup/ecore": "file:../../ecore"
   },
   "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "4.69.3"
+    "@rollup/rollup-linux-x64-gnu": "4.70.0"
   }
 }
