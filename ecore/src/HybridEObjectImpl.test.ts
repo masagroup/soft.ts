@@ -391,18 +391,18 @@ describe("HybridEObjectImpl", () => {
         o.setName("a")
         expect(o.getName()).toBe("a")
         o.eUnset(hybridClass.getEStructuralFeature(NAME)!)
-        expect(o.getName(), "the default value of a string").toBeNull()
+        expect(o.getName(), "the default value of a string").toBe("")
         expect(o.eIsSet(hybridClass.getEStructuralFeature(NAME)!)).toBe(false)
     })
 
     test("a new store, or a change of caching, clears the fields", () => {
         const o = newHybrid(new CountingStore())
         const mask = () => (o as unknown as { _h0: number })._h0
-        expect(o.getName()).toBeNull()
+        expect(o.getName()).toBe("")
         expect(mask()).not.toBe(0)
         o.setEStore(new CountingStore())
         expect(mask(), "a new store").toBe(0)
-        expect(o.getName()).toBeNull()
+        expect(o.getName()).toBe("")
         expect(mask()).not.toBe(0)
         o.setCache(false)
         expect(mask(), "no cache").toBe(0)
@@ -425,7 +425,7 @@ describe("HybridEObjectImpl", () => {
 
     test("without store, the object keeps its values", () => {
         const o = newHybrid(null)
-        expect(o.getName()).toBeNull()
+        expect(o.getName()).toBe("")
         o.setName("a")
         expect(o.getName()).toBe("a")
         o.clearCache()
@@ -473,14 +473,14 @@ describe("HybridEObjectImpl", () => {
         o.setName("a")
         o.setName("b")
         expect(notifications.map((n) => [n.getOldValue(), n.getNewValue()])).toEqual([
-            [null, "a"],
+            ["", "a"],
             ["a", "a"],
             ["a", "b"]
         ])
         expect(o.getName()).toBe("b")
         o.eUnset(hybridClass.getEStructuralFeature(NAME)!)
         expect(notifications.length).toBe(4)
-        expect(o.getName()).toBeNull()
+        expect(o.getName()).toBe("")
     })
 
     test("a dynamic subclass keeps the typed fields of its static features", () => {

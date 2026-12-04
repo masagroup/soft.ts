@@ -34,7 +34,9 @@ export function getDataTypeInstanceTypeName(eDataType: EDataType): string {
 
 // zeroValue returns the zero value of the primitive instance type typeName (a TS, Java or go
 // primitive), in the representation EFactoryExt.createFromString gives, as EMF EDataTypeImpl
-// getDefaultValue: null for any other type, a string or a Java wrapper (java.lang.Integer...) too
+// getDefaultValue: null for any other type, a Java wrapper (java.lang.Integer...) too. A string
+// has the empty string, as soft.go and the generated code, whose string features are never null:
+// EMF gives it null.
 function zeroValue(typeName: string): any {
     switch (typeName) {
         case "number":
@@ -64,6 +66,9 @@ function zeroValue(typeName: string): any {
         case "boolean":
         case "bool":
             return false
+        case "string":
+        case "java.lang.String":
+            return ""
     }
     return null
 }

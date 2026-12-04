@@ -214,7 +214,7 @@ describe("EStoreEObjectImpl", () => {
     test("withoutStore", () => {
         const m = createModel()
         const o = newObject(m.parent, null)
-        expect(o.eGet(m.name)).toBeNull()
+        expect(o.eGet(m.name)).toBe("")
         o.eSet(m.name, "a")
         expect(o.eGet(m.name)).toBe("a")
         expect(o.eIsSet(m.name)).toBeTruthy()
@@ -278,7 +278,7 @@ describe("EStoreEObjectImpl", () => {
         const m = createModel()
         const store = new MemoryStore()
         const o = newObject(m.parent, store)
-        expect(o.eGet(m.name)).toBeNull()
+        expect(o.eGet(m.name)).toBe("")
         o.eSet(m.name, "a")
         expect(store.get(o, m.name, -1)).toBe("a")
         expect(o.eGet(m.name)).toBe("a")
