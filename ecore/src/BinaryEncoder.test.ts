@@ -304,3 +304,58 @@ describe("BinaryEncoder package growth", () => {
         expect(decoder.decodeObject(bytesC).unwrap().eClass()).toBe(eClassC)
     })
 })
+
+describe("BinaryEncoder null values", () => {
+    // a set string, byte array or data feature may be null, for an unsettable feature or one with a
+    // default: the encoding failed on it (soft.ts audit C03)
+    const f = getEcoreFactory()
+    const ePackage = f.createEPackage()
+    ePackage.setName("nulls")
+    ePackage.setNsURI("http://nulls")
+    ePackage.setEFactoryInstance(f.createEFactory())
+    const eClass = f.createEClass()
+    eClass.setName("A")
+    ePackage.getEClassifiers().add(eClass)
+    const custom = f.createEDataType()
+    custom.setName("Custom")
+    custom.setInstanceTypeName("custom")
+    ePackage.getEClassifiers().add(custom)
+    const newAttribute = (name: string, type: any, configure: (a: EAttribute) => void): EAttribute => {
+        const a = f.createEAttribute()
+        a.setName(name)
+        a.setEType(type)
+        configure(a)
+        eClass.getEStructuralFeatures().add(a)
+        return a
+    }
+    const ecore = getEcorePackage()
+    const uStr = newAttribute("uStr", ecore.getEString(), (a) => a.setUnsettable(true))
+    const uBytes = newAttribute("uBytes", ecore.getEByteArray(), (a) => a.setUnsettable(true))
+    const uData = newAttribute("uData", custom, (a) => a.setUnsettable(true))
+    const strDefault = newAttribute("strDefault", ecore.getEString(), (a) => a.setDefaultValueLiteral("dflt"))
+
+    test.each([
+        ["an unsettable string", uStr],
+        ["an unsettable byte array", uBytes],
+        ["an unsettable data value", uData],
+        ["a string with a default", strDefault]
+    ])("%s set to null", (_, feature) => {
+        const resourceSet = new EResourceSetImpl()
+        resourceSet.getPackageRegistry().registerPackage(ePackage)
+        const eResource = resourceSet.createResource(new URI("file:///nulls.bin"))
+        const eObject = ePackage.getEFactoryInstance().create(eClass)
+        eObject.eSet(feature, null)
+        expect(eObject.eIsSet(feature)).toBeTruthy()
+        eResource.eContents().add(eObject)
+
+        const encoded = new BinaryEncoder(eResource).encode(eResource)
+        expect(encoded.isOk()).toBeTruthy()
+
+        const eDecodedResource = resourceSet.createResource(new URI("file:///nulls2.bin"))
+        const decoded = new BinaryDecoder(eDecodedResource).decode(encoded.unwrap())
+        expect(decoded.isOk()).toBeTruthy()
+        const eDecoded = eDecodedResource.eContents().get(0)
+        expect(eDecoded.eIsSet(feature)).toBeTruthy()
+        expect(eDecoded.eGet(feature)).toBeNull()
+    })
+})

@@ -452,8 +452,10 @@ export class BinaryDecoder implements EDecoder {
                 break
             }
             case BinaryFeatureKind.bfkData: {
-                const valueStr = this.decodeString()
-                const value = featureData.eFactory.createFromString(featureData.eDataType, valueStr)
+                // a nil is a null value (soft.ts audit C03)
+                const value = this._decoder.decodeNil()
+                    ? null
+                    : featureData.eFactory.createFromString(featureData.eDataType, this.decodeString())
                 eObject.eSetFromID(featureData.featureID, value)
                 break
             }
@@ -510,7 +512,8 @@ export class BinaryDecoder implements EDecoder {
                 eObject.eSetFromID(featureData.featureID, this.decodeBoolean())
                 break
             case BinaryFeatureKind.bfkString:
-                eObject.eSetFromID(featureData.featureID, this.decodeString())
+                // a nil is a null string (soft.ts audit C03)
+                eObject.eSetFromID(featureData.featureID, this._decoder.decodeNil() ? null : this.decodeString())
                 break
             case BinaryFeatureKind.bfkByteArray:
                 eObject.eSetFromID(featureData.featureID, this.decodeBytes())
