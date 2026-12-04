@@ -25,10 +25,18 @@ export class XMLProcessor {
     private _extendMetaData: ExtendedMetaData = new ExtendedMetaData()
     private _packages: EPackage[] = []
     private _resourceSet?: EResourceSet
+    // the resource set was given to the constructor: the resources loaded from a stream stay in it
+    private _isGivenResourceSet = false
 
+    /**
+     * Creates a processor of the given packages, or one that loads into the given resource set, so
+     * that the documents it loads resolve their references in it. The resources load, loadSync and
+     * loadFromStream create stay in that resource set until the caller removes them.
+     */
     constructor(input: EPackage[] | EResourceSet) {
         if (isEResourceSet(input)) {
             this._resourceSet = input
+            this._isGivenResourceSet = true
         } else {
             this._packages = input
         }
@@ -50,8 +58,15 @@ export class XMLProcessor {
         return r
     }
 
+    /**
+     * Loads the document of the stream into a new resource of uri file:///*.xml. A processor of
+     * packages loads each stream into a new resource set, as EMF XMLProcessor.load does, so that it
+     * does not keep every document it reads (audit B17). A processor of a given resource set loads
+     * into that set, where the resource stays, as every resource loaded from a stream, all with the
+     * same uri: remove it from the set when it is no longer needed.
+     */
     async loadFromStream(stream: ReadableStreamLike<BufferLike>, options?: Map<string, any>): Promise<EResource> {
-        const rs = this.getResourceSet()
+        const rs = this._isGivenResourceSet ? this.getResourceSet() : this.createResourceSet(this._packages)
         const r = rs.createResource(new URI("file:///*.xml"))
         let o = new Map<string, any>([[XMLOptions.EXTENDED_META_DATA, this._extendMetaData]])
         if (options) o = new Map([...Array.from(o.entries()), ...Array.from(options.entries())])
