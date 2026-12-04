@@ -17,11 +17,10 @@ import {
     EObjectInternal,
     EResource,
     EResourceSet,
-    EventType,
-    Notification,
     URI,
     getPackageRegistry,
-    isEObjectInternal
+    isEObjectInternal,
+    isEResolvingObjectList
 } from "./internal.js"
 
 export class EcoreUtils {
@@ -280,15 +279,19 @@ export class EcoreUtils {
                             )
                         }
                     }
+                    // the proxies are replaced as reading them does: no inverse but for a containment,
+                    // a RESOLVE notification, at the index the proxy has after the wait (soft.ts audit A03)
+                    const resolvingList = eObject.eGetResolve(eFeature, true)
                     for (const resolve of await Promise.all(promises)) {
-                        const eDeliver = eObject.eDeliver()
-                        eObject.eSetDeliver(false)
-                        list.set(resolve.index, resolve.newValue)
-                        eObject.eSetDeliver(eDeliver)
-                        if (eDeliver && !eObject.eAdapters().isEmpty()) {
-                            eObject.eNotify(
-                                new Notification(eObject, EventType.RESOLVE, eFeature, resolve.oldValue, resolve.newValue, resolve.index)
-                            )
+                        if (resolve.newValue == resolve.oldValue || !isEResolvingObjectList<EObject>(resolvingList)) {
+                            continue
+                        }
+                        let index = resolve.index
+                        if (index >= list.size() || list.get(index) != resolve.oldValue) {
+                            index = list.indexOf(resolve.oldValue)
+                        }
+                        if (index >= 0) {
+                            resolvingList.resolveAt(index, resolve.oldValue, resolve.newValue)
                         }
                     }
                 } else {

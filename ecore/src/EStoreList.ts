@@ -549,22 +549,35 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
         if (this.resolvesProxies()) {
             const resolved = this.resolveProxy(object)
             if (resolved != object) {
-                // only the cache is updated: the store keeps the proxies
-                if (this._v) {
-                    this._v[index] = resolved
-                }
-                let notifications: ENotificationChain | null = null
-                if ((this._s.flags & CONTAINMENT) != 0) {
-                    notifications = this.inverseRemove(object, notifications)
-                    if (isEObjectInternal(resolved) && resolved.eInternalContainer() == null) {
-                        notifications = this.inverseAdd(resolved, notifications)
-                    }
-                }
-                this.createAndDispatchNotification(notifications, EventType.RESOLVE, object, resolved, index)
+                this.setResolved(index, object, resolved)
             }
             return resolved
         }
         return object
+    }
+
+    resolveAt(index: number, proxy: E, resolved: E): boolean {
+        if ((this._s.flags & OBJECT) == 0 || resolved == proxy || index < 0 || index >= this.size() || this.getRaw(index) != proxy) {
+            return false
+        }
+        this.setResolved(index, proxy, resolved)
+        return true
+    }
+
+    // setResolved replaces the proxy object at index by its resolution resolved, and notifies it
+    private setResolved(index: number, object: E, resolved: E): void {
+        // only the cache is updated: the store keeps the proxies
+        if (this._v) {
+            this._v[index] = resolved
+        }
+        let notifications: ENotificationChain | null = null
+        if ((this._s.flags & CONTAINMENT) != 0) {
+            notifications = this.inverseRemove(object, notifications)
+            if (isEObjectInternal(resolved) && resolved.eInternalContainer() == null) {
+                notifications = this.inverseAdd(resolved, notifications)
+            }
+        }
+        this.createAndDispatchNotification(notifications, EventType.RESOLVE, object, resolved, index)
     }
 
     // resolvesProxies reports whether the elements are objects whose proxies the list resolves.

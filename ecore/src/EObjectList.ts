@@ -16,3 +16,15 @@ export interface EObjectList<E> extends EList<E> {
 export function isEObjectList<E>(l: any): l is EObjectList<E> {
     return typeof l === "object" && l !== null && "getUnResolvedList" in l
 }
+
+// EResolvingObjectList is an object list that replaces a proxy by an object resolved apart, as
+// reading the proxy does: the inverse runs for a containment only, and a RESOLVE is notified.
+export interface EResolvingObjectList<E> extends EObjectList<E> {
+    // resolveAt replaces the proxy at index by resolved when proxy is still there, and returns
+    // whether it did.
+    resolveAt(index: number, proxy: E, resolved: E): boolean
+}
+
+export function isEResolvingObjectList<E>(l: any): l is EResolvingObjectList<E> {
+    return isEObjectList(l) && "resolveAt" in l
+}
