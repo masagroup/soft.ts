@@ -84,3 +84,38 @@ describe("EModelElementExt", () => {
         expectRoundTrip(r, a3, "//C/%%%")
     })
 })
+
+describe("EModelElementExt fragment escaping", () => {
+    // "!", "'", "(", ")" and "*" are escaped, as go url.PathEscape; a name or a source with a lone
+    // surrogate made getURIFragment throw "URI malformed", it gets the segment of its index
+    // (soft.ts audit D13)
+    test("characters escaped as go", () => {
+        const p = newPackage()
+        const c = getEcoreFactory().createEClass()
+        c.setName("a!b'c(d)e*f")
+        p.getEClassifiers().add(c)
+        const r = newResource(p)
+        expectRoundTrip(r, c, "//a%21b%27c%28d%29e%2Af")
+    })
+
+    test("a name with a lone surrogate", () => {
+        const p = newPackage()
+        const c1 = getEcoreFactory().createEClass()
+        c1.setName("C")
+        const c2 = getEcoreFactory().createEClass()
+        c2.setName("\ud800")
+        p.getEClassifiers().add(c1)
+        p.getEClassifiers().add(c2)
+        const r = newResource(p)
+        expectRoundTrip(r, c2, "//@eClassifiers.1")
+    })
+
+    test("an annotation source with a lone surrogate", () => {
+        const p = newPackage()
+        const a = getEcoreFactory().createEAnnotation()
+        a.setSource("x\udc00")
+        p.getEAnnotations().add(a)
+        const r = newResource(p)
+        expectRoundTrip(r, a, "//@eAnnotations.0")
+    })
+})
