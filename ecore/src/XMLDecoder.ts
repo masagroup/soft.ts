@@ -1048,15 +1048,19 @@ export class XMLDecoder implements EDecoder {
     }
 
     private handleProxy(eProxy: EObject, id: string): void {
-        const resourceURI = this._resource.getURI()
-        if (!resourceURI) {
-            return
-        }
-
         let uri: URI
         try {
             uri = new URI(id)
         } catch {
+            return
+        }
+
+        // in a resource without uri, the uri is kept as it is written, as EMF's XMLHandler resolves no
+        // uri when the resource has none
+        const eObjectInternal = eProxy as EObjectInternal
+        const resourceURI = this._resource.getURI()
+        if (!resourceURI) {
+            eObjectInternal.eSetProxyURI(uri)
             return
         }
 
@@ -1066,7 +1070,6 @@ export class XMLDecoder implements EDecoder {
         }
 
         // set object proxy uri
-        const eObjectInternal = eProxy as EObjectInternal
         eObjectInternal.eSetProxyURI(uri)
 
         if (resourceURI.equals(uri.trimFragment())) {

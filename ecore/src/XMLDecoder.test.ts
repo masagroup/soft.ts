@@ -273,6 +273,25 @@ describe("XMLDecoder go parity", () => {
         expect(diagnostic.column).toBe(10)
     })
 
+    // in a resource without uri, an href is the proxy uri as it is written, not resolved nor dropped
+    // (soft.go 56dc96f)
+    test("proxies of a resource without uri", () => {
+        for (const href of ["other.xml#//@next", "file:///other.xml#/"]) {
+            for (const document of [
+                `<links:Node xmlns:links="http://links"><next href="${href}"/></links:Node>`,
+                `<links:Node xmlns:links="http://links" next="${href}"/>`
+            ]) {
+                const { rs, next } = newLinksResourceSet()
+                const r = rs.createResource(null!)
+                new XMLDecoder(r).decode(encoder.encode(document))
+                expect(r.getErrors().isEmpty()).toBeTruthy()
+                const eProxy = r.eContents().get(0).eGetResolve(next, false) as EObjectInternal
+                expect(eProxy.eIsProxy()).toBeTruthy()
+                expect(eProxy.eProxyURI()?.toString()).toBe(href)
+            }
+        }
+    })
+
     test("xmi:id", () => {
         const doc = `<?xml version="1.0" encoding="UTF-8"?>
 <ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmi:id="0" name="p">
