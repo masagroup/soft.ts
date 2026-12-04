@@ -68,15 +68,20 @@ export class EStructuralFeatureExt extends EStructuralFeatureImpl {
         return null
     }
 
-    // set the value of defaultValue
+    // setDefaultValue sets the default value through its literal, as soft.go and EMF: the generated
+    // setter it called throws (soft.ts audit D02). A null value clears the literal.
     setDefaultValue(newDefaultValue: any) {
         const eType = this.getEType()
         if (isEDataType(eType)) {
-            // a data type belongs to a package
-            const factory = eType.getEPackage()!.getEFactoryInstance()
-            const literal = factory.convertToString(eType, newDefaultValue)
-            super.setDefaultValue(literal)
-            this._defaultValueFactory = null // reset default value
+            let literal = ""
+            if (newDefaultValue !== null && newDefaultValue !== undefined) {
+                const factory = eType.getEPackage()?.getEFactoryInstance()
+                if (!factory) {
+                    throw new Error(`Cannot serialize value: the data type '${eType.getName()}' has no package`)
+                }
+                literal = factory.convertToString(eType, newDefaultValue)
+            }
+            this.setDefaultValueLiteral(literal)
         } else {
             throw new Error("Cannot serialize value to object without an EDataType eType")
         }

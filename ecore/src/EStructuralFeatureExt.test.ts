@@ -9,6 +9,7 @@
 
 // regressions of the ecore fixes of soft.go #209
 import { describe, expect, test } from "vitest"
+import { getEcoreFactory, getEcorePackage } from "./internal.js"
 import { model } from "./testing/GoParityEcore.js"
 
 describe("ecore go parity", () => {
@@ -45,5 +46,48 @@ describe("ecore go parity", () => {
         expect(a.getDefaultValue()).toBe(dt.getDefaultValue())
         a.setDefaultValueLiteral("7")
         expect(a.getDefaultValue()).toBe(7)
+    })
+})
+
+describe("EStructuralFeature setDefaultValue", () => {
+    // setDefaultValue called the generated setter, which throws: it now sets the literal, as soft.go
+    // and EMF (soft.ts audit D02)
+    const newAttribute = () => {
+        const a = getEcoreFactory().createEAttribute()
+        a.setName("a")
+        a.setEType(getEcorePackage().getEInt())
+        return a
+    }
+
+    test("sets the literal", () => {
+        const a = newAttribute()
+        a.setDefaultValue(42)
+        expect(a.getDefaultValueLiteral()).toBe("42")
+        expect(a.getDefaultValue()).toBe(42)
+        a.setDefaultValue(7)
+        expect(a.getDefaultValue()).toBe(7)
+    })
+
+    test("reflectively", () => {
+        const a = newAttribute()
+        a.eSet(getEcorePackage().getEStructuralFeature_DefaultValue(), 3)
+        expect(a.getDefaultValueLiteral()).toBe("3")
+        expect(a.eGet(getEcorePackage().getEStructuralFeature_DefaultValue())).toBe(3)
+    })
+
+    test("null clears the literal", () => {
+        const a = newAttribute()
+        a.setDefaultValue(42)
+        a.setDefaultValue(null)
+        expect(a.getDefaultValueLiteral()).toBe("")
+        expect(a.getDefaultValue()).toBe(0)
+    })
+
+    test("a data type without package", () => {
+        const a = getEcoreFactory().createEAttribute()
+        const t = getEcoreFactory().createEDataType()
+        t.setName("T")
+        a.setEType(t)
+        expect(() => a.setDefaultValue(1)).toThrow("the data type 'T' has no package")
     })
 })
