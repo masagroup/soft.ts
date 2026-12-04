@@ -51,6 +51,6 @@
     "ts-results-es": "^7.1.0"
   },
   "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "4.69.3"
+    "@rollup/rollup-linux-x64-gnu": "4.70.0"
   }
 }
