@@ -40,8 +40,19 @@ export class EPackageRegistryImpl implements EPackageRegistry {
     registerPackage(pack: EPackage): void {
         this._packages.set(pack.getNsURI(), pack)
     }
+    // unregisterPackage removes pack, not another package of its nsURI, and finds it under the nsURI it
+    // was registered with when its nsURI changed since (soft.ts audit D14)
     unregisterPackage(pack: EPackage): void {
-        this._packages.delete(pack.getNsURI())
+        const nsURI = pack.getNsURI()
+        if (this._packages.get(nsURI) === pack) {
+            this._packages.delete(nsURI)
+            return
+        }
+        for (const [key, value] of this._packages) {
+            if (value === pack) {
+                this._packages.delete(key)
+            }
+        }
     }
 
     getPackage(nsURI: string): EPackage | null {
