@@ -256,9 +256,9 @@ describe("XMLDecoder go parity", () => {
 
     test("xmi:id", () => {
         const doc = `<?xml version="1.0" encoding="UTF-8"?>
-<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmi:id="_p" name="p">
-  <eClassifiers xsi:type="ecore:EClass" xmi:id="_a" name="A" eSuperTypes="_b"/>
-  <eClassifiers xsi:type="ecore:EClass" xmi:id="_b" name="B"/>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmi:id="0" name="p">
+  <eClassifiers xsi:type="ecore:EClass" xmi:id="1" name="A" eSuperTypes="2"/>
+  <eClassifiers xsi:type="ecore:EClass" xmi:id="2" name="B"/>
 </ecore:EPackage>`
         for (const withIDManager of [false, true]) {
             const r = new EResourceSetImpl().createResource(new URI("file:///p.ecore"))

@@ -285,6 +285,46 @@ describe("IDManager ids", () => {
         expect(m.getEObject("12")).toBe(a)
     })
 
+    // an id out of range, negative or not a safe integer, or a text that is not the decimal of an
+    // id, is an error and the object keeps its id; null removes the id
+    test("incremental ids out of range", () => {
+        const m = new IncrementalIDManager()
+        const a = instance(mock<EObject>())
+        m.setID(a, 100)
+        for (const id of [-1, -5, 1.5, NaN, Infinity, 2 ** 53, -1n, 2n ** 64n, "-1", "+100", "0100", " 100", "1e2", true]) {
+            expect(() => m.setID(a, id), String(id)).toThrow()
+            expect(m.getID(a), String(id)).toBe(100)
+        }
+        expect(m.getEObject("100")).toBe(a)
+        expect(m.getEObject(100n)).toBe(a)
+        for (const id of ["+100", "0100", -1, 2n ** 64n]) {
+            expect(m.getEObject(id), String(id)).toBeNull()
+        }
+        m.setID(a, "0")
+        expect(m.getID(a)).toBe(0)
+        m.setID(a, null)
+        expect(m.getID(a)).toBeUndefined()
+    })
+
+    // an object attached again does not take its detached id back from the object that has it now:
+    // it gets a new id
+    test("incremental detached id taken", () => {
+        const m = new IncrementalIDManager()
+        const b = instance(mock<EObject>())
+        const d = instance(mock<EObject>())
+        m.setID(b, 100)
+        m.unRegister(b)
+        m.setID(d, 100)
+        m.register(b)
+        expect(m.getID(d)).toBe(100)
+        expect(m.getEObject(100)).toBe(d)
+        expect(m.getID(b)).toBe(101)
+        expect(m.getEObject(101)).toBe(b)
+        expect(m.getDetachedID(b)).toBeUndefined()
+        m.unRegister(b)
+        expect(m.getDetachedID(b)).toBe(101)
+    })
+
     test("uuid getEObject with an invalid id", () => {
         const m = new UUIDManager()
         expect(m.getEObject("foo")).toBeNull()

@@ -58,6 +58,11 @@ export abstract class UniqueIDManager<ID, K extends Primitive> implements EObjec
                 newID = this.newID()
             } else {
                 this._detachedToID.delete(eObject)
+                // a detached id given to another object since stays with it
+                const owner = this._idToObject.get(this.toKey(newID))
+                if (owner && owner !== eObject) {
+                    newID = this.newID()
+                }
             }
             this.setObjectID(eObject, newID)
         }
@@ -172,14 +177,28 @@ export class IncrementalIDManager extends UniqueIDManager<number, number> {
         return id !== undefined && id >= 0
     }
 
+    // toID returns undefined for undefined or null, which removes the id; another value that is not
+    // an id, negative, not a safe integer, or a text other than the decimal of an id ("+1", "01"),
+    // is an error: it removed the id, or gave an object several texts
     toID(v: any): number | undefined {
-        if (typeof v === "string") {
-            // a decimal integer, as "12abc" is not the id 12
-            return /^\d+$/.test(v) ? parseInt(v) : undefined
-        } else if (typeof v === "number") {
-            return v as number
+        if (v === undefined || v === null) {
+            return undefined
         }
-        return undefined
+        let id: number
+        if (typeof v === "string") {
+            if (!/^(0|[1-9]\d*)$/.test(v)) {
+                throw new Error(`id '${v}' is not the decimal of an id`)
+            }
+            id = Number(v)
+        } else if (typeof v === "number" || typeof v === "bigint") {
+            id = Number(v)
+        } else {
+            throw new Error(`id '${String(v)}' not supported by IncrementalIDManager`)
+        }
+        if (!Number.isSafeInteger(id) || id < 0) {
+            throw new Error(`id '${String(v)}' out of range`)
+        }
+        return id
     }
 
     toKey(id: number | undefined): number | undefined {
