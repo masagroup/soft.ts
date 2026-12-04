@@ -109,6 +109,11 @@ export class DeepEqual {
         if (p1 === p2) {
             return true
         }
+        // two NaN are equal, as EMF compares the values with Double.equals: a NaN attribute made
+        // equals(o, copy(o)) false
+        if (Number.isNaN(p1) && Number.isNaN(p2)) {
+            return true
+        }
         if (p1 == null || p2 == null) {
             return p1 === p2
         }

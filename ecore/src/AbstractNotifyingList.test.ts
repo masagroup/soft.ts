@@ -75,6 +75,13 @@ class NotifyingListTest<E> extends AbstractNotifyingList<E> {
     }
 }
 
+class NonUniqueNotifyingListTest<E> extends NotifyingListTest<E> {
+    constructor(v: E[] = []) {
+        super(v)
+        this._isUnique = false
+    }
+}
+
 describe("AbstractNotifyingList", () => {
     test("add", () => {
         // add
@@ -223,6 +230,26 @@ describe("AbstractNotifyingList", () => {
         expect(l.toArray()).toEqual([1, 4, 5, 2, 3])
 
         expect(l.insertAll(0, new ImmutableEList())).toBeFalsy()
+    })
+
+    test("addAll of a non-unique list to itself notifies the added elements", () => {
+        const l = new NonUniqueNotifyingListTest<number>([1, 2])
+        expect(l.addAll(l)).toBeTruthy()
+        verify(l.getMockNotifier().eNotify(anything())).once()
+        let n = capture(l.getMockNotifier().eNotify).last()[0]
+        expect(n.getEventType()).toBe(EventType.ADD_MANY)
+        expect(n.getNewValue()).toEqual([1, 2])
+        expect(n.getPosition()).toBe(2)
+        expect(l.toArray()).toEqual([1, 2, 1, 2])
+
+        const one = new NonUniqueNotifyingListTest<number>([1])
+        expect(one.insertAll(0, one)).toBeTruthy()
+        verify(one.getMockNotifier().eNotify(anything())).once()
+        n = capture(one.getMockNotifier().eNotify).last()[0]
+        expect(n.getEventType()).toBe(EventType.ADD)
+        expect(n.getNewValue()).toBe(1)
+        expect(n.getPosition()).toBe(0)
+        expect(one.toArray()).toEqual([1, 1])
     })
 
     test("set", () => {

@@ -15,13 +15,17 @@ import {
     EList,
     ENotification,
     EObject,
+    EObjectInternal,
     EObjectImpl,
+    EOPPOSITE_FEATURE_BASE,
     EReference,
     EResourceImpl,
+    EResourceSetImpl,
     EventType,
     getEcoreFactory,
     getEcorePackage,
-    UNBOUNDED_MULTIPLICITY
+    UNBOUNDED_MULTIPLICITY,
+    URI
 } from "./internal.js"
 import { model } from "./testing/GoParityEcore.js"
 
@@ -375,5 +379,95 @@ describe("recursive containment", () => {
         b.eSet(parent, a)
         expect(b.eContainer()).toBe(a)
         expect((root.eGet(children) as EList<EObject>).toArray()).toEqual([a])
+    })
+})
+
+// a recorder of the notifications of an object
+function recordNotifications(o: EObject): ENotification[] {
+    const notifications: ENotification[] = []
+    o.eAdapters().add(
+        new (class extends AbstractEAdapter {
+            notifyChanged(n: ENotification) {
+                notifications.push(n)
+            }
+        })()
+    )
+    return notifications
+}
+
+describe("dynamic single reference", () => {
+    // a dynamic single reference with an inverse set to its current value notifies the "touch" SET,
+    // as EMF InternalSettingDelegateSingleEObject.dynamicSet and the dynamic attributes
+    test("set to its current value notifies SET", () => {
+        const f = getEcoreFactory()
+        const ePackage = f.createEPackage()
+        ePackage.setEFactoryInstance(f.createEFactory())
+        const node = f.createEClass()
+        node.setName("Node")
+        ePackage.getEClassifiers().add(node)
+        const child = f.createEReference()
+        child.setName("child")
+        child.setEType(node)
+        child.setContainment(true)
+        node.getEStructuralFeatures().add(child)
+        const friend = f.createEReference()
+        friend.setName("friend")
+        friend.setEType(node)
+        friend.setEOpposite(friend)
+        node.getEStructuralFeatures().add(friend)
+
+        for (const reference of [child, friend]) {
+            const o = ePackage.getEFactoryInstance().create(node)
+            const value = ePackage.getEFactoryInstance().create(node)
+            o.eSet(reference, value)
+            const notifications = recordNotifications(o)
+
+            o.eSet(reference, value)
+            expect(notifications.length).toBe(1)
+            const n = notifications[0]
+            expect(n.getEventType()).toBe(EventType.SET)
+            expect(n.getFeature()).toBe(reference)
+            expect(n.getOldValue()).toBe(value)
+            expect(n.getNewValue()).toBe(value)
+            expect(o.eGet(reference)).toBe(value)
+        }
+    })
+})
+
+describe("proxy container", () => {
+    // resolving a proxy container notifies a RESOLVE only for a container reference of the object (a
+    // containment with an opposite), as EMF: a containment without opposite has no feature of the
+    // object to notify
+    test("resolving it notifies only for a container reference", () => {
+        const f = getEcoreFactory()
+        const ePackage = f.createEPackage()
+        ePackage.setEFactoryInstance(f.createEFactory())
+        const node = f.createEClass()
+        node.setName("Node")
+        ePackage.getEClassifiers().add(node)
+        for (const name of ["first", "second"]) {
+            const kids = f.createEReference()
+            kids.setName(name)
+            kids.setEType(node)
+            kids.setUpperBound(UNBOUNDED_MULTIPLICITY)
+            kids.setContainment(true)
+            node.getEStructuralFeatures().add(kids)
+        }
+        const resourceSet = new EResourceSetImpl()
+        const resource = resourceSet.createResource(new URI("file:///container.xml"))!
+        const container = ePackage.getEFactoryInstance().create(node)
+        resource.eContents().add(container)
+
+        for (const featureID of [0, 1]) {
+            const proxy = ePackage.getEFactoryInstance().create(node) as EObjectInternal
+            proxy.eSetProxyURI(new URI("file:///container.xml#/"))
+            const o = ePackage.getEFactoryInstance().create(node) as EObjectInternal
+            o.eSetInternalResource(resource)
+            o.eSetInternalContainer(proxy, EOPPOSITE_FEATURE_BASE - featureID)
+            const notifications = recordNotifications(o)
+
+            expect(o.eContainer()).toBe(container)
+            expect(notifications).toEqual([])
+        }
     })
 })

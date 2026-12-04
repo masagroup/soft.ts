@@ -50,8 +50,8 @@ export abstract class AbstractEList<E> implements EList<E> {
             c = getNonDuplicates<E>(this, c)
             if (c.isEmpty()) return false
         }
-        this.doAddAll(c)
-        return true
+        // the list changed when the collection was not empty
+        return this.doAddAll(c)
     }
 
     // insertUnique inserts e at index without the scan for a duplicate that insert does, for a
@@ -74,8 +74,8 @@ export abstract class AbstractEList<E> implements EList<E> {
             c = getNonDuplicates<E>(this, c)
             if (c.isEmpty()) return false
         }
-        this.doInsertAll(index, c)
-        return true
+        // the list changed when the collection was not empty
+        return this.doInsertAll(index, c)
     }
 
     remove(e: E): boolean {

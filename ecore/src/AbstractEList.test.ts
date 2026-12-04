@@ -55,6 +55,13 @@ describe("AbstractEList", () => {
         verify(s.removeAt(1)).once()
         verify(s.removeAt(0)).once()
     })
+
+    test("addAll and insertAll of nothing return false", () => {
+        const l = new BasicEList<number>([1])
+        expect(l.addAll(new BasicEList<number>())).toBeFalsy()
+        expect(l.insertAll(0, new BasicEList<number>())).toBeFalsy()
+        expect(l.toArray()).toEqual([1])
+    })
 })
 
 describe("AbstractEList addUnique", () => {

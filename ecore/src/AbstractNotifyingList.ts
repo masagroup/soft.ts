@@ -159,21 +159,26 @@ export abstract class AbstractNotifyingList<E> extends BasicEList<E> implements 
         this.createAndDispatchNotification(notifications, EventType.ADD, null, e, index)
     }
 
+    // doInsertAll inserts the elements of c at index. The elements are read once, before the
+    // insertion: when c is the list itself (or a view of its array), reading it afterwards gave the
+    // list after the insertion
     protected doInsertAll(index: number, c: Collection<E>): boolean {
         if (c.isEmpty()) {
             return false
         }
 
+        const array = c.toArray()
+        const elements = array === this._v ? array.slice() : array
         const result = this.performInsertAll(index, c)
         let notifications: ENotificationChain | null = new NotificationChain()
-        for (const e of c) {
+        for (const e of elements) {
             notifications = this.inverseAdd(e, notifications)
         }
         this.createAndDispatchNotificationFn(notifications, () => {
-            if (c.size() == 1) {
-                return this.createNotification(EventType.ADD, null, c[Symbol.iterator]().next().value, index)
+            if (elements.length == 1) {
+                return this.createNotification(EventType.ADD, null, elements[0], index)
             } else {
-                return this.createNotification(EventType.ADD_MANY, null, c.toArray(), index)
+                return this.createNotification(EventType.ADD_MANY, null, elements, index)
             }
         })
         return result
