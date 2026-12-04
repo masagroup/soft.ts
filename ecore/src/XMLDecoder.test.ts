@@ -11,6 +11,7 @@ import { describe, expect, test } from "vitest"
 import {
     EAttribute,
     EClass,
+    EDiagnostic,
     EList,
     EMap,
     EObject,
@@ -254,6 +255,43 @@ describe("XMLDecoder go parity", () => {
         expect(r.getErrors().get(0).location).toBe("")
     })
 
+    // the diagnostics give the 1-based line and column of the document where the error is read
+    // (soft.go a81009b)
+    test("diagnostics give the line and column of the document", () => {
+        const { rs } = newLinksResourceSet()
+        const r = rs.createResource(new URI("file:///c.xml"))
+        new XMLDecoder(r).decode(
+            encoder.encode(`<links:Node xmlns:links="http://links">
+  <next/>
+  <nope/>
+</links:Node>`)
+        )
+        expect(r.getErrors().size()).toBe(1)
+        const diagnostic = r.getErrors().get(0) as EDiagnostic
+        expect(diagnostic.message).toBe("Feature nope not found")
+        expect(diagnostic.line).toBe(3)
+        expect(diagnostic.column).toBe(10)
+    })
+
+    // in a resource without uri, an href is the proxy uri as it is written, not resolved nor dropped
+    // (soft.go 56dc96f)
+    test("proxies of a resource without uri", () => {
+        for (const href of ["other.xml#//@next", "file:///other.xml#/"]) {
+            for (const document of [
+                `<links:Node xmlns:links="http://links"><next href="${href}"/></links:Node>`,
+                `<links:Node xmlns:links="http://links" next="${href}"/>`
+            ]) {
+                const { rs, next } = newLinksResourceSet()
+                const r = rs.createResource(null!)
+                new XMLDecoder(r).decode(encoder.encode(document))
+                expect(r.getErrors().isEmpty()).toBeTruthy()
+                const eProxy = r.eContents().get(0).eGetResolve(next, false) as EObjectInternal
+                expect(eProxy.eIsProxy()).toBeTruthy()
+                expect(eProxy.eProxyURI()?.toString()).toBe(href)
+            }
+        }
+    })
+
     test("xmi:id", () => {
         const doc = `<?xml version="1.0" encoding="UTF-8"?>
 <ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmi:id="0" name="p">
@@ -313,6 +351,25 @@ describe("XMLDecoder data type list", () => {
 })
 
 describe("XMLDecoder errors", () => {
+    // the children of a root element of an unknown package are not read as roots: the unknown root
+    // is reported, and its content skipped as the content of an element in error (soft.go 728ef2c)
+    test("the children of an unknown root element are not read as roots", () => {
+        for (const [document, message] of [
+            [
+                `<x:Root xmlns:x="http://unknown" xmlns:links="http://links"><links:Node/><links:Node/></x:Root>`,
+                "Package {'x'='http://unknown'} not found"
+            ],
+            [`<Root xmlns="http://unknown" xmlns:links="http://links"><links:Node/><links:Node/></Root>`, "URI http://unknown not found"]
+        ]) {
+            const { rs } = newLinksResourceSet()
+            const r = rs.createResource(new URI("file:///c.xml"))
+            new XMLDecoder(r).decode(encoder.encode(document))
+            expect(r.eContents().size()).toBe(0)
+            expect(r.getErrors().isEmpty()).toBeFalsy()
+            expect(r.getErrors().get(0).message).toBe(message)
+        }
+    })
+
     // an unknown element, nested content included, must not cost the known siblings after it
     test("unknown element keeps later siblings", () => {
         const factory = getEcoreFactory()

@@ -269,3 +269,38 @@ describe("BinaryEncoder", () => {
         expect(encode(null!)).not.toContain("prefixes")
     })
 })
+
+describe("BinaryEncoder package growth", () => {
+    // each class added to a package after the encoder wrote a first class of that package gets its own
+    // id, decoded as that class by the decoder of the first encoding: they all got the id -1
+    // (soft.go d264f05)
+    test("a class added to a package after its first encoding gets its own id", () => {
+        const f = getEcoreFactory()
+        const ePackage = f.createEPackage()
+        ePackage.setName("growing")
+        ePackage.setNsURI("http://growing")
+        ePackage.setEFactoryInstance(f.createEFactory())
+        const newClass = (name: string): EClass => {
+            const eClass = f.createEClass()
+            eClass.setName(name)
+            ePackage.getEClassifiers().add(eClass)
+            return eClass
+        }
+        const eClassA = newClass("A")
+        const eResourceSet = new EResourceSetImpl()
+        eResourceSet.getPackageRegistry().registerPackage(ePackage)
+        const eResource = eResourceSet.createResource(new URI("file:///growing.bin"))
+
+        const encoder = new BinaryEncoder(eResource)
+        const bytesA = encoder.encodeObject(ePackage.getEFactoryInstance().create(eClassA)).unwrap()
+        const eClassB = newClass("B")
+        const eClassC = newClass("C")
+        const bytesB = encoder.encodeObject(ePackage.getEFactoryInstance().create(eClassB)).unwrap()
+        const bytesC = encoder.encodeObject(ePackage.getEFactoryInstance().create(eClassC)).unwrap()
+
+        const decoder = new BinaryDecoder(eResource)
+        expect(decoder.decodeObject(bytesA).unwrap().eClass()).toBe(eClassA)
+        expect(decoder.decodeObject(bytesB).unwrap().eClass()).toBe(eClassB)
+        expect(decoder.decodeObject(bytesC).unwrap().eClass()).toBe(eClassC)
+    })
+})

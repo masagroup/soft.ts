@@ -797,6 +797,9 @@ export class XMLDecoder implements EDecoder {
             const prefix = this._namespaces.getPrefix(uri)
             if (prefix) this.handleUnknownPackage(prefix, uri)
             else this.handleUnknownURI(uri)
+            // a placeholder, as for an unknown class: the children of the element are its content, not
+            // roots, as EMF's XMLHandler skips the content of an element in error
+            this.processObject(null)
             return null
         }
     }
@@ -1048,15 +1051,19 @@ export class XMLDecoder implements EDecoder {
     }
 
     private handleProxy(eProxy: EObject, id: string): void {
-        const resourceURI = this._resource.getURI()
-        if (!resourceURI) {
-            return
-        }
-
         let uri: URI
         try {
             uri = new URI(id)
         } catch {
+            return
+        }
+
+        // in a resource without uri, the uri is kept as it is written, as EMF's XMLHandler resolves no
+        // uri when the resource has none
+        const eObjectInternal = eProxy as EObjectInternal
+        const resourceURI = this._resource.getURI()
+        if (!resourceURI) {
+            eObjectInternal.eSetProxyURI(uri)
             return
         }
 
@@ -1066,7 +1073,6 @@ export class XMLDecoder implements EDecoder {
         }
 
         // set object proxy uri
-        const eObjectInternal = eProxy as EObjectInternal
         eObjectInternal.eSetProxyURI(uri)
 
         if (resourceURI.equals(uri.trimFragment())) {
@@ -1316,7 +1322,18 @@ export class XMLDecoder implements EDecoder {
     // diagnostic returns a diagnostic at the current position of the parser: the location of a
     // resource without uri is empty
     private diagnostic(message: string): EDiagnostic {
-        return new EDiagnosticImpl(message, this._resource.getURI()?.toString() ?? "", this._parser.line, this._parser.column)
+        return new EDiagnosticImpl(message, this._resource.getURI()?.toString() ?? "", this.line(), this.column())
+    }
+
+    // line returns the 1-based line of the document the parser has read to: sax counts from 0
+    private line(): number {
+        return this._parser.line + 1
+    }
+
+    // column returns the 1-based column of the document the parser has read to: sax counts the
+    // characters read on the line
+    private column(): number {
+        return this._parser.column + 1
     }
 
     // createFromString creates the value of eDataType from str, read for eFeature: a factory throws on
@@ -1340,8 +1357,8 @@ export class XMLDecoder implements EDecoder {
                 new IllegalValueDiagnostic(
                     e instanceof Error ? e.message : String(e),
                     this._resource.getURI()?.toString() ?? "",
-                    this._parser.line,
-                    this._parser.column,
+                    this.line(),
+                    this.column(),
                     eFeature,
                     eDataType,
                     str

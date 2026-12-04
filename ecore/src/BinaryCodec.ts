@@ -19,6 +19,11 @@ export class BinaryOptions {
     static BINARY_OPTION_CODEC_EXTENSION = "CODEC_EXTENSION" // msgpack codec extension object
     static BINARY_OPTION_NAMESPACE_ATTRIBUTE = "NAMESPACE_ATTRIBUTE" // if true, namespaces informations are encoded
     static BINARY_OPTION_MAX_DEPTH = "MAX_DEPTH" // number, the maximum nesting of the objects a decoder reads (BINARY_DEFAULT_MAX_DEPTH)
+    // decode: if true, a package that is not in the package registry is only looked up in the
+    // resources already in the resource set, never loaded from the uri the input names. By default the
+    // decoder loads it, as EMF does: set it when the input is not trusted, so that the input cannot
+    // choose which file or uri the resource set opens.
+    static BINARY_OPTION_NO_PACKAGE_LOADING = "NO_PACKAGE_LOADING"
     // BINARY_DEFAULT_MAX_DEPTH is the maximum nesting of the objects the decoder reads when
     // BINARY_OPTION_MAX_DEPTH is not given. An object is decoded inside the object that first refers
     // to it, by containment or by a plain reference, so the nesting of a resource is the length of
