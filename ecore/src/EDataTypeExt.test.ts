@@ -8,7 +8,7 @@
 // *****************************************************************************
 
 import { describe, expect, test } from "vitest"
-import { getEcoreFactory, getEcorePackage } from "./internal.js"
+import { AbstractEAdapter, ENotification, getEcoreFactory, getEcorePackage } from "./internal.js"
 
 function dataType(instanceTypeName: string) {
     const eDataType = getEcoreFactory().createEDataType()
@@ -42,14 +42,18 @@ describe("EDataTypeExt", () => {
         for (const name of ["boolean", "bool"]) {
             expect(dataType(name).getDefaultValue(), name).toBe(false)
         }
-        // a string or a Java wrapper has no default value
-        for (const name of ["string", "java.lang.String", "java.lang.Integer", "java.lang.Boolean", "java.math.BigInteger"]) {
+        // a string has the empty string, as soft.go and the generated code (EMF gives null)
+        for (const name of ["string", "java.lang.String"]) {
+            expect(dataType(name).getDefaultValue(), name).toBe("")
+        }
+        // a Java wrapper has no default value
+        for (const name of ["java.lang.Integer", "java.lang.Boolean", "java.math.BigInteger"]) {
             expect(dataType(name).getDefaultValue(), name).toBeNull()
         }
         for (const name of ["Date", "Uint8Array", "any", ""]) {
             expect(dataType(name).getDefaultValue(), name).toBeNull()
         }
-        expect(getEcorePackage().getEString().getDefaultValue()).toBeNull()
+        expect(getEcorePackage().getEString().getDefaultValue()).toBe("")
     })
 
     test("default value of the instance type of the GenTS annotation", () => {
@@ -98,7 +102,7 @@ describe("EDataTypeExt", () => {
         const o = p.getEFactoryInstance().create(root)
         expect(o.eGet(count)).toBe(0)
         expect(o.eGet(flag)).toBe(false)
-        expect(o.eGet(label)).toBeNull()
+        expect(o.eGet(label)).toBe("")
         o.eSet(count, 0)
         o.eSet(flag, false)
         expect(o.eIsSet(count)).toBe(false)
@@ -109,5 +113,57 @@ describe("EDataTypeExt", () => {
         o.eSet(count, null)
         expect(o.eIsSet(count)).toBe(false)
         expect(o.eGet(count)).toBe(0)
+    })
+
+    // a string attribute without default literal reads the empty string, as soft.go and the
+    // generated code: null resets it to the empty string, which is not set; an unsettable string
+    // keeps null, which an xml document saves as xsi:nil
+    test("a dynamic string attribute reads the empty string", () => {
+        const f = getEcoreFactory()
+        const p = f.createEPackage()
+        p.setName("m")
+        p.setNsURI("http://m")
+        const root = f.createEClass()
+        root.setName("Root")
+        p.getEClassifiers().add(root)
+        const attribute = (name: string, unsettable: boolean) => {
+            const a = f.createEAttribute()
+            a.setName(name)
+            a.setEType(getEcorePackage().getEString())
+            a.setUnsettable(unsettable)
+            root.getEStructuralFeatures().add(a)
+            return a
+        }
+        const label = attribute("label", false)
+        const note = attribute("note", true)
+        expect(label.getDefaultValue()).toBe("")
+
+        const o = p.getEFactoryInstance().create(root)
+        const notified: any[] = []
+        o.eAdapters().add(
+            new (class extends AbstractEAdapter {
+                notifyChanged(n: ENotification): void {
+                    notified.push(n.getNewValue())
+                }
+            })()
+        )
+        expect(o.eGet(label)).toBe("")
+        expect(o.eGet(note)).toBe("")
+
+        o.eSet(label, "")
+        expect(o.eIsSet(label)).toBe(false)
+        o.eSet(label, "a")
+        expect(o.eIsSet(label)).toBe(true)
+        o.eSet(label, null)
+        expect(o.eIsSet(label)).toBe(false)
+        expect(o.eGet(label)).toBe("")
+        expect(notified).toEqual(["", "a", ""])
+
+        o.eSet(note, null)
+        expect(o.eIsSet(note)).toBe(true)
+        expect(o.eGet(note)).toBeNull()
+        o.eUnset(note)
+        expect(o.eIsSet(note)).toBe(false)
+        expect(o.eGet(note)).toBe("")
     })
 })

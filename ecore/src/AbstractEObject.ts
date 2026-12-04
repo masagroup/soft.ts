@@ -54,21 +54,27 @@ function isNumeric(n: any): boolean {
 }
 
 // eDynamicStoredValue returns the value eDynamicSet stores for newValue set to a single-valued
-// feature, and the new value to notify, as EMF does: null set to an attribute whose type has a
-// default value (a number, a boolean...) stores no value, and notifies the default value of the
-// feature; null set to an unsettable feature, or to an attribute with a default value, stores NIL in
-// the properties that keep it.
+// feature, and the new value to notify, as EMF does: null set to an attribute of a primitive type
+// (a number, a boolean...) stores no value, and notifies the default value of the feature; null set
+// to a string attribute without default literal resets it to the empty string; null set to an
+// unsettable feature, or to an attribute with a default literal, stores NIL in the properties that
+// keep it.
 function eDynamicStoredValue(properties: EDynamicProperties, feature: EStructuralFeature, newValue: any): [any, any] {
     if (newValue !== null && newValue !== undefined) {
         return [newValue, newValue]
     }
     if (isEAttribute(feature)) {
-        const eType = feature.getEType()
-        if (eType && eType.getDefaultValue() != null) {
+        const typeDefaultValue = feature.getEType()?.getDefaultValue() ?? null
+        // a primitive cannot be null; a string, whose type has the empty string as default value,
+        // can
+        if (typeDefaultValue !== null && typeof typeDefaultValue !== "string") {
             return [null, feature.getDefaultValue()]
         }
-        if (!feature.isUnsettable() && feature.getDefaultValue() == null) {
-            return [null, null]
+        // without default literal, the default value of the feature is the one of its type: null set
+        // to the feature resets it to that value
+        const defaultValue = feature.getDefaultValue() ?? null
+        if (!feature.isUnsettable() && defaultValue === typeDefaultValue) {
+            return [null, defaultValue]
         }
     } else if (!feature.isUnsettable()) {
         return [null, null]
