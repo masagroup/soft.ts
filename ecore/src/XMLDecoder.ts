@@ -797,6 +797,9 @@ export class XMLDecoder implements EDecoder {
             const prefix = this._namespaces.getPrefix(uri)
             if (prefix) this.handleUnknownPackage(prefix, uri)
             else this.handleUnknownURI(uri)
+            // a placeholder, as for an unknown class: the children of the element are its content, not
+            // roots, as EMF's XMLHandler skips the content of an element in error
+            this.processObject(null)
             return null
         }
     }

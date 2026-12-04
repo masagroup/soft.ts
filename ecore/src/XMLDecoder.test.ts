@@ -351,6 +351,25 @@ describe("XMLDecoder data type list", () => {
 })
 
 describe("XMLDecoder errors", () => {
+    // the children of a root element of an unknown package are not read as roots: the unknown root
+    // is reported, and its content skipped as the content of an element in error (soft.go 728ef2c)
+    test("the children of an unknown root element are not read as roots", () => {
+        for (const [document, message] of [
+            [
+                `<x:Root xmlns:x="http://unknown" xmlns:links="http://links"><links:Node/><links:Node/></x:Root>`,
+                "Package {'x'='http://unknown'} not found"
+            ],
+            [`<Root xmlns="http://unknown" xmlns:links="http://links"><links:Node/><links:Node/></Root>`, "URI http://unknown not found"]
+        ]) {
+            const { rs } = newLinksResourceSet()
+            const r = rs.createResource(new URI("file:///c.xml"))
+            new XMLDecoder(r).decode(encoder.encode(document))
+            expect(r.eContents().size()).toBe(0)
+            expect(r.getErrors().isEmpty()).toBeFalsy()
+            expect(r.getErrors().get(0).message).toBe(message)
+        }
+    })
+
     // an unknown element, nested content included, must not cost the known siblings after it
     test("unknown element keeps later siblings", () => {
         const factory = getEcoreFactory()
