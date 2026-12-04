@@ -837,6 +837,44 @@ describe("Binary go parity", () => {
     })
 })
 
+describe("64-bit integers of a dynamic data type", () => {
+    // the factory of a dynamic package gives int64, long, java.lang.Long and java.math.BigInteger
+    // values as bigint: they come back as bigint, exactly, beyond 2^53 too
+    test.each(["int64", "long", "java.lang.Long", "java.math.BigInteger"])("%s", (instanceTypeName) => {
+        const f = getEcoreFactory()
+        const p = f.createEPackage()
+        p.setName("l")
+        p.setNsPrefix("l")
+        p.setNsURI("http://l/" + instanceTypeName)
+        p.setEFactoryInstance(f.createEFactory())
+        const dataType = f.createEDataType()
+        dataType.setName("D")
+        dataType.setInstanceTypeName(instanceTypeName)
+        p.getEClassifiers().add(dataType)
+        const c = f.createEClass()
+        c.setName("C")
+        p.getEClassifiers().add(c)
+        const value = f.createEAttribute()
+        value.setName("v")
+        value.setEType(dataType)
+        c.getEStructuralFeatures().add(value)
+        const rs = new EResourceSetImpl()
+        rs.getPackageRegistry().registerPackage(p)
+
+        for (const v of [0n, 5n, -5n, 2n ** 53n + 1n, 2n ** 62n + 1n, -(2n ** 62n) - 1n, 2n ** 63n - 1n, -(2n ** 63n)]) {
+            const o: EObject = p.getEFactoryInstance()!.create(c)
+            o.eSet(value, v)
+            const r = rs.createResource(new URI("file:///l.bin"))!
+            r.eContents().add(o)
+            const bytes = new BinaryEncoder(r).encode(r).unwrap()
+            const r2 = rs.createResource(new URI("file:///l2.bin"))!
+            expect(new BinaryDecoder(r2).decode(bytes).isOk()).toBeTruthy()
+            expect(r2.eContents().get(0).eGet(value)).toBe(v)
+            rs.getResources().clear()
+        }
+    })
+})
+
 // encodeShop returns the bytes of testdata/shop.bin, a shop whose package testdata/shop.ecore is in no
 // registry: the input names the package by its uri
 function encodeShop(): Uint8Array {

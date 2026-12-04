@@ -64,12 +64,25 @@ class ClassData {
     featureData!: FeatureData[]
 }
 
+// givesBigInt tells whether eFactory gives the values of eDataType as bigint, by converting a zero: the
+// factory decides the type of the values (Ecore's ELong is a number, a dynamic int64 a bigint)
+function givesBigInt(eFactory: EFactory, eDataType: EDataType): boolean {
+    try {
+        return typeof eFactory.createFromString(eDataType, "0") === "bigint"
+    } catch {
+        return false
+    }
+}
+
 class FeatureData {
     featureID!: number
     eFeature!: EStructuralFeature
     featureKind!: BinaryFeatureKind | null
     eFactory!: EFactory
     eDataType!: EDataType
+    // whether the factory gives the values of the data type as bigint (int64, long, java.lang.Long,
+    // java.math.BigInteger of a dynamic package): a number is then decoded as an exact bigint
+    isBigInt = false
     // the class of the objects of a reference, null for any object
     eClass: EClass | null = null
 }
@@ -478,7 +491,7 @@ export class BinaryDecoder implements EDecoder {
                 break
             case BinaryFeatureKind.bfkNumber:
             case BinaryFeatureKind.bfkFloat32:
-                eObject.eSetFromID(featureData.featureID, this.decodeNumber())
+                eObject.eSetFromID(featureData.featureID, featureData.isBigInt ? this._decoder.decodeBigInt() : this.decodeNumber())
                 break
             case BinaryFeatureKind.bfkByte: {
                 // byte features were previously encoded by typescript as data strings, the character of the
@@ -550,6 +563,9 @@ export class BinaryDecoder implements EDecoder {
             featureData.eDataType = eFeature.getEAttributeType()
             // a data type belongs to a package
             featureData.eFactory = featureData.eDataType.getEPackage()!.getEFactoryInstance()
+            if (featureData.featureKind == BinaryFeatureKind.bfkNumber) {
+                featureData.isBigInt = givesBigInt(featureData.eFactory, featureData.eDataType)
+            }
         }
         return featureData
     }
