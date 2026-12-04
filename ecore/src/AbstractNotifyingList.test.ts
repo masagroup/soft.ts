@@ -15,9 +15,11 @@ import {
     ENotificationChain,
     ENotifier,
     EStructuralFeature,
+    EList,
     EventType,
     ImmutableEList
 } from "./internal.js"
+import { newMetaModel, record } from "./testing/NotifyingLists.js"
 
 class NotifyingListTest<E> extends AbstractNotifyingList<E> {
     private _mockNotifier: ENotifier
@@ -332,5 +334,32 @@ describe("AbstractNotifyingList", () => {
         expect(n.getNewValue()).toBe(2)
         expect(n.getPosition()).toBe(0)
         expect(l.toArray()).toEqual([2])
+    })
+})
+
+describe("AbstractNotifyingList unset", () => {
+    // the UNSET of a list never set notified the old value true: the old state was read after the
+    // clear, which sets it (soft.ts audit A09)
+    test("UNSET of an unsettable list never set", () => {
+        const m = newMetaModel()
+        m.Achildren.setUnsettable(true)
+        const a = m.newA()
+        const r = record(a)
+        a.eUnset(m.Achildren)
+        const unset = r.events.find((n) => n.getEventType() == EventType.UNSET)!
+        expect(unset.getOldValue()).toBe(false)
+        expect(unset.getNewValue()).toBe(false)
+    })
+
+    test("UNSET of an unsettable list set", () => {
+        const m = newMetaModel()
+        m.Achildren.setUnsettable(true)
+        const a = m.newA()
+        ;(a.eGet(m.Achildren) as EList<any>).add(m.newB())
+        const r = record(a)
+        a.eUnset(m.Achildren)
+        const unset = r.events.find((n) => n.getEventType() == EventType.UNSET)!
+        expect(unset.getOldValue()).toBe(true)
+        expect(unset.getNewValue()).toBe(false)
     })
 })

@@ -121,6 +121,15 @@ export class AbstractENotifierList extends BasicEList<EAdapter> {
         adapter.unsetTarget(this._notifier)
     }
 
+    // didSet removes the replaced adapter from the notifier and adds the new one: the replaced one kept
+    // its target, and the new one got none (soft.ts audit A11)
+    protected didSet(index: number, newAdapter: EAdapter, oldAdapter: EAdapter): void {
+        if (newAdapter !== oldAdapter) {
+            this.didRemove(index, oldAdapter)
+            this.didAdd(index, newAdapter)
+        }
+    }
+
     toJSON(): any {
         return {}
     }

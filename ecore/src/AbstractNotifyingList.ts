@@ -68,8 +68,9 @@ export abstract class AbstractNotifyingList<E> extends BasicEList<E> implements 
     // unset clears the list (EUnsettableList) and, for an unsettable feature, makes it unset and
     // notifies UNSET, from the old set state to false.
     unset(): void {
+        // read before the clear, which sets it (soft.ts audit A09)
+        const oldIsSet = this.isSet()
         this.clear()
-        const oldIsSet = this._isSet
         this._isSet = false
         if (this.isUnsettable()) {
             this.createAndDispatchNotification(null, EventType.UNSET, oldIsSet, false)

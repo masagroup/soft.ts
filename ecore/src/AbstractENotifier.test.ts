@@ -192,3 +192,28 @@ describe("Notifiers", () => {
         expect(ra.eventTypes()).toEqual([EventType.SET])
     })
 })
+
+describe("adapters of a notifier", () => {
+    // set on the adapters of a notifier kept the target of the replaced adapter and gave the new one
+    // none (soft.ts audit A11)
+    test("set of an adapter", () => {
+        class Targeted extends AbstractEAdapter {
+            events: ENotification[] = []
+            notifyChanged(notification: ENotification): void {
+                this.events.push(notification)
+            }
+        }
+        const m = newMetaModel()
+        const a = m.newA()
+        const r1 = new Targeted()
+        const r2 = new Targeted()
+        a.eAdapters().add(r1)
+        expect(r1.getTarget()).toBe(a)
+        a.eAdapters().set(0, r2)
+        expect(r1.getTarget()).toBeNull()
+        expect(r1.events.map((n) => n.getEventType())).toEqual([EventType.REMOVING_ADAPTER])
+        expect(r2.getTarget()).toBe(a)
+        a.eAdapters().set(0, r2)
+        expect(r2.getTarget()).toBe(a)
+    })
+})
