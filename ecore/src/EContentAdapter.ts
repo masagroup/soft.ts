@@ -96,14 +96,12 @@ export class EContentAdapter extends AbstractEAdapter {
                 }
                 break
             }
-            case EventType.UNSET: {
-                this.removeAdapterWithChecks(notification.getOldValue() as ENotifier, false, true)
-                this.addAdapter(notification.getNewValue() as ENotifier)
-                break
-            }
+            // the values of an UNSET of a list are its old and new set states, booleans: only the
+            // notifiers are handled, as soft.go (soft.ts audit A04)
+            case EventType.UNSET:
             case EventType.SET: {
-                this.removeAdapterWithChecks(notification.getOldValue() as ENotifier, false, true)
-                this.addAdapter(notification.getNewValue() as ENotifier)
+                this.removeAdapterWithChecks(asNotifier(notification.getOldValue()), false, true)
+                this.addAdapter(asNotifier(notification.getNewValue()))
                 break
             }
             case EventType.ADD: {
@@ -137,7 +135,7 @@ export class EContentAdapter extends AbstractEAdapter {
         }
     }
 
-    private addAdapter(notifier: ENotifier): void {
+    private addAdapter(notifier: ENotifier | null): void {
         if (notifier) {
             if (!notifier.eAdapters().contains(this)) {
                 notifier.eAdapters().add(this)
@@ -151,7 +149,7 @@ export class EContentAdapter extends AbstractEAdapter {
         }
     }
 
-    private removeAdapterWithChecks(notifier: ENotifier, checkContainer: boolean, checkResource: boolean): void {
+    private removeAdapterWithChecks(notifier: ENotifier | null, checkContainer: boolean, checkResource: boolean): void {
         if (notifier) {
             if (checkContainer || checkResource) {
                 if (isEObjectInternal(notifier)) {
@@ -172,4 +170,9 @@ export class EContentAdapter extends AbstractEAdapter {
             this.removeAdapter(notifier)
         }
     }
+}
+
+// asNotifier returns value when it is a notifier, null otherwise
+function asNotifier(value: any): ENotifier | null {
+    return typeof value?.eAdapters === "function" ? (value as ENotifier) : null
 }

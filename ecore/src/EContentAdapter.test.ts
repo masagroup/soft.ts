@@ -425,3 +425,30 @@ describe("Notifiers", () => {
         expect(b.eAdapters().contains(adapter)).toBeFalsy()
     })
 })
+
+describe("EContentAdapter unset of a containment list", () => {
+    // the UNSET of a list notifies its old and new set states, booleans: the adapter took them for
+    // notifiers, and eUnset threw (soft.ts audit A04)
+    test("an unsettable containment list", () => {
+        const m = newMetaModel()
+        m.Achildren.setUnsettable(true)
+        const root = m.newA()
+        const adapter = new EContentAdapter()
+        root.eAdapters().add(adapter)
+        const child = m.newB()
+        list(root, m.Achildren).add(child)
+        expect(child.eAdapters().contains(adapter)).toBeTruthy()
+        expect(() => root.eUnset(m.Achildren)).not.toThrow()
+        expect(list(root, m.Achildren).isEmpty()).toBeTruthy()
+        expect(child.eAdapters().contains(adapter)).toBeFalsy()
+        expect(root.eIsSet(m.Achildren)).toBeFalsy()
+    })
+
+    test("an unsettable containment list never set", () => {
+        const m = newMetaModel()
+        m.Achildren.setUnsettable(true)
+        const root = m.newA()
+        root.eAdapters().add(new EContentAdapter())
+        expect(() => root.eUnset(m.Achildren)).not.toThrow()
+    })
+})
