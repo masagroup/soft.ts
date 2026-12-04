@@ -244,7 +244,8 @@ describe("BasicEObjectList", () => {
         when(mockObject.eIsProxy()).thenReturn(true)
         expect(u.contains(resolved)).toBeFalsy()
         expect(l.contains(resolved)).toBeTruthy()
-        expect(u.contains(resolved)).toBeTruthy()
+        // the scan of the list compares the resolution without replacing the proxy
+        expect(u.contains(resolved)).toBeFalsy()
 
         verify(mockOwner.eResolveProxy(object)).once()
         verify(mockObject.eIsProxy()).once()
@@ -301,6 +302,48 @@ describe("BasicEObjectList", () => {
         const arr = list.toArray()
         expect(arr.length).toBe(1)
         expect(arr[0]).toBeDefined()
+    })
+
+    // a scan of a list of proxies compares their resolutions without changing the list, as EMF
+    // EcoreEList.indexOf: adding an object to a list of proxies does not resolve them
+    test("a scan does not resolve the proxies", () => {
+        const mockOwner = mock<EObjectInternal>()
+        const owner = instance(mockOwner)
+        when(mockOwner.eDeliver()).thenReturn(false)
+        const l = new BasicEObjectList<EObject>(owner, 1, 2, false, false, false, true, false)
+        const mockProxy = mock<EObjectInternal>()
+        const proxy = instance(mockProxy)
+        l.add(proxy)
+        // the elements of the list, without resolution: the mocks are compared by identity
+        const expectUnresolved = (expected: EObject[]) => {
+            const actual = l.getUnResolvedList().toArray()
+            expect(actual.length).toBe(expected.length)
+            expected.forEach((e, i) => expect(actual[i]).toBe(e))
+        }
+
+        const resolved = instance(mock<EObjectInternal>())
+        const other = instance(mock<EObjectInternal>())
+        when(mockProxy.eIsProxy()).thenReturn(true)
+        when(mockOwner.eResolveProxy(proxy)).thenReturn(resolved)
+        l.add(other)
+        expectUnresolved([proxy, other])
+
+        expect(l.indexOf(resolved)).toBe(0)
+        expect(l.contains(resolved)).toBeTruthy()
+        expect(l.getUnResolvedList().get(0)).toBe(proxy)
+
+        expect(l.removeAll(new ImmutableEList<EObject>([other]))).toBeTruthy()
+        expectUnresolved([proxy])
+
+        // the removal of the resolved object removes its proxy
+        expect(l.remove(resolved)).toBeTruthy()
+        expect(l.isEmpty()).toBeTruthy()
+
+        // removeAll of the resolved object removes its proxy, and only it
+        l.add(proxy)
+        l.add(other)
+        expect(l.removeAll(new ImmutableEList<EObject>([resolved]))).toBeTruthy()
+        expectUnresolved([other])
     })
 
     test("isEObjectList on primitives", () => {

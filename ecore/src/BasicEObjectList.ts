@@ -221,14 +221,45 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
         return opposite.eIsProxy() ? undefined : false
     }
 
+    // indexOf returns the index of o, as EMF EcoreEList.indexOf: the elements are compared first,
+    // then the resolutions of the proxies, which are resolved to be compared but not replaced in the
+    // list. A scan, such as the contains of an add to a unique list, does not resolve the list.
     indexOf(o: O): number {
-        if (this._proxies) {
-            for (const [index, value] of this._v.entries()) {
-                if (value == o || this.resolve(index, value) == o) return index
-            }
-            return -1
+        const index = this._v.indexOf(o)
+        if (index != -1 || !this._proxies) return index
+        for (let i = 0; i < this._v.length; i++) {
+            if (this.resolveProxy(this._v[i]) == o) return i
         }
-        return super.indexOf(o)
+        return -1
+    }
+
+    // remove removes o. A proxy matching o by its resolution is replaced by it first: the inverse
+    // and the notification of the removal are those of the resolved object.
+    remove(o: O): boolean {
+        const index = this.indexOf(o)
+        if (index == -1) return false
+        const e = this._v[index]
+        if (e != o) this.setResolved(index, e, o)
+        this.removeAt(index)
+        return true
+    }
+
+    // removeAll removes the elements of c, a proxy of the list matching c by its resolution. A proxy
+    // is replaced by its resolution only when it is removed: the other proxies stay unresolved.
+    removeAll(c: Collection<O>): boolean {
+        if (!this._proxies) return super.removeAll(c)
+        let modified = false
+        for (let i = this._v.length; --i >= 0;) {
+            const e = this._v[i]
+            if (!c.contains(e)) {
+                const resolved = this.resolveProxy(e)
+                if (resolved == e || !c.contains(resolved)) continue
+                this.setResolved(i, e, resolved)
+            }
+            this.removeAt(i)
+            modified = true
+        }
+        return modified
     }
 
     doGet(index: number): O {
@@ -296,18 +327,23 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
     private resolve(index: number, object: O): O {
         const resolved = this.resolveProxy(object)
         if (resolved != object) {
-            this.performSet(index, resolved)
-            let notifications: ENotificationChain | null = null
-            if (this._containment) {
-                notifications = this.inverseRemove(object, notifications)
-                const resolvedInternal = this.forceCast<EObjectInternal>(resolved)
-                if (resolvedInternal != null && resolvedInternal.eInternalContainer() == null) {
-                    notifications = this.inverseAdd(resolved, notifications)
-                }
-            }
-            this.createAndDispatchNotification(notifications, EventType.RESOLVE, object, resolved, index)
+            this.setResolved(index, object, resolved)
         }
         return resolved
+    }
+
+    // setResolved replaces the proxy object at index by its resolution resolved, and notifies it
+    private setResolved(index: number, object: O, resolved: O): void {
+        this.performSet(index, resolved)
+        let notifications: ENotificationChain | null = null
+        if (this._containment) {
+            notifications = this.inverseRemove(object, notifications)
+            const resolvedInternal = this.forceCast<EObjectInternal>(resolved)
+            if (resolvedInternal != null && resolvedInternal.eInternalContainer() == null) {
+                notifications = this.inverseAdd(resolved, notifications)
+            }
+        }
+        this.createAndDispatchNotification(notifications, EventType.RESOLVE, object, resolved, index)
     }
 
     private resolveProxy(o: O): O {
