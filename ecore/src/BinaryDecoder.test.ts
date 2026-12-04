@@ -980,3 +980,44 @@ describe("BinaryDecoder object ids", () => {
         expect(ids.getEObject(7)).toBeNull()
     })
 })
+
+// an id that is not an integer, a float or NaN, passed the range tests and was used as an index;
+// a date feature took any value (soft.ts audit C10)
+describe("BinaryDecoder ids and dates", () => {
+    test.each([
+        ["object id 0.5 in a list", [...firstEcoreObject("EPackage"), 1, "eClassifiers", 1, 0.5, 0], "invalid object id 0.5"],
+        ["object id NaN in a reference", [...firstEcoreObject("EAttribute"), 1, "eType", NaN, 0], "invalid object id NaN"],
+        ["class id 0.5", [0, 0, EcoreConstants.eNS_URI, -1, 0.5, "EPackage", 0], "invalid class id 0.5"],
+        ["class id -7", [0, 0, EcoreConstants.eNS_URI, -1, -7, "EPackage", 0], "invalid class id -7"],
+        ["package id 0.5", [0, 0.5, EcoreConstants.eNS_URI, -1, 0, "EPackage", 0], "invalid package id 0.5"],
+        ["feature id 1.5", [...firstEcoreObject("EPackage"), 1.5, "name", "p", 0], "invalid feature id"]
+    ])("%s", (_, object, message) => {
+        const messages = decodeErrors(encode([1, ...object]))
+        expect(messages.length).toBeGreaterThan(0)
+        expect(messages[0]).toContain(message)
+    })
+
+    test("a date feature holding another value", () => {
+        const f = getEcoreFactory()
+        const p = f.createEPackage()
+        p.setName("dates")
+        p.setNsURI("http://dates")
+        p.setEFactoryInstance(f.createEFactory())
+        const c = f.createEClass()
+        c.setName("A")
+        p.getEClassifiers().add(c)
+        const date = f.createEAttribute()
+        date.setName("date")
+        date.setEType(getEcorePackage().getEDate())
+        c.getEStructuralFeatures().add(date)
+        const rs = new EResourceSetImpl()
+        rs.getPackageRegistry().registerPackage(p)
+        const r = rs.createResource(new URI("file:///dates.bin"))
+        const o = p.getEFactoryInstance().create(c)
+        o.eSet(date, "hello")
+        r.eContents().add(o)
+        const bytes = new BinaryEncoder(r).encode(r).unwrap()
+        const messages = decodeErrors(bytes, undefined, rs)
+        expect(messages[0]).toContain("invalid date hello")
+    })
+})

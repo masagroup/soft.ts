@@ -279,7 +279,7 @@ export class BinaryDecoder implements EDecoder {
     }
 
     private decodeEObject(): EObject | null {
-        const id = this.decodeNumber()
+        const id = this.decodeInt("object id")
         if (id == -1) {
             return null
         } else if (id < -1 || id > this._objects.length) {
@@ -308,22 +308,22 @@ export class BinaryDecoder implements EDecoder {
             throw new Error(`invalid object ${this._objects.length}: its class '${eClass.getName()}' is abstract`)
         }
         const eObject = eClassData.eFactory.create(eClassData.eClass) as EObjectInternal
-        let featureID = this.decodeNumber() - 1
+        let featureID = this.decodeInt("feature id") - 1
 
         if (featureID == -3) {
             // proxy object
             const eProxyURI = this.decodeURI()
             eObject.eSetProxyURI(eProxyURI)
-            featureID = this.decodeNumber() - 1
+            featureID = this.decodeInt("feature id") - 1
         }
         this._objects.push(eObject)
 
         if (featureID == -2) {
             // object id attribute
             this._objectIDs.push([eObject, this.decodeAny()])
-            featureID = this.decodeNumber() - 1
+            featureID = this.decodeInt("feature id") - 1
         }
-        for (; featureID != -1; featureID = this.decodeNumber() - 1) {
+        for (; featureID != -1; featureID = this.decodeInt("feature id") - 1) {
             if (featureID < 0) {
                 throw new Error(`invalid feature id ${featureID}`)
             }
@@ -413,7 +413,10 @@ export class BinaryDecoder implements EDecoder {
 
     private decodeClass(): ClassData {
         const ePackageData = this.decodePackage()
-        const id = this.decodeNumber()
+        const id = this.decodeInt("class id")
+        if (id < 0) {
+            throw new Error(`invalid class id ${id}`)
+        }
         let eClassData = ePackageData.eClassData[id]
         if (!eClassData) {
             eClassData = this.newClassData(ePackageData)
@@ -423,7 +426,7 @@ export class BinaryDecoder implements EDecoder {
     }
 
     private decodePackage(): PackageData {
-        const id = this.decodeNumber()
+        const id = this.decodeInt("package id")
         if (id < 0 || id > this._packageData.length) {
             throw new Error(`invalid package id ${id}`)
         }
@@ -496,7 +499,7 @@ export class BinaryDecoder implements EDecoder {
                 break
             }
             case BinaryFeatureKind.bfkEnum: {
-                const id = this.decodeNumber()
+                const id = this.decodeInt("enum literal id")
                 if (id < 0 || id > this._enumLiterals.length) {
                     throw new Error(`invalid enum literal id ${id}`)
                 }
@@ -598,7 +601,7 @@ export class BinaryDecoder implements EDecoder {
     }
 
     private decodeURI(): URI | null {
-        const id = this.decodeNumber()
+        const id = this.decodeInt("uri id")
         if (id == -1) return null
         else if (id < -1 || id > this._uris.length) {
             throw new Error(`invalid uri id ${id}`)
@@ -651,6 +654,16 @@ export class BinaryDecoder implements EDecoder {
         return this._decoder.decodeNumber()
     }
 
+    // decodeInt decodes an id: a number that is not an integer, a float or NaN, passed the range
+    // tests and was used as an index (soft.ts audit C10)
+    private decodeInt(what: string): number {
+        const value = this._decoder.decodeNumber()
+        if (!Number.isInteger(value)) {
+            throw new Error(`invalid ${what} ${value}`)
+        }
+        return value
+    }
+
     private decodeString(): string {
         return this._decoder.decodeString()
     }
@@ -659,8 +672,13 @@ export class BinaryDecoder implements EDecoder {
         return this._decoder.decodeBinary()
     }
 
-    private decodeDate(): Date {
-        return this._decoder.decode() as Date
+    // decodeDate decodes a date, or null: another value was set in the feature (soft.ts audit C10)
+    private decodeDate(): Date | null {
+        const value = this._decoder.decode()
+        if (value !== null && !(value instanceof Date)) {
+            throw new Error(`invalid date ${String(value)}`)
+        }
+        return value
     }
 }
 
