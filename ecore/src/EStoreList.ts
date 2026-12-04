@@ -28,6 +28,7 @@ import {
     EventType,
     ImmutableEList,
     isECacheProvider,
+    isEObject,
     isEObjectInternal,
     isEReference,
     NotificationChain
@@ -248,27 +249,53 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
 
     indexOf(e: E): number {
         if (this._v) {
-            for (let i = 0; i < this._v.length; i++) {
-                const value = this._v[i]
-                if (value == e || this.resolve(i, value) == e) {
-                    return i
-                }
+            // the elements first, then the resolutions of the proxies, which are not stored: a scan
+            // does not resolve the list (soft.go audit B08)
+            const index = this._v.indexOf(e)
+            if (index != -1 || !this.scansResolutions(e)) {
+                return index
             }
+            return this.indexOfResolution(this._v, e)
         } else if (this._s.store) {
-            const result = this._s.store.indexOf(this._owner, this._s.feature, e)
-            if (result >= 0) {
-                return result
+            const index = this._s.store.indexOf(this._owner, this._s.feature, e)
+            if (index != -1 || !this.scansResolutions(e)) {
+                return index
             }
-            if (this.resolvesProxies()) {
-                const size = this.size()
-                for (let i = 0; i < size; i++) {
-                    if (this.resolveProxy(this._s.store.get(this._owner, this._s.feature, i)) == e) {
-                        return i
-                    }
-                }
+            // the values in one read rather than one get by index
+            return this.indexOfResolution(this._s.store.toArray(this._owner, this._s.feature), e)
+        }
+        return -1
+    }
+
+    // scansResolutions reports whether e may be the resolution of a proxy of the list: an object in
+    // a list resolving its proxies.
+    private scansResolutions(e: E): boolean {
+        return this.resolvesProxies() && isEObject(e)
+    }
+
+    // indexOfResolution returns the index of the first of values whose proxy resolves to e, without
+    // resolving the list.
+    private indexOfResolution(values: E[], e: E): number {
+        for (let i = 0; i < values.length; i++) {
+            if (this.resolveProxy(values[i]) == e) {
+                return i
             }
         }
         return -1
+    }
+
+    // remove removes e. A cached proxy matching e by its resolution is resolved first, so that the
+    // inverse and the notification of the removal are those of the resolved object.
+    remove(e: E): boolean {
+        const index = this.indexOf(e)
+        if (index == -1) {
+            return false
+        }
+        if (this._v && this._v[index] !== e) {
+            this.resolve(index, this._v[index])
+        }
+        this.removeAt(index)
+        return true
     }
 
     clear(): void {
