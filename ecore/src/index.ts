@@ -105,6 +105,7 @@ export {
     EStoreList,
     EStoreListSharedState,
     newEStoreListSharedState,
+    EStoreMap,
     EStoreProvider,
     ECacheProvider,
     EStructuralFeature,

@@ -8,7 +8,6 @@
 // *****************************************************************************
 
 import {
-    BasicEObjectMap,
     ECacheProvider,
     EClass,
     EDynamicProperties,
@@ -20,6 +19,7 @@ import {
     EOPPOSITE_FEATURE_BASE,
     EStore,
     EStoreList,
+    EStoreMap,
     EStoreProvider,
     EStructuralFeature,
     isECacheProvider,
@@ -73,9 +73,9 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
 
     // setEStore sets the store of the object, and of the lists it holds: a list read before the
     // object was added to a store wrote to no store, and its elements were lost (soft.go audit E03).
-    // The lists of the transient features are kept out of the store, and the maps in memory
-    // (eCreateMap). Not caching, the single values are read from the new store, except the transient
-    // ones, which are nowhere else (soft.go audit E07). Detached, the object keeps its lists, read
+    // The lists and maps of the transient features are kept out of the store. Not caching, the
+    // single values are read from the new store, except the transient ones, which are nowhere else
+    // (soft.go audit E07). Detached, the object keeps its lists and maps, read
     // or not, with the elements of its previous store (soft.go audit E10).
     setEStore(store: EStore | null): void {
         if (this._store === store) {
@@ -84,14 +84,17 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
         const oldStore = this._store
         this._store = store
         if (!store && oldStore) {
-            // detached: the lists not read yet are created on the previous store, and all the lists
-            // keep their elements without store; the lists not read yet were created empty after
-            // the detach (soft.go audit E10)
+            // detached: the lists and maps not read yet are created on the previous store, and all
+            // of them keep their elements without store; the ones not read yet were created empty
+            // after the detach (soft.go audit E10)
             const count = this.eClass().getFeatureCount() - this.eStaticFeatureCount()
             for (let id = 0; id < count; id++) {
                 const feature = this.eDynamicFeature(id)
-                if (feature.isMany() && !feature.isTransient() && !isMapType(feature) && !this._cachedValues.has(id)) {
-                    this._cachedValues.set(id, this.eCreateList(feature, oldStore))
+                if (feature.isMany() && !feature.isTransient() && !this._cachedValues.has(id)) {
+                    this._cachedValues.set(
+                        id,
+                        isMapType(feature) ? this.eCreateMap(feature, oldStore) : this.eCreateList(feature, oldStore)
+                    )
                 }
             }
             for (const [id, v] of this._cachedValues) {
@@ -143,11 +146,11 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
     }
 
     // clearCache drops the cached values: they are read again from the store. The values of the
-    // transient features and the maps, which the store does not hold, are kept: they are the only
-    // copy (soft.go audit E07), as are all the values of an object without store.
+    // transient features, which the store does not hold, are kept: they are the only copy (soft.go
+    // audit E07), as are all the values of an object without store.
     clearCache(): void {
         if (this.getEStore()) {
-            this.dropCachedValues((feature) => feature.isTransient() || isMapType(feature))
+            this.dropCachedValues((feature) => feature.isTransient())
         }
     }
 
@@ -186,8 +189,7 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
 
     eDynamicIsSet(dynamicFeatureID: number): boolean {
         const feature = this.eDynamicFeature(dynamicFeatureID)
-        // maps are kept in memory, not held by the store (eCreateMap)
-        const store = feature.isTransient() || isMapType(feature) ? null : this.getEStore()
+        const store = feature.isTransient() ? null : this.getEStore()
         if (store) {
             return store.isSet(this, feature)
         }
@@ -210,18 +212,10 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
         return new EStoreList<any>(this, feature, store, this._cache)
     }
 
-    // eCreateMap creates the map of a map feature. Maps are kept in memory: they are not held by
-    // the store.
+    // eCreateMap creates the map of a map feature, whose entries are held by store when there is
+    // one, as the elements of a list (soft.go EStoreMap).
     protected eCreateMap(feature: EStructuralFeature, store: EStore | null): EMap<any, any> {
-        const eClass = feature.getEType() as EClass
-        let reverseFeatureID = -1
-        if (isEReference(feature)) {
-            const reverseFeature = feature.getEOpposite()
-            if (reverseFeature != null) {
-                reverseFeatureID = reverseFeature.getFeatureID()
-            }
-        }
-        return new BasicEObjectMap<any, any>(eClass, this, this.eClass().getFeatureID(feature), reverseFeatureID, feature.isUnsettable())
+        return new EStoreMap<any, any>(this, feature, store, this._cache)
     }
 
     eInternalContainer(): EObject | null {
