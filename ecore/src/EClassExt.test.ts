@@ -781,3 +781,58 @@ describe("an object with an isAbstract method", () => {
         expect(r2.eContents().get(0).eGet(abstract)).toBe(true)
     })
 })
+
+describe("EOperation isOverrideOf", () => {
+    // isOverrideOf threw, and with it getOverride for a class of two operations (soft.ts audit D03)
+    const f = getEcoreFactory()
+    const ecore = getEcorePackage()
+    const newOperation = (eClass: EClass, name: string, ...types: any[]): EOperation => {
+        const o = f.createEOperation()
+        o.setName(name)
+        for (const t of types) {
+            const p = f.createEParameter()
+            p.setName("p")
+            p.setEType(t)
+            o.getEParameters().add(p)
+        }
+        eClass.getEOperations().add(o)
+        return o
+    }
+    const newClasses = () => {
+        const a = f.createEClass()
+        a.setName("A")
+        const b = f.createEClass()
+        b.setName("B")
+        b.getESuperTypes().add(a)
+        return { a, b }
+    }
+
+    test("same name and parameter types in a sub class", () => {
+        const { a, b } = newClasses()
+        const o1 = newOperation(a, "op", ecore.getEInt())
+        const o2 = newOperation(b, "op", ecore.getEInt())
+        expect(o2.isOverrideOf(o1)).toBeTruthy()
+        expect(o1.isOverrideOf(o2)).toBeFalsy()
+        expect(b.getOverride(o1)).toBe(o2)
+        expect(o2.eInvoke(ecore.getEOperation_IsOverrideOf_EOperation(), new ImmutableEList([o1]))).toBe(true)
+    })
+
+    test("other name, parameter types or class", () => {
+        const { a, b } = newClasses()
+        const o1 = newOperation(a, "op", ecore.getEInt())
+        expect(newOperation(b, "other", ecore.getEInt()).isOverrideOf(o1)).toBeFalsy()
+        expect(newOperation(b, "op", ecore.getEString()).isOverrideOf(o1)).toBeFalsy()
+        expect(newOperation(b, "op").isOverrideOf(o1)).toBeFalsy()
+        const c = f.createEClass()
+        expect(newOperation(c, "op", ecore.getEInt()).isOverrideOf(o1)).toBeFalsy()
+    })
+
+    test("getOverride of two operations", () => {
+        const { a, b } = newClasses()
+        const o1 = newOperation(a, "op")
+        const o2 = newOperation(b, "op")
+        newOperation(b, "other")
+        expect(b.getOverride(o1)).toBe(o2)
+        expect(a.getOverride(o1)).toBeNull()
+    })
+})
