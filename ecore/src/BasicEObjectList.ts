@@ -332,6 +332,14 @@ export class BasicEObjectList<O extends EObject> extends AbstractNotifyingList<O
         return resolved
     }
 
+    resolveAt(index: number, proxy: O, resolved: O): boolean {
+        if (resolved == proxy || index < 0 || index >= this.size() || super.doGet(index) != proxy) {
+            return false
+        }
+        this.setResolved(index, proxy, resolved)
+        return true
+    }
+
     // setResolved replaces the proxy object at index by its resolution resolved, and notifies it
     private setResolved(index: number, object: O, resolved: O): void {
         this.performSet(index, resolved)

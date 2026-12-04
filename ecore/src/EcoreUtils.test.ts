@@ -501,3 +501,66 @@ describe("Notifiers", () => {
         expect(ra.eventTypes()).toEqual([EventType.RESOLVE])
     })
 })
+
+describe("resolveAllAsync as reading the proxies", () => {
+    // the proxies resolved apart are replaced as reading them does: the opposite is not updated, a
+    // resolved object already in the list does not throw, and a proxy moved during the wait is found
+    // (soft.ts audit A03)
+    const newResources = () => {
+        const m = newMetaModel()
+        const rs = new EResourceSetImpl()
+        const resource = rs.createResource(new URI("file:///r.xmi"))
+        return { m, resource }
+    }
+
+    test("the opposites are not updated", async () => {
+        const { m, resource } = newResources()
+        const a = m.newA()
+        const b = m.newB()
+        const x = m.newB()
+        resource.eContents().addAll(new ImmutableEList([a, b, x]))
+        list(a, m.Abs).add(newProxy(m, resource, b))
+        list(x, m.Bas).add(newProxy(m, resource, a))
+        await EcoreUtils.resolveAllAsync(a)
+        await EcoreUtils.resolveAllAsync(x)
+        expect(list(a, m.Abs).get(0)).toBe(b)
+        expect(list(x, m.Bas).get(0)).toBe(a)
+        // as EcoreUtils.resolveAll: the opposites are the ones of the resources
+        expect(list(b, m.Bmas).size()).toBe(0)
+        expect(a.eGet(m.Ab)).toBeNull()
+    })
+
+    test("a resolved object already in the list", async () => {
+        const { m, resource } = newResources()
+        const a = m.newA()
+        const b = m.newB()
+        resource.eContents().addAll(new ImmutableEList([a, b]))
+        // two proxies of b: adding the second resolves the first, to check uniqueness
+        list(a, m.Arefs).add(newProxy(m, resource, b))
+        list(a, m.Arefs).add(newProxy(m, resource, b))
+        expect(list(a, m.Arefs).get(0)).toBe(b)
+        const ra = record(a)
+        await EcoreUtils.resolveAllAsync(a)
+        expect(a.eDeliver()).toBeTruthy()
+        expect(list(a, m.Arefs).size()).toBe(2)
+        expect(list(a, m.Arefs).get(0)).toBe(b)
+        expect(list(a, m.Arefs).get(1)).toBe(b)
+        expect(ra.eventTypes()).toEqual([EventType.RESOLVE])
+    })
+
+    test("a proxy moved during the resolution", async () => {
+        const { m, resource } = newResources()
+        const a = m.newA()
+        const b = m.newB()
+        const c = m.newB()
+        resource.eContents().addAll(new ImmutableEList([a, b, c]))
+        list(a, m.Arefs).add(newProxy(m, resource, b))
+        const resolving = EcoreUtils.resolveAllAsync(a)
+        const unresolved = a.eGetResolve(m.Arefs, false) as EList<EObject>
+        unresolved.insert(0, c)
+        expect(unresolved.get(1).eIsProxy()).toBeTruthy()
+        await resolving
+        expect(unresolved.get(0)).toBe(c)
+        expect(unresolved.get(1)).toBe(b)
+    })
+})
