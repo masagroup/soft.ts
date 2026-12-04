@@ -229,37 +229,47 @@ export class URI {
         return new URI({ ...this.parts(), path: np })
     }
 
+    // resolve returns ref resolved against this uri, as EMF's URI.resolve: a reference without path
+    // and query is the document of this uri (its path and query) with the fragment of ref, a
+    // relative path is merged with the path of this uri, its root if it has no path, and parent
+    // segments above the root are kept (EMF's preserveRootParents)
     resolve(ref: URI): URI {
-        // Reference to current document (lone fragment): the base with the fragment of ref
-        if (!ref.scheme && !ref.hasAuthority && !ref.path && !ref.query && ref.fragment) {
-            if (ref.fragment == this.fragment) {
-                return this
-            }
-            return new URI({ ...this.parts(), fragment: ref.fragment })
-        }
-
-        // check if opaque
-        if (ref.isOpaque() || this.isOpaque()) {
-            return ref
-        }
-
         // ref is absolute
         if (ref.scheme) {
             return ref
         }
-
-        // no authority
-        if (!ref.hasAuthority) {
-            let path = ref.path
-            if (!path || path[0] != "/") {
-                path = resolvePath(this.path, ref.path, this.isAbsolute())
-            }
-            return new URI({ ...this.parts(), path: path, query: ref.query, fragment: ref.fragment })
-        } else {
+        // ref has an authority: its path and query
+        if (ref.hasAuthority) {
             return new URI({ ...ref.parts(), scheme: this.scheme })
         }
+        // this uri has nothing to resolve against
+        if (!this.scheme && !this.hasAuthority && !this.path) {
+            return ref
+        }
+        let path = ref.path
+        let query = ref.query
+        if (!ref.path && !ref.query) {
+            // a reference to the document of this uri (the empty reference or a lone fragment)
+            if (ref.fragment == this.fragment) {
+                return this
+            }
+            path = this.path
+            query = this.query
+        } else if (!ref.path) {
+            // a query of the directory of this uri, as EMF (RFC 3986 keeps its last segment)
+            if (this.path) {
+                path = resolvePath(this.path, "", this.isAbsolute())
+            }
+        } else if (ref.path[0] != "/") {
+            // a relative path: in the directory of this uri, at the root if it has no path
+            path = resolvePath(this.path || "/", ref.path, this.isAbsolute())
+        }
+        return new URI({ ...this.parts(), path: path, query: query, fragment: ref.fragment })
     }
 
+    // relativize returns the reference to ref relative to this uri, ref itself if they differ in
+    // scheme or authority or if the path of ref is not in the directory of this uri: the result
+    // resolved against this uri is ref, as EMF's deresolve
     relativize(ref: URI): URI {
         // check if opaque
         if (ref.isOpaque() || this.isOpaque()) {
@@ -272,14 +282,33 @@ export class URI {
 
         let bp = normalize(this.path)
         const cp = normalize(ref.path)
-        if (bp != cp) {
+        let path = ""
+        let query = ref.query
+        if (bp == cp) {
+            if (ref.query == this.query) {
+                // the document of this uri: a lone fragment
+                query = ""
+            } else {
+                // another query of the document: its last segment
+                path = cp.substring(cp.lastIndexOf("/") + 1)
+            }
+        } else {
             // the directory of the base: empty when the base path has no "/"
             bp = bp.substring(0, bp.lastIndexOf("/") + 1)
             if (!cp.startsWith(bp)) {
                 return ref
             }
+            path = cp.substring(bp.length)
+            if (!path && !query) {
+                // the directory of this uri, not its document
+                path = "."
+            }
         }
-        return new URI({ path: cp.substring(bp.length), query: ref.query, fragment: ref.fragment })
+        // a first segment with a colon would be read as a scheme (RFC 3986 section 4.2)
+        if (path.split("/", 1)[0].includes(":")) {
+            path = "./" + path
+        }
+        return new URI({ path: path, query: query, fragment: ref.fragment })
     }
 
     replacePrefix(oldPrefix: URI, newPrefix: URI): URI | null {
