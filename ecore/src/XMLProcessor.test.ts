@@ -45,3 +45,34 @@ describe("XMLProcessor", () => {
         }
     })
 })
+
+describe("XMLProcessor.loadFromStream", () => {
+    const document = '<?xml version="1.0" encoding="UTF-8"?><p:Node xmlns:p="urn:codec-regressions" name="n"/>'
+    const streamOf = (text: string) =>
+        new ReadableStream<Uint8Array>({
+            start(controller) {
+                controller.enqueue(new TextEncoder().encode(text))
+                controller.close()
+            }
+        })
+
+    // a processor of packages does not keep the resources it loads from streams (audit B17)
+    test("packages: a new resource set per call", async () => {
+        const { ePackage } = createModel()
+        const processor = new XMLProcessor([ePackage])
+        const first = await processor.loadFromStream(streamOf(document))
+        const second = await processor.loadFromStream(streamOf(document))
+        expect(first.eResourceSet()).not.toBe(second.eResourceSet())
+        expect(processor.getResourceSet().getResources().size()).toBe(0)
+    })
+
+    // a processor of a given resource set loads into it, where the resources stay
+    test("resource set: the resource stays in it", async () => {
+        const { ePackage } = createModel()
+        const resourceSet = new XMLProcessor([ePackage]).getResourceSet()
+        const processor = new XMLProcessor(resourceSet)
+        const resource = await processor.loadFromStream(streamOf(document))
+        expect(resource.eResourceSet()).toBe(resourceSet)
+        expect(resourceSet.getResources().size()).toBe(1)
+    })
+})
