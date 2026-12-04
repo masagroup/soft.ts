@@ -8,7 +8,7 @@
 // *****************************************************************************
 
 import id128 from "id128"
-import { afterEach, describe, expect, test } from "vitest"
+import { afterEach, beforeEach, describe, expect, test } from "vitest"
 import { BinaryDecoder } from "./BinaryDecoder.js"
 import {
     BinaryOptions,
@@ -27,6 +27,7 @@ import {
     EResourceSetImpl,
     getEcoreFactory,
     getEcorePackage,
+    IncrementalIDManager,
     UNBOUNDED_MULTIPLICITY,
     URI,
     uriToFilePath,
@@ -182,6 +183,12 @@ describe("BinaryDecoder", () => {
             const expectedUUID = id128.Uuid4.fromCanonical("75aa92db-b419-4259-93c4-0e542d33aa35")
             const receivedUUID = idManager.getID(eLibrary)
             expect(expectedUUID.equal(receivedUUID)).toBeTruthy()
+        })
+
+        // each test decodes into the resource emptied: the decoder decodes each resource from
+        // scratch, a second decoding of the file gave new objects of the same ids
+        beforeEach(() => {
+            eResource.eContents().clear()
         })
 
         test("decode", () => {
@@ -923,5 +930,94 @@ describe("BinaryDecoder package loading", () => {
         eResource = decodeShop(eResourceSet, bytes, noLoading)
         expect(eResource.getErrors().isEmpty()).toBeTruthy()
         expect(eResource.eContents().get(0).eClass().getEPackage()).toBe(ePackageResource.eContents().get(0))
+    })
+})
+
+// an encoder or a decoder used for a second resource started from the tables of the first: the
+// encoder wrote only back references, the decoder read them as objects of the first (soft.ts audit C09)
+describe("BinaryEncoder and BinaryDecoder used twice", () => {
+    test("encode and decode twice", () => {
+        const { resourceSet, nodeClass, ePackage, name } = createModel()
+        const r = resourceSet.createResource(new URI("file:///twice.bin"))
+        const o = ePackage.getEFactoryInstance().create(nodeClass)
+        o.eSet(name, "n")
+        r.eContents().add(o)
+        const encoder = new BinaryEncoder(r)
+        const first = encoder.encode(r).unwrap()
+        const second = encoder.encode(r).unwrap()
+        expect(Array.from(second)).toEqual(Array.from(first))
+
+        const decoded = resourceSet.createResource(new URI("file:///twice2.bin"))
+        const decoder = new BinaryDecoder(decoded)
+        expect(decoder.decode(first).isOk()).toBeTruthy()
+        expect(decoder.decode(second).isOk()).toBeTruthy()
+        expect(decoded.eContents().size()).toBe(2)
+        expect(decoded.eContents().get(0)).not.toBe(decoded.eContents().get(1))
+        expect(decoded.eContents().get(1).eGet(name)).toBe("n")
+    })
+})
+
+// the ids of the objects are set in the id manager once the decoding succeeded: a failed one left
+// objects of no resource in it (soft.ts audit C13)
+describe("BinaryDecoder object ids", () => {
+    const withID = [1, ...firstEcoreObject("EPackage"), -1, 7]
+
+    test("set when the decoding succeeds", () => {
+        const eResource = new EResourceSetImpl().createResource(new URI("file:///ids.bin"))
+        const ids = new IncrementalIDManager()
+        eResource.setObjectIDManager(ids)
+        expect(new BinaryDecoder(eResource).decode(encode([...withID, 0])).isOk()).toBeTruthy()
+        expect(ids.getEObject(7)).toBe(eResource.eContents().get(0))
+    })
+
+    test("not set when it fails", () => {
+        const eResource = new EResourceSetImpl().createResource(new URI("file:///ids.bin"))
+        const ids = new IncrementalIDManager()
+        eResource.setObjectIDManager(ids)
+        // truncated: the end of the features of the object is missing
+        expect(new BinaryDecoder(eResource).decode(encode(withID)).isErr()).toBeTruthy()
+        expect(eResource.eContents().isEmpty()).toBeTruthy()
+        expect(ids.getEObject(7)).toBeNull()
+    })
+})
+
+// an id that is not an integer, a float or NaN, passed the range tests and was used as an index;
+// a date feature took any value (soft.ts audit C10)
+describe("BinaryDecoder ids and dates", () => {
+    test.each([
+        ["object id 0.5 in a list", [...firstEcoreObject("EPackage"), 1, "eClassifiers", 1, 0.5, 0], "invalid object id 0.5"],
+        ["object id NaN in a reference", [...firstEcoreObject("EAttribute"), 1, "eType", NaN, 0], "invalid object id NaN"],
+        ["class id 0.5", [0, 0, EcoreConstants.eNS_URI, -1, 0.5, "EPackage", 0], "invalid class id 0.5"],
+        ["class id -7", [0, 0, EcoreConstants.eNS_URI, -1, -7, "EPackage", 0], "invalid class id -7"],
+        ["package id 0.5", [0, 0.5, EcoreConstants.eNS_URI, -1, 0, "EPackage", 0], "invalid package id 0.5"],
+        ["feature id 1.5", [...firstEcoreObject("EPackage"), 1.5, "name", "p", 0], "invalid feature id"]
+    ])("%s", (_, object, message) => {
+        const messages = decodeErrors(encode([1, ...object]))
+        expect(messages.length).toBeGreaterThan(0)
+        expect(messages[0]).toContain(message)
+    })
+
+    test("a date feature holding another value", () => {
+        const f = getEcoreFactory()
+        const p = f.createEPackage()
+        p.setName("dates")
+        p.setNsURI("http://dates")
+        p.setEFactoryInstance(f.createEFactory())
+        const c = f.createEClass()
+        c.setName("A")
+        p.getEClassifiers().add(c)
+        const date = f.createEAttribute()
+        date.setName("date")
+        date.setEType(getEcorePackage().getEDate())
+        c.getEStructuralFeatures().add(date)
+        const rs = new EResourceSetImpl()
+        rs.getPackageRegistry().registerPackage(p)
+        const r = rs.createResource(new URI("file:///dates.bin"))
+        const o = p.getEFactoryInstance().create(c)
+        o.eSet(date, "hello")
+        r.eContents().add(o)
+        const bytes = new BinaryEncoder(r).encode(r).unwrap()
+        const messages = decodeErrors(bytes, undefined, rs)
+        expect(messages[0]).toContain("invalid date hello")
     })
 })

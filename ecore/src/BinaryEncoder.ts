@@ -445,6 +445,17 @@ export class BinaryEncoder implements EEncoder {
         return eFeatureData
     }
 
+    // resetTables forgets the objects, classes, packages, uris and enum literals written before: a
+    // resource is decoded from scratch, and a second encode wrote back references to the first one
+    // (soft.ts audit C09). encodeObject keeps them: its results are decoded in turn by one decoder.
+    private resetTables() {
+        this._objectToID.clear()
+        this._classDataMap.clear()
+        this._packageDataMap.clear()
+        this._uriToIDMap.clear()
+        this._enumLiteralToIDMap.clear()
+    }
+
     private reinitializeState() {
         this._encoder = new Encoder({ extensionCodec: this._extensionCodec })
         this._objectRoot = null
@@ -455,6 +466,7 @@ export class BinaryEncoder implements EEncoder {
 
         try {
             this.reinitializeState()
+            this.resetTables()
             this.encodeSignature()
             this.encodeVersion()
             this.encodeEObjects(eResource.eContents(), CheckType.CheckContainer)
