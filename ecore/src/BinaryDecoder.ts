@@ -100,6 +100,9 @@ export class BinaryDecoder implements EDecoder {
     private _enumLiterals: string[] = []
     private _extensionCodec: ExtensionCodec
     private _depth = 0
+    // the ids of the objects decoded, set in the id manager once the decoding succeeded (soft.ts
+    // audit C13)
+    private _objectIDs: [EObject, any][] = []
     private _maxDepth = BinaryOptions.BINARY_DEFAULT_MAX_DEPTH
     // whether a package missing from the registry may be loaded from the uri the input names
     private _loadPackages = true
@@ -179,6 +182,7 @@ export class BinaryDecoder implements EDecoder {
         }
 
         // add objects to resource
+        this.setObjectIDs()
         this._resource.eContents().addAll(new ImmutableEList(objects))
     }
 
@@ -189,6 +193,18 @@ export class BinaryDecoder implements EDecoder {
         this._packageData = []
         this._uris = []
         this._enumLiterals = []
+    }
+
+    // setObjectIDs sets the ids of the objects decoded in the id manager: a failed decoding left the
+    // ids of objects in no resource (soft.ts audit C13)
+    private setObjectIDs() {
+        const objectIDManager = this._resource.getObjectIDManager()
+        if (objectIDManager) {
+            for (const [eObject, id] of this._objectIDs) {
+                objectIDManager.setID(eObject, id)
+            }
+        }
+        this._objectIDs = []
     }
 
     private addError(e: unknown): Error {
@@ -219,6 +235,7 @@ export class BinaryDecoder implements EDecoder {
         if (err) {
             throw err
         }
+        this.setObjectIDs()
         return eObject
     }
 
@@ -243,6 +260,7 @@ export class BinaryDecoder implements EDecoder {
 
     private setBuffer(buffer: ArrayLike<number> | BufferSource): void {
         this._decoder = new Decoder(buffer, { extensionCodec: this._extensionCodec })
+        this._objectIDs = []
     }
 
     private decodeSignature() {
@@ -302,11 +320,7 @@ export class BinaryDecoder implements EDecoder {
 
         if (featureID == -2) {
             // object id attribute
-            const objectID = this.decodeAny()
-            const objectIDManager = this._resource.getObjectIDManager()
-            if (objectIDManager) {
-                objectIDManager.setID(eObject, objectID)
-            }
+            this._objectIDs.push([eObject, this.decodeAny()])
             featureID = this.decodeNumber() - 1
         }
         for (; featureID != -1; featureID = this.decodeNumber() - 1) {

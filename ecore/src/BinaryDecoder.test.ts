@@ -27,6 +27,7 @@ import {
     EResourceSetImpl,
     getEcoreFactory,
     getEcorePackage,
+    IncrementalIDManager,
     UNBOUNDED_MULTIPLICITY,
     URI,
     uriToFilePath,
@@ -953,5 +954,29 @@ describe("BinaryEncoder and BinaryDecoder used twice", () => {
         expect(decoded.eContents().size()).toBe(2)
         expect(decoded.eContents().get(0)).not.toBe(decoded.eContents().get(1))
         expect(decoded.eContents().get(1).eGet(name)).toBe("n")
+    })
+})
+
+// the ids of the objects are set in the id manager once the decoding succeeded: a failed one left
+// objects of no resource in it (soft.ts audit C13)
+describe("BinaryDecoder object ids", () => {
+    const withID = [1, ...firstEcoreObject("EPackage"), -1, 7]
+
+    test("set when the decoding succeeds", () => {
+        const eResource = new EResourceSetImpl().createResource(new URI("file:///ids.bin"))
+        const ids = new IncrementalIDManager()
+        eResource.setObjectIDManager(ids)
+        expect(new BinaryDecoder(eResource).decode(encode([...withID, 0])).isOk()).toBeTruthy()
+        expect(ids.getEObject(7)).toBe(eResource.eContents().get(0))
+    })
+
+    test("not set when it fails", () => {
+        const eResource = new EResourceSetImpl().createResource(new URI("file:///ids.bin"))
+        const ids = new IncrementalIDManager()
+        eResource.setObjectIDManager(ids)
+        // truncated: the end of the features of the object is missing
+        expect(new BinaryDecoder(eResource).decode(encode(withID)).isErr()).toBeTruthy()
+        expect(eResource.eContents().isEmpty()).toBeTruthy()
+        expect(ids.getEObject(7)).toBeNull()
     })
 })
