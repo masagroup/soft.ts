@@ -137,6 +137,33 @@ describe("EcoreUtils", () => {
             l2.add(3)
             expect(EcoreUtils.equals(obj1, obj2)).toBe(false)
         })
+
+        test("two NaN attribute values are equal", () => {
+            const factory = getEcoreFactory()
+            const pkg = factory.createEPackage()
+            pkg.setEFactoryInstance(new EFactoryExt())
+            const eClass = factory.createEClass()
+            const single = factory.createEAttribute()
+            single.setName("single")
+            single.setEType(getEcorePackage().getEDouble())
+            eClass.getEStructuralFeatures().add(single)
+            const many = factory.createEAttribute()
+            many.setName("many")
+            many.setEType(getEcorePackage().getEFloat())
+            many.setUpperBound(UNBOUNDED_MULTIPLICITY)
+            many.setUnique(false)
+            eClass.getEStructuralFeatures().add(many)
+            pkg.getEClassifiers().add(eClass)
+
+            const obj = pkg.getEFactoryInstance().create(eClass)
+            obj.eSet(single, NaN)
+            ;(obj.eGet(many) as EList<number>).add(NaN)
+            expect(EcoreUtils.equals(obj, EcoreUtils.copy(obj))).toBe(true)
+
+            const other = EcoreUtils.copy(obj)
+            other.eSet(single, 1.0)
+            expect(EcoreUtils.equals(obj, other)).toBe(false)
+        })
     })
 
     describe("copy", () => {
