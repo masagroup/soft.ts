@@ -10,7 +10,7 @@
 import { describe, expect, test } from "vitest"
 import { Decoder } from "./Decoder.js"
 import { Encoder } from "./Encoder.js"
-import { ExtData } from "./Extension.js"
+import { ExtData, ExtensionCodec } from "./Extension.js"
 
 describe("msgpack", () => {
     test("nil as bytes and string", () => {
@@ -60,5 +60,33 @@ describe("msgpack decoded bytes", () => {
         input.fill(0)
         expect(ext.type).toBe(0x10)
         expect(Array.from(ext.data)).toEqual([7])
+    })
+})
+
+describe("msgpack extensions", () => {
+    // a built-in extension of type -2 was stored at index -1, a property: never tried to encode, never
+    // found to decode (soft.ts audit C15)
+    test("a built-in extension of type -2", () => {
+        class Point {
+            constructor(readonly x: number) {}
+        }
+        const codec = new ExtensionCodec()
+        codec.register({
+            type: -2,
+            encode: (input: unknown) => (input instanceof Point ? Uint8Array.from([input.x]) : null),
+            decode: (data: Uint8Array) => new Point(data[0])
+        })
+        const encoder = new Encoder({ extensionCodec: codec })
+        encoder.encode(new Point(5))
+        const bytes = encoder.bytes()
+        expect(Array.from(bytes)).toEqual([0xd4, 0xfe, 0x05])
+        const decoded = new Decoder(bytes, { extensionCodec: codec }).decode()
+        expect(decoded).toBeInstanceOf(Point)
+        expect((decoded as Point).x).toBe(5)
+        // the date extension, of type -1, still works
+        const date = new Date(1000)
+        const dateEncoder = new Encoder({ extensionCodec: codec })
+        dateEncoder.encode(date)
+        expect(new Decoder(dateEncoder.bytes(), { extensionCodec: codec }).decode()).toEqual(date)
     })
 })

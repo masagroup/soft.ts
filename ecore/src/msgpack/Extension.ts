@@ -43,8 +43,9 @@ export class ExtensionCodec implements ExtensionCodecType {
             this.encoders[type] = encode
             this.decoders[type] = decode
         } else {
-            // built-in extensions
-            const index = 1 + type
+            // built-in extensions: type -1 - i at index i, as tryToEncode and decode read them; 1 + type
+            // agreed for -1 only (soft.ts audit C15)
+            const index = -1 - type
             this.builtInEncoders[index] = encode
             this.builtInDecoders[index] = decode
         }
