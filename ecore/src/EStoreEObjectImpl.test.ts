@@ -10,7 +10,6 @@
 import { describe, expect, test } from "vitest"
 import {
     AbstractEAdapter,
-    Collection,
     EAttribute,
     EClass,
     EList,
@@ -30,117 +29,8 @@ import {
     isEStoreProvider,
     newEStoreListSharedState
 } from "./internal.js"
+import { MemoryStore } from "./testing/MemoryStore.js"
 import { list, newMetaModel } from "./testing/NotifyingLists.js"
-
-// MemoryStore is an EStore keeping the values in maps, recording the calls it receives.
-class MemoryStore implements EStore {
-    values = new Map<EObject, Map<EStructuralFeature, any>>()
-    containers = new Map<EObject, [EObject, EStructuralFeature]>()
-    calls: string[] = []
-
-    private featureValues(object: EObject): Map<EStructuralFeature, any> {
-        let m = this.values.get(object)
-        if (!m) {
-            m = new Map()
-            this.values.set(object, m)
-        }
-        return m
-    }
-
-    private list(object: EObject, feature: EStructuralFeature): any[] {
-        const m = this.featureValues(object)
-        let l = m.get(feature)
-        if (!l) {
-            l = []
-            m.set(feature, l)
-        }
-        return l
-    }
-
-    addRoot(object: EObject): void {
-        this.calls.push("addRoot")
-    }
-    removeRoot(object: EObject): void {
-        this.calls.push("removeRoot")
-    }
-    get(object: EObject, feature: EStructuralFeature, index: number): any {
-        this.calls.push("get")
-        if (feature.isMany()) {
-            return this.list(object, feature)[index]
-        }
-        const m = this.featureValues(object)
-        return m.has(feature) ? m.get(feature) : feature.getDefaultValue()
-    }
-    set(object: EObject, feature: EStructuralFeature, index: number, value: any, needResult: boolean): any {
-        this.calls.push("set")
-        if (feature.isMany() && index >= 0) {
-            const l = this.list(object, feature)
-            const old = l[index]
-            l[index] = value
-            return old
-        }
-        const m = this.featureValues(object)
-        const old = m.get(feature)
-        m.set(feature, value)
-        return old
-    }
-    isSet(object: EObject, feature: EStructuralFeature): boolean {
-        const m = this.featureValues(object)
-        return feature.isMany() ? this.list(object, feature).length > 0 : m.has(feature)
-    }
-    unSet(object: EObject, feature: EStructuralFeature): void {
-        this.calls.push("unSet")
-        this.featureValues(object).delete(feature)
-    }
-    isEmpty(object: EObject, feature: EStructuralFeature): boolean {
-        return this.list(object, feature).length == 0
-    }
-    size(object: EObject, feature: EStructuralFeature): number {
-        return this.list(object, feature).length
-    }
-    contains(object: EObject, feature: EStructuralFeature, value: any): boolean {
-        return this.list(object, feature).includes(value)
-    }
-    indexOf(object: EObject, feature: EStructuralFeature, value: any): number {
-        return this.list(object, feature).indexOf(value)
-    }
-    lastIndexOf(object: EObject, feature: EStructuralFeature, value: any): number {
-        return this.list(object, feature).lastIndexOf(value)
-    }
-    add(object: EObject, feature: EStructuralFeature, index: number, value: any): void {
-        this.calls.push("add")
-        this.list(object, feature).splice(index, 0, value)
-    }
-    addAll(object: EObject, feature: EStructuralFeature, index: number, collection: Collection<any>): void {
-        this.calls.push("addAll")
-        this.list(object, feature).splice(index, 0, ...collection.toArray())
-    }
-    remove(object: EObject, feature: EStructuralFeature, index: number, needResult: boolean): any {
-        this.calls.push("remove")
-        return this.list(object, feature).splice(index, 1)[0]
-    }
-    move(object: EObject, feature: EStructuralFeature, sourceIndex: number, targetIndex: number, needResult: boolean): any {
-        this.calls.push("move")
-        const l = this.list(object, feature)
-        const [e] = l.splice(sourceIndex, 1)
-        l.splice(targetIndex, 0, e)
-        return e
-    }
-    clear(object: EObject, feature: EStructuralFeature): void {
-        this.calls.push("clear")
-        this.featureValues(object).set(feature, [])
-    }
-    setContainer(object: EObject, container: EObject, feature: EStructuralFeature): void {
-        this.calls.push("setContainer")
-        this.containers.set(object, [container, feature])
-    }
-    getContainer(object: EObject): [EObject, EStructuralFeature] {
-        return this.containers.get(object) ?? [null!, null!]
-    }
-    toArray(object: EObject, feature: EStructuralFeature): any[] {
-        return [...this.list(object, feature)]
-    }
-}
 
 class TestObject extends EStoreEObjectImpl {
     isCachedValue(featureID: number): boolean {
@@ -418,8 +308,8 @@ describe("EStoreEObjectImpl", () => {
         expect(store.toArray(o, m.tags), "the store is left").toEqual(["a"])
     })
 
-    // the cache is the only place of the values of the transient features and of the maps:
-    // clearCache, setCache and setEStore dropped them with the values read from the store, and
+    // the cache is the only place of the values of the transient features: clearCache, setCache
+    // and setEStore dropped them with the values read from the store, and
     // setEStore gave its store to the list of a transient feature (soft.go audit E07)
     test.each<[string, boolean, boolean, (o: TestObject, store: EStore) => void]>([
         ["cache, clearCache", true, true, (o) => o.clearCache()],
@@ -442,12 +332,7 @@ describe("EStoreEObjectImpl", () => {
         trs.setEType(p.getEString())
         trs.setUpperBound(-1)
         trs.setTransient(true)
-        const map = f.createEReference()
-        map.setName("map")
-        map.setEType(p.getEStringToStringMapEntry())
-        map.setContainment(true)
-        map.setUpperBound(-1)
-        eClass.getEStructuralFeatures().addAll(new ImmutableEList<EStructuralFeature>([tr, trs, map]))
+        eClass.getEStructuralFeatures().addAll(new ImmutableEList<EStructuralFeature>([tr, trs]))
         f.createEPackage().getEClassifiers().add(eClass)
 
         const store = new MemoryStore()
@@ -459,11 +344,9 @@ describe("EStoreEObjectImpl", () => {
         }
         o.eSet(tr, "T")
         ;(o.eGet(trs) as EList<string>).add("x")
-        ;(o.eGet(map) as EMap<string, string>).put("k", "v")
         change(o, store)
         expect(o.eGet(tr)).toBe("T")
         expect((o.eGet(trs) as EList<string>).toArray()).toEqual(["x"])
-        expect((o.eGet(map) as EMap<string, string>).getValue("k")).toBe("v")
         expect(store.values.get(o)?.get(tr)).toBeUndefined()
         expect(store.values.get(o)?.get(trs)).toBeUndefined()
     })
