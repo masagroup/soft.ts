@@ -377,3 +377,55 @@ describe("recursive containment", () => {
         expect((root.eGet(children) as EList<EObject>).toArray()).toEqual([a])
     })
 })
+
+// a recorder of the notifications of an object
+function recordNotifications(o: EObject): ENotification[] {
+    const notifications: ENotification[] = []
+    o.eAdapters().add(
+        new (class extends AbstractEAdapter {
+            notifyChanged(n: ENotification) {
+                notifications.push(n)
+            }
+        })()
+    )
+    return notifications
+}
+
+describe("dynamic single reference", () => {
+    // a dynamic single reference with an inverse set to its current value notifies the "touch" SET,
+    // as EMF InternalSettingDelegateSingleEObject.dynamicSet and the dynamic attributes
+    test("set to its current value notifies SET", () => {
+        const f = getEcoreFactory()
+        const ePackage = f.createEPackage()
+        ePackage.setEFactoryInstance(f.createEFactory())
+        const node = f.createEClass()
+        node.setName("Node")
+        ePackage.getEClassifiers().add(node)
+        const child = f.createEReference()
+        child.setName("child")
+        child.setEType(node)
+        child.setContainment(true)
+        node.getEStructuralFeatures().add(child)
+        const friend = f.createEReference()
+        friend.setName("friend")
+        friend.setEType(node)
+        friend.setEOpposite(friend)
+        node.getEStructuralFeatures().add(friend)
+
+        for (const reference of [child, friend]) {
+            const o = ePackage.getEFactoryInstance().create(node)
+            const value = ePackage.getEFactoryInstance().create(node)
+            o.eSet(reference, value)
+            const notifications = recordNotifications(o)
+
+            o.eSet(reference, value)
+            expect(notifications.length).toBe(1)
+            const n = notifications[0]
+            expect(n.getEventType()).toBe(EventType.SET)
+            expect(n.getFeature()).toBe(reference)
+            expect(n.getOldValue()).toBe(value)
+            expect(n.getNewValue()).toBe(value)
+            expect(o.eGet(reference)).toBe(value)
+        }
+    })
+})

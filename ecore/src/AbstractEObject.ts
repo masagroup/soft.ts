@@ -695,6 +695,10 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                 if (notifications) {
                     notifications.dispatch()
                 }
+            } else if (this.eNotificationRequired()) {
+                // the current value: no inverse to update, but the "touch" SET is notified, as EMF
+                // InternalSettingDelegateSingleEObject.dynamicSet and the dynamic attributes
+                this.eNotify(new Notification(this, EventType.SET, dynamicFeature, oldValue, newValue))
             }
         } else {
             // basic set
