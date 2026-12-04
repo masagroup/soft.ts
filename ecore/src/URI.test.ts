@@ -276,7 +276,10 @@ describe("URI references", () => {
         ["file:///a/c.xml", "file:///a/c.xml#f", "#f"],
         // the directory of the base
         ["file:///a/c.xml", "file:///a/", "."],
-        ["file:///a/c.xml", "file:///a/d.xml#f", "d.xml#f"]
+        ["file:///a/c.xml", "file:///a/d.xml#f", "d.xml#f"],
+        // a directory without query, from a base with one: a lone fragment would keep the query
+        ["http://h/a/?x", "http://h/a/#f", ".#f"],
+        ["http://h?x", "http://h#f", "http://h#f"]
     ])("relativize %s to %s", (base, uri, expected) => {
         const b = new URI(base)
         const relative = b.relativize(new URI(uri))

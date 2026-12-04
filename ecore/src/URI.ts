@@ -291,6 +291,10 @@ export class URI {
             } else {
                 // another query of the document: its last segment
                 path = cp.substring(cp.lastIndexOf("/") + 1)
+                if (!path && !query) {
+                    // a directory without query: a lone fragment would keep the query of this uri
+                    path = "."
+                }
             }
         } else {
             // the directory of the base: empty when the base path has no "/"
