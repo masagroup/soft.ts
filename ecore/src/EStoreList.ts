@@ -248,9 +248,14 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
 
     indexOf(e: E): number {
         if (this._v) {
+            // the elements first, then the resolutions of the proxies, which are not stored: a scan
+            // does not resolve the list (soft.go audit B08)
+            const index = this._v.indexOf(e)
+            if (index != -1 || !this.resolvesProxies()) {
+                return index
+            }
             for (let i = 0; i < this._v.length; i++) {
-                const value = this._v[i]
-                if (value == e || this.resolve(i, value) == e) {
+                if (this.resolveProxy(this._v[i]) == e) {
                     return i
                 }
             }
@@ -269,6 +274,20 @@ export class EStoreList<E> extends AbstractNotifyingList<E> implements EObjectLi
             }
         }
         return -1
+    }
+
+    // remove removes e. A cached proxy matching e by its resolution is resolved first, so that the
+    // inverse and the notification of the removal are those of the resolved object.
+    remove(e: E): boolean {
+        const index = this.indexOf(e)
+        if (index == -1) {
+            return false
+        }
+        if (this._v && this._v[index] !== e) {
+            this.resolve(index, this._v[index])
+        }
+        this.removeAt(index)
+        return true
     }
 
     clear(): void {
