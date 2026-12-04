@@ -7,7 +7,7 @@
 //
 // *****************************************************************************
 
-import { EClassifierImpl } from "./internal.js"
+import { EClassifierImpl, EPackageExt } from "./internal.js"
 
 export class EClassifierExt extends EClassifierImpl {
     protected initClassifierID(): number {
@@ -25,5 +25,15 @@ export class EClassifierExt extends EClassifierImpl {
 
     setInstanceTypeName(newInstanceTypeName: string) {
         this.setInstanceClassName(newInstanceTypeName)
+    }
+
+    // setName sets the name and drops the classifier map of the package, as EMF's
+    // EClassifierImpl.setName: the package found the classifier by its old name
+    setName(newName: string): void {
+        super.setName(newName)
+        const ePackage = this.getEPackage()
+        if (ePackage instanceof EPackageExt) {
+            ePackage._nameToClassifier = null
+        }
     }
 }
