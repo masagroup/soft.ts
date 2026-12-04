@@ -15,13 +15,17 @@ import {
     EList,
     ENotification,
     EObject,
+    EObjectInternal,
     EObjectImpl,
+    EOPPOSITE_FEATURE_BASE,
     EReference,
     EResourceImpl,
+    EResourceSetImpl,
     EventType,
     getEcoreFactory,
     getEcorePackage,
-    UNBOUNDED_MULTIPLICITY
+    UNBOUNDED_MULTIPLICITY,
+    URI
 } from "./internal.js"
 import { model } from "./testing/GoParityEcore.js"
 
@@ -426,6 +430,44 @@ describe("dynamic single reference", () => {
             expect(n.getOldValue()).toBe(value)
             expect(n.getNewValue()).toBe(value)
             expect(o.eGet(reference)).toBe(value)
+        }
+    })
+})
+
+describe("proxy container", () => {
+    // resolving a proxy container notifies a RESOLVE only for a container reference of the object (a
+    // containment with an opposite), as EMF: a containment without opposite has no feature of the
+    // object to notify
+    test("resolving it notifies only for a container reference", () => {
+        const f = getEcoreFactory()
+        const ePackage = f.createEPackage()
+        ePackage.setEFactoryInstance(f.createEFactory())
+        const node = f.createEClass()
+        node.setName("Node")
+        ePackage.getEClassifiers().add(node)
+        for (const name of ["first", "second"]) {
+            const kids = f.createEReference()
+            kids.setName(name)
+            kids.setEType(node)
+            kids.setUpperBound(UNBOUNDED_MULTIPLICITY)
+            kids.setContainment(true)
+            node.getEStructuralFeatures().add(kids)
+        }
+        const resourceSet = new EResourceSetImpl()
+        const resource = resourceSet.createResource(new URI("file:///container.xml"))!
+        const container = ePackage.getEFactoryInstance().create(node)
+        resource.eContents().add(container)
+
+        for (const featureID of [0, 1]) {
+            const proxy = ePackage.getEFactoryInstance().create(node) as EObjectInternal
+            proxy.eSetProxyURI(new URI("file:///container.xml#/"))
+            const o = ePackage.getEFactoryInstance().create(node) as EObjectInternal
+            o.eSetInternalResource(resource)
+            o.eSetInternalContainer(proxy, EOPPOSITE_FEATURE_BASE - featureID)
+            const notifications = recordNotifications(o)
+
+            expect(o.eContainer()).toBe(container)
+            expect(notifications).toEqual([])
         }
     })
 })

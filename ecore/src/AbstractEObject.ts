@@ -152,7 +152,7 @@ export abstract class AbstractEObject extends AbstractENotifier implements EObje
                 if (notifications) {
                     notifications.dispatch()
                 }
-                if (this.eNotificationRequired() && containerFeatureID >= EOPPOSITE_FEATURE_BASE) {
+                if (this.eNotificationRequired() && containerFeatureID > EOPPOSITE_FEATURE_BASE) {
                     this.eNotify(new Notification(this, EventType.RESOLVE, containerFeatureID, eContainer, resolved))
                 }
             }
