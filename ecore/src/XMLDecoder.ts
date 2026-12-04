@@ -1316,7 +1316,18 @@ export class XMLDecoder implements EDecoder {
     // diagnostic returns a diagnostic at the current position of the parser: the location of a
     // resource without uri is empty
     private diagnostic(message: string): EDiagnostic {
-        return new EDiagnosticImpl(message, this._resource.getURI()?.toString() ?? "", this._parser.line, this._parser.column)
+        return new EDiagnosticImpl(message, this._resource.getURI()?.toString() ?? "", this.line(), this.column())
+    }
+
+    // line returns the 1-based line of the document the parser has read to: sax counts from 0
+    private line(): number {
+        return this._parser.line + 1
+    }
+
+    // column returns the 1-based column of the document the parser has read to: sax counts the
+    // characters read on the line
+    private column(): number {
+        return this._parser.column + 1
     }
 
     // createFromString creates the value of eDataType from str, read for eFeature: a factory throws on
@@ -1340,8 +1351,8 @@ export class XMLDecoder implements EDecoder {
                 new IllegalValueDiagnostic(
                     e instanceof Error ? e.message : String(e),
                     this._resource.getURI()?.toString() ?? "",
-                    this._parser.line,
-                    this._parser.column,
+                    this.line(),
+                    this.column(),
                     eFeature,
                     eDataType,
                     str

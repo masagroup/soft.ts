@@ -11,6 +11,7 @@ import { describe, expect, test } from "vitest"
 import {
     EAttribute,
     EClass,
+    EDiagnostic,
     EList,
     EMap,
     EObject,
@@ -252,6 +253,24 @@ describe("XMLDecoder go parity", () => {
         new XMLDecoder(r).decode(encoder.encode(`<q:Unknown xmlns:q="http://q"/>`))
         expect(r.getErrors().size()).toBe(1)
         expect(r.getErrors().get(0).location).toBe("")
+    })
+
+    // the diagnostics give the 1-based line and column of the document where the error is read
+    // (soft.go a81009b)
+    test("diagnostics give the line and column of the document", () => {
+        const { rs } = newLinksResourceSet()
+        const r = rs.createResource(new URI("file:///c.xml"))
+        new XMLDecoder(r).decode(
+            encoder.encode(`<links:Node xmlns:links="http://links">
+  <next/>
+  <nope/>
+</links:Node>`)
+        )
+        expect(r.getErrors().size()).toBe(1)
+        const diagnostic = r.getErrors().get(0) as EDiagnostic
+        expect(diagnostic.message).toBe("Feature nope not found")
+        expect(diagnostic.line).toBe(3)
+        expect(diagnostic.column).toBe(10)
     })
 
     test("xmi:id", () => {
