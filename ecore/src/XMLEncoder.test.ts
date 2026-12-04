@@ -41,7 +41,7 @@ import {
 import { createModel } from "./testing/CodecRegressions.js"
 import { encoder, model } from "./testing/GoParityCodecs.js"
 import { RobustnessModel } from "./testing/XMLEncoderRobustness.js"
-import { decodeDocument, DocumentRootModel, encodeDocument, options } from "./testing/XMLSchemaLocation.js"
+import { decodeDocument, DocumentRootModel, encodeDocument, extendedMetaDataURI, options } from "./testing/XMLSchemaLocation.js"
 
 describe("XMLEncoder", () => {
     test("prefix to namespace map", () => {
@@ -781,5 +781,53 @@ describe("XML schema location", () => {
         expect(encodeDocument(eResource, declare)).toBe(`<?xml version="1.0" encoding="UTF-8"?>
 <library xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="schemas/lib.ecore" name="l"/>
 `)
+    })
+})
+
+// newDocumentRootAttribute adds to the document root of m a string attribute with the extended
+// metadata details
+function newDocumentRootAttribute(m: DocumentRootModel, name: string, details: Record<string, string>): EAttribute {
+    const f = getEcoreFactory()
+    const eAttribute = f.createEAttribute()
+    eAttribute.setName(name)
+    eAttribute.setEType(getEcorePackage().getEString())
+    const eAnnotation = f.createEAnnotation()
+    eAnnotation.setSource(extendedMetaDataURI)
+    for (const [key, value] of Object.entries(details)) {
+        eAnnotation.getDetails().put(key, value)
+    }
+    eAttribute.getEAnnotations().add(eAnnotation)
+    m.documentRoot.getEStructuralFeatures().add(eAttribute)
+    return eAttribute
+}
+
+describe("XMLEncoder document root", () => {
+    // a data type feature of a document root is a root element of simple type, whatever its kind but
+    // attribute: it was written as an attribute of the nameless element of the document root
+    // (soft.go e811f8f)
+    test("a document root of simple type saves its root element", () => {
+        const m = new DocumentRootModel()
+        const title = newDocumentRootAttribute(m, "title", { name: "title", namespace: "##targetNamespace" })
+        const root = m.ePackage.getEFactoryInstance().create(m.documentRoot)
+        root.eSet(title, "hello")
+        const eResource = m.newResourceSet().createResource(new URI("title.xml"))
+        eResource.eContents().add(root)
+        const document = encodeDocument(eResource)
+        expect(document).toBe(`<?xml version="1.0" encoding="UTF-8"?>\n<lib:title xmlns:lib="http://lib">hello</lib:title>\n`)
+
+        const decoded = decodeDocument(m.newResourceSet().createResource(new URI("title.xml")), document)
+        expect(decoded.eGet(title)).toBe("hello")
+    })
+
+    // a document root without root element has no document to write: an error of the save, where
+    // "/>" was written (soft.go e811f8f)
+    test("a document root without root element writes no document", () => {
+        const m = new DocumentRootModel()
+        const root = m.ePackage.getEFactoryInstance().create(m.documentRoot)
+        const eResource = m.newResourceSet().createResource(new URI("empty.xml"))
+        eResource.eContents().add(root)
+        const result = new XMLEncoder(eResource, options()).encode(eResource)
+        expect(result.isErr()).toBeTruthy()
+        expect(eResource.getErrors().get(0).message).toContain("no root element")
     })
 })

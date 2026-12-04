@@ -230,6 +230,10 @@ export class XMLString {
         this.add(this.getElementIndent())
         this.add("<")
         this.add(name)
+        // the root element of a document root of simple type: the namespaces are declared on it
+        if (this.firstElementMark == null) {
+            this.firstElementMark = this.mark()
+        }
         this.add(">")
         this.add(this.escape(content, false))
         this.add("</")

@@ -377,7 +377,9 @@ export class XMLEncoder implements EEncoder {
         }
     }
 
-    private saveTopObject(eObject: EObject) {
+    // saveTopObject writes eObject as a top element and returns whether it wrote one: a document root
+    // holding no root element writes nothing, and is an error of the save
+    private saveTopObject(eObject: EObject): boolean {
         const eClass = eObject.eClass()
         // a class belongs to a package
         if (!this._extendedMetaData || this._extendedMetaData.getDocumentRoot(eClass.getEPackage()!) != eClass) {
@@ -385,10 +387,35 @@ export class XMLEncoder implements EEncoder {
             const name = rootFeature ? this.getFeatureQName(rootFeature) : this.getClassQName(eClass)
             this._str.startElement(name)
         } else {
+            if (!this.hasRootElement(eObject)) {
+                const uri = this._resource.getURI()?.toString() ?? ""
+                this.error(new EDiagnosticImpl(`The document root of class ${eClass.getName()} holds no root element`, uri, 0, 0))
+                return false
+            }
             this._str.startElement("")
         }
         this.saveElementID(eObject)
         this.saveFeatures(eObject, false)
+        return true
+    }
+
+    // isDocumentRootFeature returns whether f is a feature of the document root of its package: a root
+    // element of the documents of the package
+    private isDocumentRootFeature(f: EStructuralFeature): boolean {
+        const eClass = f.getEContainingClass()
+        const ePackage = eClass?.getEPackage()
+        return !!this._extendedMetaData && !!ePackage && this._extendedMetaData.getDocumentRoot(ePackage) == eClass
+    }
+
+    // hasRootElement returns whether the document root eObject has a feature to write as the root
+    // element of the document
+    private hasRootElement(eObject: EObject): boolean {
+        for (const eFeature of eObject.eClass().getEAllStructuralFeatures()) {
+            if (this.getSaveFeatureKind(eFeature) != SaveFeatureKind.Transient && this.shouldSaveFeature(eObject, eFeature)) {
+                return true
+            }
+        }
+        return false
     }
 
     private getRootFeature(eClassifier: EClassifier | null): EStructuralFeature | null {
@@ -1232,8 +1259,9 @@ export class XMLEncoder implements EEncoder {
             if (f.getEOpposite()?.isContainment()) {
                 return SaveFeatureKind.Transient
             }
-            // a kind="attribute" reference is an attribute, as the decoder reads it
-            if (this._extendedMetaData?.getFeatureKind(f) === "attribute") {
+            // a kind="attribute" reference is an attribute, as the decoder reads it, but for a
+            // document root, which has no element to hold it
+            if (this._extendedMetaData?.getFeatureKind(f) === "attribute" && !this.isDocumentRootFeature(f)) {
                 return f.isMany() ? SaveFeatureKind.ObjectAttributeMany : SaveFeatureKind.ObjectAttributeSingle
             }
             if (f.isMany()) {
@@ -1257,6 +1285,11 @@ export class XMLEncoder implements EEncoder {
                     return SaveFeatureKind.Transient
                 }
             if (!f.isMany()) {
+                // a data type feature of a document root is a root element of simple type, as the
+                // decoder reads it: the document root has no element to hold an attribute or a text
+                if (this.isDocumentRootFeature(f)) {
+                    return SaveFeatureKind.DataTypeElementSingle
+                }
                 // a kind="simple" attribute is the text of the element, a kind="element" one a child
                 // element, as the decoder reads them
                 const featureKind = this._extendedMetaData?.getFeatureKind(f)
