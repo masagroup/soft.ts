@@ -121,4 +121,32 @@ describe("BasicEMap", () => {
         expect(m.toMap()).toEqual(new Map())
         expect(m.getValue(2)).toBeUndefined()
     })
+
+    // two entries of the same key (added through the list, or read from a file): removing either
+    // one keeps the key of the other
+    test.each([
+        [true, true],
+        [true, false],
+        [false, true],
+        [false, false]
+    ])("remove a duplicate key, first=%s indexed=%s", (removeFirst, indexed) => {
+        const m = new BasicEMap<string, number>()
+        m.put("a", 1)
+        if (indexed) {
+            expect(m.getValue("a")).toBe(1)
+        }
+        const e1 = m.get(0)
+        const e2: EMapEntry<string, number> = {
+            getKey: () => "a",
+            setKey: () => {},
+            getValue: () => 2,
+            setValue: () => {}
+        }
+        m.add(e2)
+        const [removed, kept] = removeFirst ? [e1, e2] : [e2, e1]
+        m.remove(removed)
+        expect(m.size()).toBe(1)
+        expect(m.containsKey("a")).toBeTruthy()
+        expect(m.getValue("a")).toBe(kept.getValue())
+    })
 })

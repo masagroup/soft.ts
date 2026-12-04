@@ -20,6 +20,10 @@ import { EMapEntry } from "./EMapEntry.js"
 export class EMapIndex<K, E extends EMapEntry<K, any>> {
     private _entries: Map<K, E> = new Map<K, E>()
     private _pending: Set<E> = new Set<E>()
+    // _duplicates is true when an entry was indexed in place of another entry of its key: the
+    // entries are unique by identity, not by key (an add, a decoder). The removal of an indexed
+    // entry then rebuilds the index, with the other entry.
+    private _duplicates = false
 
     constructor(private _all: () => Iterable<E>) {}
 
@@ -45,6 +49,10 @@ export class EMapIndex<K, E extends EMapEntry<K, any>> {
         if (key === undefined || key === null || (key as any) === "") {
             this._pending.add(e)
         } else {
+            const indexed = this._entries.get(key)
+            if (indexed !== undefined && indexed !== e && indexed.getKey() === key) {
+                this._duplicates = true
+            }
             this._entries.set(key, e)
         }
     }
@@ -52,7 +60,7 @@ export class EMapIndex<K, E extends EMapEntry<K, any>> {
     remove(e: E): void {
         if (!this._pending.delete(e)) {
             const key = e.getKey()
-            if (this._entries.get(key) === e) {
+            if (this._entries.get(key) === e && !this._duplicates) {
                 this._entries.delete(key)
             } else {
                 this.rebuild(e)
@@ -63,6 +71,7 @@ export class EMapIndex<K, E extends EMapEntry<K, any>> {
     clear(): void {
         this._entries.clear()
         this._pending.clear()
+        this._duplicates = false
     }
 
     values(): IterableIterator<E> {
