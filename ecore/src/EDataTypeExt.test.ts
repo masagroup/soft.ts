@@ -18,7 +18,22 @@ function dataType(instanceTypeName: string) {
 
 describe("EDataTypeExt", () => {
     test("default value is the zero value of a primitive instance type, as EMF", () => {
-        for (const name of ["number", "int", "int32", "double", "float", "short", "int8", "byte", "char"]) {
+        for (const name of [
+            "number",
+            "int",
+            "int32",
+            "double",
+            "float",
+            "short",
+            "int8",
+            "byte",
+            "char",
+            "uint",
+            "uint32",
+            "uint16",
+            "uint8",
+            "rune"
+        ]) {
             expect(dataType(name).getDefaultValue(), name).toBe(0)
         }
         for (const name of ["int64", "long", "uint64", "bigint"]) {

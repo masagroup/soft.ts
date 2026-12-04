@@ -61,19 +61,21 @@ export class EPackageExt extends EPackageImpl {
         this.eAdapters().add(this._adapter)
     }
 
-    // getEClassifier returns null for a name of no classifier (soft.go)
+    // getEClassifier returns the classifier of that name, the first one of that name as EMF, or null
+    // (soft.go). The map of the names is built at the first lookup and dropped when the classifiers
+    // change or one of them is renamed (EClassifierExt.setName), as EMF's eNameToEClassifierMap: a
+    // miss does not rebuild it.
     getEClassifier(name: string): EClassifier | null {
-        // a classifier renamed since the map was built is found by its new name after a rebuild
-        const classifier = this._nameToClassifier?.get(name)
-        if (classifier && classifier.getName() == name) {
-            return classifier
+        if (!this._nameToClassifier) {
+            const nameToClassifier = new Map<string, EClassifier>()
+            for (const classifier of this.getEClassifiers()) {
+                if (!nameToClassifier.has(classifier.getName())) {
+                    nameToClassifier.set(classifier.getName(), classifier)
+                }
+            }
+            this._nameToClassifier = nameToClassifier
         }
-        const nameToClassifier = new Map<string, EClassifier>()
-        this._nameToClassifier = nameToClassifier
-        for (const classifier of this.getEClassifiers()) {
-            nameToClassifier.set(classifier.getName(), classifier)
-        }
-        return nameToClassifier.get(name) ?? null
+        return this._nameToClassifier.get(name) ?? null
     }
 
     protected createResource(): EResource {

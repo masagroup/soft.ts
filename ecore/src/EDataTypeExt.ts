@@ -47,8 +47,13 @@ function zeroValue(typeName: string): any {
         case "int16":
         case "short":
         case "int8":
+        case "uint":
+        case "uint32":
+        case "uint16":
+        case "uint8":
         case "byte":
         case "char":
+        case "rune":
             return 0
         case "uint64":
         case "int64":

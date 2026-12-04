@@ -245,6 +245,47 @@ describe("URI references", () => {
         expect(withFragment.resolve(new URI("#other")).toString()).toBe("http://host/file.xml#other")
         expect(new URI("file.xml").resolve(new URI("#frag")).toString()).toBe("file.xml#frag")
     })
+
+    // against a base without path, an empty reference, a query-only reference, as EMF
+    // URI.resolve; parent segments above the root are kept, as EMF (preserveRootParents)
+    test.each([
+        ["http://h", "a.xml", "http://h/a.xml"],
+        ["http://h", "a.xml#f", "http://h/a.xml#f"],
+        ["http://h", "?q", "http://h?q"],
+        ["http://h/d/a.xml#f", "", "http://h/d/a.xml"],
+        ["http://h/d/a.xml?q#f", "", "http://h/d/a.xml?q"],
+        ["http://h/d/a.xml", "?q=1", "http://h/d/?q=1"],
+        ["http://h/d/a.xml", "?q=1#f", "http://h/d/?q=1#f"],
+        ["http://h/d/a.xml", "../../x.xml", "http://h/../x.xml"],
+        ["http://h/d/a.xml", "#f", "http://h/d/a.xml#f"],
+        ["http://h/d/a.xml", "b.xml", "http://h/d/b.xml"],
+        ["file:///a/c.xml", "./x:y.xml", "file:///a/x:y.xml"]
+    ])("resolve %s against %s", (base, ref, expected) => {
+        expect(new URI(base).resolve(new URI(ref)).toString()).toBe(expected)
+    })
+
+    // relativize gives a reference that resolves back to the uri, as EMF deresolve
+    test.each([
+        // a first segment with a colon is not read as a scheme
+        ["file:///a/c.xml", "file:///a/x:y.xml", "./x:y.xml"],
+        ["file:///a/c.xml", "file:///a/b/x:y.xml", "b/x:y.xml"],
+        // another query of the same document keeps its last segment
+        ["file:///a/c.xml", "file:///a/c.xml?v=2", "c.xml?v=2"],
+        ["file:///a/c.xml?v=1", "file:///a/c.xml", "c.xml"],
+        ["file:///a/c.xml?v=1", "file:///a/c.xml?v=1#f", "#f"],
+        ["file:///a/c.xml", "file:///a/c.xml#f", "#f"],
+        // the directory of the base
+        ["file:///a/c.xml", "file:///a/", "."],
+        ["file:///a/c.xml", "file:///a/d.xml#f", "d.xml#f"],
+        // a directory without query, from a base with one: a lone fragment would keep the query
+        ["http://h/a/?x", "http://h/a/#f", ".#f"],
+        ["http://h?x", "http://h#f", "http://h#f"]
+    ])("relativize %s to %s", (base, uri, expected) => {
+        const b = new URI(base)
+        const relative = b.relativize(new URI(uri))
+        expect(relative.toString()).toBe(expected)
+        expect(b.resolve(new URI(relative.toString())).toString()).toBe(uri)
+    })
 })
 
 // a resource set of the links package: a Node with a next Node, a resource for each of the uris
