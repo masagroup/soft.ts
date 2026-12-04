@@ -23,6 +23,7 @@ import {
     EReference,
     EResource,
     EResourceImpl,
+    EResourceSet,
     EResourceSetImpl,
     getEcoreFactory,
     getEcorePackage,
@@ -833,5 +834,56 @@ describe("Binary go parity", () => {
             expect(BigInt(r2.eContents().get(0).eGet(values))).toBe(value)
             rs.getResources().clear()
         }
+    })
+})
+
+// encodeShop returns the bytes of testdata/shop.bin, a shop whose package testdata/shop.ecore is in no
+// registry: the input names the package by its uri
+function encodeShop(): Uint8Array {
+    const eResourceSet = new EResourceSetImpl()
+    const ePackageResource = eResourceSet.getResource(new URI("testdata/shop.ecore"), true)!
+    expect(ePackageResource.getErrors().isEmpty()).toBeTruthy()
+    const ePackage = ePackageResource.eContents().get(0) as EPackage
+    const eShopClass = ePackage.getEClassifier("Shop") as EClass
+    const eResource = eResourceSet.createResource(new URI("testdata/shop.bin"))!
+    eResource.eContents().add(ePackage.getEFactoryInstance().create(eShopClass))
+    return new BinaryEncoder(eResource).encode(eResource).unwrap()
+}
+
+// decodeShop decodes bytes in testdata/shop.bin of eResourceSet and returns the resource
+function decodeShop(eResourceSet: EResourceSet, bytes: Uint8Array, options?: Map<string, any>): EResource {
+    const eResource = eResourceSet.createResource(new URI("testdata/shop.bin"))!
+    new BinaryDecoder(eResource, options).decode(bytes)
+    return eResource
+}
+
+describe("BinaryDecoder package loading", () => {
+    // a package in no registry is loaded from the uri the input names, unless
+    // BINARY_OPTION_NO_PACKAGE_LOADING is set: then only a package already in the resource set is
+    // found (soft.go cc6f40b)
+    test("BINARY_OPTION_NO_PACKAGE_LOADING keeps the decoder from loading a package the input names", () => {
+        const bytes = encodeShop()
+        const noLoading = new Map<string, any>([[BinaryOptions.BINARY_OPTION_NO_PACKAGE_LOADING, true]])
+
+        // default: the package is loaded
+        let eResourceSet = new EResourceSetImpl()
+        let eResource = decodeShop(eResourceSet, bytes)
+        expect(eResource.getErrors().isEmpty()).toBeTruthy()
+        expect(eResource.eContents().get(0).eClass().getName()).toBe("Shop")
+        expect(eResourceSet.getResource(new URI("testdata/shop.ecore"), false)).toBeTruthy()
+
+        // the option: the package is not loaded
+        eResourceSet = new EResourceSetImpl()
+        eResource = decodeShop(eResourceSet, bytes, noLoading)
+        expect(eResource.getErrors().isEmpty()).toBeFalsy()
+        expect(eResource.getErrors().get(0).message).toContain("unable to find package")
+        expect(eResourceSet.getResource(new URI("testdata/shop.ecore"), false)).toBeFalsy()
+
+        // the option and the package already in the resource set: it is found
+        eResourceSet = new EResourceSetImpl()
+        const ePackageResource = eResourceSet.getResource(new URI("testdata/shop.ecore"), true)!
+        eResource = decodeShop(eResourceSet, bytes, noLoading)
+        expect(eResource.getErrors().isEmpty()).toBeTruthy()
+        expect(eResource.eContents().get(0).eClass().getEPackage()).toBe(ePackageResource.eContents().get(0))
     })
 })

@@ -88,6 +88,8 @@ export class BinaryDecoder implements EDecoder {
     private _extensionCodec: ExtensionCodec
     private _depth = 0
     private _maxDepth = BinaryOptions.BINARY_DEFAULT_MAX_DEPTH
+    // whether a package missing from the registry may be loaded from the uri the input names
+    private _loadPackages = true
 
     constructor(eContext: EResource, options?: Map<string, any>) {
         this._resource = eContext
@@ -97,6 +99,7 @@ export class BinaryDecoder implements EDecoder {
         if (Number.isInteger(maxDepth) && maxDepth > 0) {
             this._maxDepth = maxDepth
         }
+        this._loadPackages = options?.get(BinaryOptions.BINARY_OPTION_NO_PACKAGE_LOADING) !== true
     }
 
     decode(buffer: BufferLike): Result<EResource, Error> {
@@ -397,8 +400,8 @@ export class BinaryDecoder implements EDecoder {
             const packageRegistry = eResourceSet ? eResourceSet.getPackageRegistry() : getPackageRegistry()
             let ePackage = packageRegistry.getPackage(nsURI)
             if (!ePackage && eResourceSet && uri) {
-                // a package is encoded with its uri
-                const eObject = eResourceSet.getEObject(uri, true)
+                // a package is encoded with its uri: loaded from it unless the option forbids it
+                const eObject = eResourceSet.getEObject(uri, this._loadPackages)
                 if (isEPackage(eObject)) {
                     ePackage = eObject
                 }
