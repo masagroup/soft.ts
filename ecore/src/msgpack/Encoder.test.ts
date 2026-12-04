@@ -10,6 +10,7 @@
 import { describe, expect, test } from "vitest"
 import { Decoder } from "./Decoder.js"
 import { Encoder } from "./Encoder.js"
+import { ExtData } from "./Extension.js"
 
 describe("msgpack", () => {
     test("nil as bytes and string", () => {
@@ -39,5 +40,25 @@ describe("msgpack", () => {
         const bytes = encoder.bytes()
         expect(bytes[0]).toBe(0xca)
         expect(new Decoder(bytes).decodeNumber()).toBe(1.5)
+    })
+})
+
+describe("msgpack decoded bytes", () => {
+    // decoded bytes are a copy: a view shared the input buffer, which its caller may reuse, and kept
+    // all of it alive (soft.ts audit C07)
+    test("a byte array does not share the input buffer", () => {
+        const input = Uint8Array.from([0xc4, 0x03, 0x01, 0x02, 0x03])
+        const bytes = new Decoder(input).decodeBinary()!
+        input.fill(0)
+        expect(Array.from(bytes)).toEqual([1, 2, 3])
+        expect(bytes.buffer.byteLength).toBe(3)
+    })
+
+    test("the data of an unknown extension does not share the input buffer", () => {
+        const input = Uint8Array.from([0xd4, 0x10, 0x07])
+        const ext = new Decoder(input).decode() as ExtData
+        input.fill(0)
+        expect(ext.type).toBe(0x10)
+        expect(Array.from(ext.data)).toEqual([7])
     })
 })

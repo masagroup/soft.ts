@@ -87,8 +87,9 @@ export class ExtensionCodec implements ExtensionCodecType {
         if (decodeExt) {
             return decodeExt(data, type)
         } else {
-            // decode() does not fail, returns ExtData instead.
-            return new ExtData(type, data)
+            // decode() does not fail, returns ExtData instead. A copy of the data: it is a view of the
+            // input buffer, which its caller may reuse (soft.ts audit C07)
+            return new ExtData(type, data.slice())
         }
     }
 }

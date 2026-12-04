@@ -212,7 +212,9 @@ export class Decoder {
         }
         const len = this.bytesLen(code)
         this.checkRemaining(len)
-        const bytes = this._bytes.subarray(this._pos, this._pos + len)
+        // a copy: a view would share the input buffer, which its caller may reuse, and keep all of it
+        // alive (soft.ts audit C07)
+        const bytes = this._bytes.slice(this._pos, this._pos + len)
         this._pos += len
         return bytes
     }
