@@ -78,6 +78,8 @@ npm run lint             # oxlint
 npm install @masagroup/ecore
 ```
 
+A class must not change once it has dynamic instances (`DynamicEObjectImpl`): their values are kept by feature ID, and adding a super type or adding or removing a feature before another one shifts the IDs, so a value would read under another feature, without error. EMF and soft.go have the same limit. Create the instances once the class is complete, or create them again after changing it.
+
 ## Test
 
 ```
