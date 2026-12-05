@@ -207,11 +207,14 @@ export class BinaryDecoder implements EDecoder {
         this._objectIDs = []
     }
 
-    private addError(e: unknown): Error {
-        const err = e instanceof Error ? e : new Error(String(e))
+    // addError adds the failure of the decoding to the errors of the resource, and returns the
+    // diagnostic added: it is what decode and decodeAsync fail with, as the xml decoder, so that the
+    // resource tells a failure of the document, in its errors, from one of its stream (soft.ts audit B07)
+    private addError(e: unknown): EDiagnosticImpl {
         const uri = this._resource.getURI()
-        this._resource.getErrors().add(new EDiagnosticImpl(err.message, uri ? uri.toString() : "", -1, -1))
-        return err
+        const diagnostic = new EDiagnosticImpl(e instanceof Error ? e.message : String(e), uri ? uri.toString() : "", -1, -1)
+        this._resource.getErrors().add(diagnostic)
+        return diagnostic
     }
 
     async decodeObjectAsync(streamLike: ReadableStreamLike<BufferLike>): Promise<EObject> {

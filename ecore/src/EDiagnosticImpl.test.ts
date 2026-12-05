@@ -18,4 +18,12 @@ describe("EDiagnosticImpl", () => {
         expect(d.line).toEqual(1)
         expect(d.column).toEqual(2)
     })
+
+    test("is an error", () => {
+        const d = new EDiagnosticImpl("message", "location", 1, 2)
+        expect(d).toBeInstanceOf(Error)
+        expect(d.name).toBe("EDiagnostic")
+        expect(String(d)).toBe("EDiagnostic: message")
+        expect(d.stack).toContain("message")
+    })
 })
