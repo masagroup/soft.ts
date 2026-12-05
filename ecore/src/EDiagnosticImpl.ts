@@ -9,36 +9,23 @@
 
 import { EDiagnostic } from "./internal.js"
 
-export class EDiagnosticImpl implements EDiagnostic {
-    private _message: string
-    private _location: string
-    private _line: number
-    private _column: number
+// EDiagnosticImpl is an Error: it is what a failed decode or encode rejects with, and what a Result
+// of a decoder carries as its error, so it has a stack and prints as "EDiagnostic: <message>"
+// (soft.ts audit B14)
+export class EDiagnosticImpl extends Error implements EDiagnostic {
+    readonly location: string
+    readonly line: number
+    readonly column: number
 
     constructor(message: string, location: string, line: number, column: number) {
-        this._message = message
-        this._location = location
-        this._line = line
-        this._column = column
+        super(message)
+        this.location = location
+        this.line = line
+        this.column = column
     }
 
+    // a getter, not an own property, so that a subclass names itself with its own getter
     get name(): string {
         return "EDiagnostic"
-    }
-
-    get message(): string {
-        return this._message
-    }
-
-    get location(): string {
-        return this._location
-    }
-
-    get line(): number {
-        return this._line
-    }
-
-    get column(): number {
-        return this._column
     }
 }
