@@ -11,6 +11,7 @@ import {
     EClass,
     EClassModifiable,
     EcoreConstants,
+    EDataType,
     EFactory,
     EStructuralFeature,
     EStructuralFeatureImpl,
@@ -21,6 +22,9 @@ import {
 export class EStructuralFeatureExt extends EStructuralFeatureImpl {
     private _defaultValue: any
     private _defaultValueFactory: EFactory | null = null
+    // the data type the default value was created for: a new type creates it again, which EMF and
+    // soft.go do not, they key it by the factory only (soft.ts audit D11)
+    private _defaultValueType: EDataType | null = null
     constructor() {
         super()
     }
@@ -52,7 +56,7 @@ export class EStructuralFeatureExt extends EStructuralFeatureImpl {
             }
         } else if (isEDataType(eType)) {
             const factory = eType.getEPackage()?.getEFactoryInstance()
-            if (factory && factory != this._defaultValueFactory) {
+            if (factory && (factory != this._defaultValueFactory || eType != this._defaultValueType)) {
                 if (eType.isSerializable()) {
                     try {
                         this._defaultValue = factory.createFromString(eType, defaultValueLiteral)
@@ -62,6 +66,7 @@ export class EStructuralFeatureExt extends EStructuralFeatureImpl {
                     }
                 }
                 this._defaultValueFactory = factory
+                this._defaultValueType = eType
             }
             return this._defaultValue
         }

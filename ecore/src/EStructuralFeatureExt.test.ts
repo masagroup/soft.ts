@@ -49,6 +49,22 @@ describe("ecore go parity", () => {
     })
 })
 
+// the default value follows the type of the feature: it was kept from the first type (soft.ts audit D11)
+describe("EStructuralFeature default value and type", () => {
+    test("a new type creates the default value again", () => {
+        const ecore = getEcorePackage()
+        const a = getEcoreFactory().createEAttribute()
+        a.setName("a")
+        a.setDefaultValueLiteral("1")
+        a.setEType(ecore.getEInt())
+        expect(a.getDefaultValue()).toBe(1)
+        a.setEType(ecore.getEString())
+        expect(a.getDefaultValue()).toBe("1")
+        a.setEType(ecore.getEInt())
+        expect(a.getDefaultValue()).toBe(1)
+    })
+})
+
 describe("EStructuralFeature setDefaultValue", () => {
     // setDefaultValue called the generated setter, which throws: it now sets the literal, as soft.go
     // and EMF (soft.ts audit D02)
