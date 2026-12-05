@@ -368,11 +368,13 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
                 const iterable = ensureAsyncIterable(stream)
                 try {
                     await decoder.decodeAsync(iterable)
+                } catch (err) {
+                    this.decodeFailed(err)
+                } finally {
+                    this.setLoading(false)
                     if (n) {
                         n.dispatch()
                     }
-                } finally {
-                    this.setLoading(false)
                 }
             }
         } finally {
@@ -427,13 +429,29 @@ export class EResourceImpl extends ENotifierImpl implements EResourceInternal {
             const array = ensureUint8Array(buffer)
             try {
                 this.doLoadFromBytes(decoder, array)
+            } catch (err) {
+                this.decodeFailed(err)
+            } finally {
+                this.setLoading(false)
                 if (n) {
                     n.dispatch()
                 }
-            } finally {
-                this.setLoading(false)
             }
         }
+    }
+
+    // decodeFailed handles a decoding that threw. The errors of the document are in the errors of the
+    // resource, which the decoder failed with: the load succeeds, the caller reads them in getErrors,
+    // the same for every load (soft.ts audit B07). Any other failure, a stream that cannot be read,
+    // is added to the errors and thrown, as the failure to create the reader. The resource stays
+    // loaded, and its IS_LOADED notification is sent, either way.
+    private decodeFailed(err: unknown): void {
+        if (this._errors?.contains(err as EDiagnostic)) {
+            return
+        }
+        const message = err instanceof Error ? err.message : String(err)
+        this.getErrors().add(new EDiagnosticImpl(message, this._uri?.toString() ?? "", 0, 0))
+        throw err
     }
 
     // readerFailed makes the resource loaded with the failure to create its reader as its error

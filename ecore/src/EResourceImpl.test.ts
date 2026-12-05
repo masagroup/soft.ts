@@ -4,6 +4,7 @@ import {
     AbstractEAdapter,
     BinaryDecoder,
     CODEC_TEXT_OPTION,
+    createFileURI,
     DynamicEObjectImpl,
     EAttribute,
     EClass,
@@ -15,8 +16,10 @@ import {
     EList,
     EObject,
     EObjectInternal,
+    ENotification,
     EReference,
     EResource,
+    EResourceConstants,
     EResourceImpl,
     EResourceListener,
     EResourceSetImpl,
@@ -730,5 +733,105 @@ describe("ecore go parity", () => {
         expect(r.getEObject("3?q?")).toBe(ePackage)
         expect(r.getEObject("3??")).toBe(ePackage)
         expect(r.getEObject("/0")).toBe(ePackage)
+    })
+})
+
+// a failed load: the errors of the document are in the errors of the resource, in every load, which
+// succeeds; a stream that cannot be read throws. The resource is loaded and notifies it either way
+// (soft.ts audit B07)
+describe("load errors", () => {
+    const malformed = `<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="p">
+  <eClassifiers xsi:type="ecore:EClass" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="A">
+</ecore:EPackage>
+`
+
+    class FeatureIDs extends AbstractEAdapter {
+        ids: number[] = []
+        notifyChanged(notification: ENotification): void {
+            this.ids.push(notification.getFeatureID())
+        }
+    }
+
+    function newObservedResource(uri: string): { r: EResource; adapter: FeatureIDs } {
+        const rs = new EResourceSetImpl()
+        rs.getPackageRegistry().registerPackage(getEcorePackage())
+        const r = rs.createResource(new URI(uri))
+        const adapter = new FeatureIDs()
+        r.eAdapters().add(adapter)
+        return { r, adapter }
+    }
+
+    function streamOf(...chunks: Uint8Array[]): ReadableStream<Uint8Array> {
+        return new ReadableStream({
+            start(controller) {
+                chunks.forEach((c) => controller.enqueue(c))
+                controller.close()
+            }
+        })
+    }
+
+    test("a malformed document loaded from a string", () => {
+        const { r, adapter } = newObservedResource("file:///m.ecore")
+        r.loadFromString(malformed)
+        expect(r.isLoaded()).toBe(true)
+        expect(r.getErrors().size()).toBeGreaterThan(0)
+        expect(adapter.ids).toContain(EResourceConstants.RESOURCE__IS_LOADED)
+    })
+
+    test("a malformed document loaded from a stream", async () => {
+        const { r, adapter } = newObservedResource("file:///m.ecore")
+        await expect(r.loadFromStream(streamOf(new TextEncoder().encode(malformed)))).resolves.toBeUndefined()
+        expect(r.isLoaded()).toBe(true)
+        expect(r.isLoading()).toBe(false)
+        expect(r.getErrors().size()).toBeGreaterThan(0)
+        expect(r.getErrors().get(0)).toBeInstanceOf(Error)
+        expect(adapter.ids).toContain(EResourceConstants.RESOURCE__IS_LOADED)
+    })
+
+    test("a malformed binary document loaded from a stream", async () => {
+        const { r, adapter } = newObservedResource("file:///m.bin")
+        await expect(r.loadFromStream(streamOf(Uint8Array.from([1, 2, 3])))).resolves.toBeUndefined()
+        expect(r.isLoaded()).toBe(true)
+        expect(r.getErrors().size()).toBe(1)
+        expect(adapter.ids).toContain(EResourceConstants.RESOURCE__IS_LOADED)
+
+        // the same in a load from a buffer
+        const sync = newObservedResource("file:///m.bin")
+        sync.r.loadFromBuffer(Uint8Array.from([1, 2, 3]))
+        expect(sync.r.getErrors().size()).toBe(1)
+        expect(sync.r.getErrors().get(0).message).toBe(r.getErrors().get(0).message)
+    })
+
+    test("a stream that cannot be read", async () => {
+        const { r, adapter } = newObservedResource("file:///m.ecore")
+        const failing = new ReadableStream<Uint8Array>({
+            pull(controller) {
+                controller.error(new Error("disk failure"))
+            }
+        })
+        await expect(r.loadFromStream(failing)).rejects.toThrow("disk failure")
+        expect(r.isLoaded()).toBe(true)
+        expect(r.isLoading()).toBe(false)
+        expect(r.getErrors().get(0).message).toBe("disk failure")
+        expect(adapter.ids).toContain(EResourceConstants.RESOURCE__IS_LOADED)
+    })
+
+    test("a malformed document demanded from its resource set", async () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ecore-b07-"))
+        try {
+            const file = path.join(dir, "m.ecore")
+            fs.writeFileSync(file, malformed)
+            const uri = createFileURI(file)!
+            const sync = new EResourceSetImpl().getResource(uri, true)!
+            const async = (await new EResourceSetImpl().getResourceAsync(uri, true))!
+            for (const r of [sync, async]) {
+                expect(r.isLoaded()).toBe(true)
+                expect(r.getErrors().size()).toBeGreaterThan(0)
+            }
+            expect(async.getErrors().get(0).message).toBe(sync.getErrors().get(0).message)
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true })
+        }
     })
 })
