@@ -141,9 +141,20 @@ export class Encoder {
         this.writeF32(object)
     }
 
+    // encodeUint8 encodes a byte: a value out of 0..255, or not an integer, throws rather than being
+    // written modulo 256 (soft.ts audit C14)
     encodeUint8(object: number) {
+        if (!Number.isInteger(object) || object < 0 || object > 0xff) {
+            throw new Error(`byte ${object} out of the 0..255 range`)
+        }
         this.writeU8(Types.Uint8)
         this.writeU8(object)
+    }
+
+    // encodeFloat64 encodes a number as a double whatever its value: -0 keeps its sign
+    encodeFloat64(object: number) {
+        this.writeU8(Types.Double)
+        this.writeF64(object)
     }
 
     encodeBinary(object: ArrayBufferView) {

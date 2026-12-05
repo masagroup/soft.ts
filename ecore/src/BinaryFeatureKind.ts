@@ -17,6 +17,22 @@ function getInstanceTypeName(eDataType: EDataType): string {
     return name ? name : eDataType.getInstanceTypeName()
 }
 
+// isDoubleDataType reports whether the values of eDataType are doubles, not integers: a -0 of theirs
+// is written as a double, which keeps its sign (soft.ts audit C14)
+export function isDoubleDataType(eDataType: EDataType): boolean {
+    const ecorePackage = getEcorePackage()
+    if (eDataType === ecorePackage.getEDouble() || eDataType === ecorePackage.getEDoubleObject()) {
+        return true
+    }
+    switch (getInstanceTypeName(eDataType)) {
+        case "double":
+        case "float64":
+        case "java.lang.Double":
+            return true
+    }
+    return false
+}
+
 export enum BinaryFeatureKind {
     bfkObjectContainer,
     bfkObjectContainerProxy,

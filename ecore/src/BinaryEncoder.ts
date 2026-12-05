@@ -8,7 +8,7 @@
 // *****************************************************************************
 
 import { Err, Ok, Result } from "ts-results-es"
-import { BinaryFeatureKind, getBinaryCodecFeatureKind } from "./BinaryFeatureKind.js"
+import { BinaryFeatureKind, getBinaryCodecFeatureKind, isDoubleDataType } from "./BinaryFeatureKind.js"
 import {
     BinaryOptions,
     EAttribute,
@@ -361,6 +361,8 @@ export class BinaryEncoder implements EEncoder {
                 case BinaryFeatureKind.bfkNumber: {
                     if (typeof value === "bigint") {
                         this._encoder.encodeBigInt(value)
+                    } else if (Object.is(value, -0) && isDoubleDataType(featureData.dataType)) {
+                        this._encoder.encodeFloat64(-0)
                     } else {
                         this.encodeNumber(value as number)
                     }

@@ -72,6 +72,12 @@ export function utf8EncodeJs(str: string, output: Uint8Array, outputOffset: numb
                 }
             }
 
+            // a lone surrogate has no utf-8 form: it is written as U+FFFD, as TextEncoder does, in the
+            // same 3 bytes (soft.ts audit C14)
+            if (value >= 0xd800 && value <= 0xdfff) {
+                value = 0xfffd
+            }
+
             if ((value & 0xffff0000) === 0) {
                 // 3-byte
                 output[offset++] = ((value >> 12) & 0x0f) | 0xe0
