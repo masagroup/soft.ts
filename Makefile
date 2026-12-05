@@ -106,8 +106,8 @@ ecore.lint:
 	@echo "[ecore.lint]"
 	@(cd ecore && $(NPM) run lint)
 
-# ecore.package packs the built package, installs it in an empty project and
-# loads it with require and import
+# ecore.package packs the built package, installs it in an empty project,
+# loads it with require and import, and bundles it for a browser
 .PHONY: ecore.package
 ecore.package:
 	@echo "[ecore.package]"

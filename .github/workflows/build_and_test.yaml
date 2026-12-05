@@ -50,7 +50,7 @@ jobs:
         sudo env "PATH=$PATH" make ci
 
   # package loads the built package on the oldest node that the engines field of
-  # package.json accepts: the tests cannot run on it
+  # package.json accepts: the tests cannot run on it, nor vite (the browser check)
   package:
     runs-on: ubuntu-latest
     steps:
@@ -71,4 +71,4 @@ jobs:
     - name: Load the Package
       run: |
         node --version
-        node ecore/scripts/check-package.mjs "$RUNNER_TEMP"/masagroup-ecore-*.tgz
+        node ecore/scripts/check-package.mjs --no-browser "$RUNNER_TEMP"/masagroup-ecore-*.tgz
