@@ -113,6 +113,20 @@ ecore.package:
 	@echo "[ecore.package]"
 	@(cd ecore && $(NPM) run test:package)
 
+# ecore.clean removes the build output: tsc -b builds incrementally, and would
+# keep the output of a source file that no longer exists
+.PHONY: ecore.clean
+ecore.clean:
+	@echo "[ecore.clean]"
+	@rm -rf ecore/dist
+
+# ecore.release prepares the package for npm publish: a clean build from the
+# lock file, linted, tested and checked as a package. Then publish it with
+# cd ecore && npm publish (prepack adds the license and the readme)
+.PHONY: ecore.release
+ecore.release: NPM_INSTALL = ci
+ecore.release: ecore.clean ecore.ci
+
 .PHONY: examples
 examples: empty library tournament inheritance coexistence
 
