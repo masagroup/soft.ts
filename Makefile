@@ -54,7 +54,15 @@ endif
 .PHONY: all
 all: ecore empty library tournament inheritance coexistence
 
+# the npm command that installs the dependencies of a folder: ci installs the
+# versions of its lock file, and fails when the lock file does not match
+# package.json (make generate NPM_INSTALL=ci)
+NPM_INSTALL ?= install
+
+# ci checks all the packages as the ci does: installs from the lock files,
+# builds, lints, tests, and loads the ecore package as a consumer would
 .PHONY: ci
+ci: NPM_INSTALL = ci
 ci: ecore.ci empty.ci library.ci tournament.ci inheritance.ci coexistence.ci
 
 # generate regenerates and formats all the generated code: the ci checks that it
@@ -63,15 +71,15 @@ ci: ecore.ci empty.ci library.ci tournament.ci inheritance.ci coexistence.ci
 generate: $(foreach m,ecore empty library tournament inheritance coexistence,$(m).install $(m).generate $(m).format)
 
 .PHONY: ecore
-ecore: ecore.install ecore.generate ecore.format ecore.build ecore.test
+ecore: ecore.install ecore.generate ecore.format ecore.build ecore.lint ecore.test
 
 .PHONY: ecore.ci
-ecore.ci: ecore.install ecore.build ecore.test
+ecore.ci: ecore.install ecore.build ecore.lint ecore.test ecore.package
 
 .PHONY: ecore.install
 ecore.install:
 	@echo "[ecore.install]"
-	@(cd ecore && $(NPM) install --no-fund --loglevel=error)
+	@(cd ecore && $(NPM) $(NPM_INSTALL) --no-fund --loglevel=error)
 
 .PHONY: ecore.generate
 ecore.generate:
@@ -93,8 +101,20 @@ ecore.test:
 	@echo "[ecore.test]"
 	@(cd ecore && $(NPM) run test)
 
+.PHONY: ecore.lint
+ecore.lint:
+	@echo "[ecore.lint]"
+	@(cd ecore && $(NPM) run lint)
+
+# ecore.package packs the built package, installs it in an empty project and
+# loads it with require and import
+.PHONY: ecore.package
+ecore.package:
+	@echo "[ecore.package]"
+	@(cd ecore && $(NPM) run test:package)
+
 .PHONY: examples
-examples: library empty
+examples: empty library tournament inheritance coexistence
 
 .PHONY: library
 library: library.install library.generate library.format library.build library.test
@@ -106,7 +126,7 @@ library.ci: library.install library.build library.test
 .PHONY: library.install
 library.install:
 	@echo "[library.install]"
-	@(cd examples/library && $(NPM) install --no-fund --loglevel=error)
+	@(cd examples/library && $(NPM) $(NPM_INSTALL) --no-fund --loglevel=error)
 
 .PHONY: library.generate
 library.generate:
@@ -137,7 +157,7 @@ empty.ci: empty.install empty.build empty.test
 .PHONY: empty.install
 empty.install:
 	@echo "[empty.install]"
-	@(cd examples/empty && $(NPM) install --no-fund --loglevel=error)
+	@(cd examples/empty && $(NPM) $(NPM_INSTALL) --no-fund --loglevel=error)
 
 .PHONY: empty.generate
 empty.generate:
@@ -168,7 +188,7 @@ tournament.ci: tournament.install tournament.build tournament.test
 .PHONY: tournament.install
 tournament.install:
 	@echo "[tournament.install]"
-	@(cd examples/tournament && $(NPM) install --no-fund --loglevel=error)
+	@(cd examples/tournament && $(NPM) $(NPM_INSTALL) --no-fund --loglevel=error)
 
 .PHONY: tournament.generate
 tournament.generate:
@@ -199,7 +219,7 @@ inheritance.ci: inheritance.install inheritance.build inheritance.test
 .PHONY: inheritance.install
 inheritance.install:
 	@echo "[inheritance.install]"
-	@(cd examples/inheritance && $(NPM) install --no-fund --loglevel=error)
+	@(cd examples/inheritance && $(NPM) $(NPM_INSTALL) --no-fund --loglevel=error)
 
 .PHONY: inheritance.generate
 inheritance.generate:
@@ -235,7 +255,7 @@ coexistence.ci: coexistence.install coexistence.build coexistence.test
 .PHONY: coexistence.install
 coexistence.install:
 	@echo "[coexistence.install]"
-	@(cd examples/coexistence && $(NPM) install --no-fund --loglevel=error)
+	@(cd examples/coexistence && $(NPM) $(NPM_INSTALL) --no-fund --loglevel=error)
 
 .PHONY: coexistence.generate
 coexistence.generate:

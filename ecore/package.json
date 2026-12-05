@@ -31,7 +31,8 @@
     "prepack": "node scripts/pack-files.mjs copy",
     "postpack": "node scripts/pack-files.mjs remove",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:package": "node scripts/check-package.mjs"
   },
   "engines": {
     "node": ">=20.16"
