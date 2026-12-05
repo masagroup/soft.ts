@@ -12,12 +12,15 @@ import { afterEach, describe, expect, test } from "vitest"
 import {
     EAnnotation,
     EClass,
+    EList,
+    EObject,
     EPackage,
     EResource,
     EResourceSetImpl,
     ExtendedMetaData,
     getEcoreFactory,
     getEcorePackage,
+    ImmutableEList,
     isEAnnotation,
     URI,
     XMICodec,
@@ -217,5 +220,109 @@ describe("XMI ExtendedMetaData", () => {
         const eReloaded = m.newResource()
         expect(codec.newDecoder(eReloaded).decode(new TextEncoder().encode(plain)).isOk()).toBeTruthy()
         expect(eReloaded.eContents().get(0).eGet(label)).toBe("a label")
+    })
+})
+
+// references whose uri or id holds white space: an attribute separates its references with white
+// space, so such a reference is saved as elements, which keep it whole; one of kind="attribute",
+// with no element form, is an error of the save (soft.ts audit B11)
+describe("XMI references holding white space", () => {
+    function newModel() {
+        const f = getEcoreFactory()
+        const p = f.createEPackage()
+        p.setName("ws")
+        p.setNsURI("urn:ws")
+        p.setNsPrefix("ws")
+        const node = f.createEClass()
+        node.setName("Node")
+        p.getEClassifiers().add(node)
+        const id = f.createEAttribute()
+        id.setName("id")
+        id.setEType(getEcorePackage().getEString())
+        id.setID(true)
+        const target = f.createEReference()
+        target.setName("target")
+        target.setEType(node)
+        const refs = f.createEReference()
+        refs.setName("refs")
+        refs.setEType(node)
+        refs.setUpperBound(-1)
+        const children = f.createEReference()
+        children.setName("children")
+        children.setEType(node)
+        children.setUpperBound(-1)
+        children.setContainment(true)
+        for (const feature of [id, target, refs, children]) node.getEStructuralFeatures().add(feature)
+        const rs = new EResourceSetImpl()
+        rs.getPackageRegistry().registerPackage(p)
+        rs.getCodecRegistry().getExtensionToCodecMap().set("xmi", new XMICodec())
+        const newNode = (name: string): EObject => {
+            const o = p.getEFactoryInstance().create(node)
+            o.eSet(id, name)
+            return o
+        }
+        return { rs, newNode, target, refs, children }
+    }
+
+    test("an id holding a space", () => {
+        const { rs, newNode, target, refs, children } = newModel()
+        const r = rs.createResource(new URI("file:///d/one.xmi"))
+        const root = newNode("root")
+        const a = newNode("my id")
+        const b = newNode("b")
+        ;(root.eGet(children) as EList<EObject>).addAll(new ImmutableEList([a, b]))
+        root.eSet(target, a)
+        ;(root.eGet(refs) as EList<EObject>).addAll(new ImmutableEList([a, b]))
+        r.eContents().add(root)
+        const saved = r.saveToString()
+        expect(messages(r)).toEqual([])
+        expect(saved).toContain(`<target href="#my id"/>`)
+
+        const reloaded = rs.createResource(new URI("file:///d/one2.xmi"))
+        reloaded.loadFromString(saved)
+        expect(messages(reloaded)).toEqual([])
+        const root2 = reloaded.eContents().get(0)
+        const [a2, b2] = (root2.eGet(children) as EList<EObject>).toArray()
+        expect(root2.eGet(target)).toBe(a2)
+        expect((root2.eGet(refs) as EList<EObject>).toArray()).toEqual([a2, b2])
+    })
+
+    test("a resource uri holding a space", () => {
+        const { rs, newNode, target, refs } = newModel()
+        const other = rs.createResource(new URI("file:///d/sub dir/two.xmi"))
+        const b = newNode("b")
+        other.eContents().add(b)
+        const r = rs.createResource(new URI("file:///d/one.xmi"))
+        const root = newNode("root")
+        root.eSet(target, b)
+        ;(root.eGet(refs) as EList<EObject>).add(b)
+        r.eContents().add(root)
+        // the encoded attribute style, the default of EcoreCodec, saves cross references as attributes
+        const saved = r.saveToString(new Map([[XMLOptions.USE_ENCODED_ATTRIBUTE_STYLE, true]]))
+        expect(messages(r)).toEqual([])
+        expect(saved).toContain(`href="sub dir/two.xmi#b"`)
+
+        const reloaded = rs.createResource(new URI("file:///d/one2.xmi"))
+        reloaded.loadFromString(saved)
+        expect(messages(reloaded)).toEqual([])
+        const root2 = reloaded.eContents().get(0)
+        expect(root2.eGet(target)).toBe(b)
+        expect((root2.eGet(refs) as EList<EObject>).get(0)).toBe(b)
+    })
+
+    test("a reference of kind attribute", () => {
+        const { rs, newNode, target, children } = newModel()
+        const annotation = getEcoreFactory().createEAnnotation()
+        annotation.setSource("http:///org/eclipse/emf/ecore/util/ExtendedMetaData")
+        annotation.getDetails().put("kind", "attribute")
+        target.getEAnnotations().add(annotation)
+        const r = rs.createResource(new URI("file:///d/one.xmi"))
+        const root = newNode("root")
+        const a = newNode("my id")
+        ;(root.eGet(children) as EList<EObject>).add(a)
+        root.eSet(target, a)
+        r.eContents().add(root)
+        r.saveToString(new Map([[XMLOptions.EXTENDED_META_DATA, new ExtendedMetaData()]]))
+        expect(messages(r)).toEqual(["Reference 'target' holds white space: it cannot be saved as an attribute."])
     })
 })

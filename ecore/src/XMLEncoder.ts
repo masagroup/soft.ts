@@ -98,6 +98,11 @@ interface SchemaLocation {
     location: string
 }
 
+// hasWhiteSpace reports whether s holds white space, the separator of the references of an attribute
+function hasWhiteSpace(s: string): boolean {
+    return /\s/.test(s)
+}
+
 export class XMLEncoder implements EEncoder {
     protected _resource: EResource
     protected _str: XMLString = new XMLString()
@@ -482,10 +487,10 @@ export class XMLEncoder implements EEncoder {
                         // an attribute reference: a full href across resources, an IDREF otherwise
                         switch (this.getSaveResourceKindSingle(eObject, eFeature)) {
                             case SaveResourceKind.Cross:
-                                this.saveEObjectSingle(eObject, eFeature, false)
+                                this.checkSavedAsAttribute(this.saveEObjectSingle(eObject, eFeature, false), eFeature)
                                 break
                             case SaveResourceKind.Same:
-                                this.saveIDRefSingle(eObject, eFeature)
+                                this.checkSavedAsAttribute(this.saveIDRefSingle(eObject, eFeature), eFeature)
                                 break
                         }
                         continue LOOP
@@ -493,10 +498,10 @@ export class XMLEncoder implements EEncoder {
                     case SaveFeatureKind.ObjectAttributeMany: {
                         switch (this.getSaveResourceKindMany(eObject, eFeature)) {
                             case SaveResourceKind.Cross:
-                                this.saveEObjectMany(eObject, eFeature, false)
+                                this.checkSavedAsAttribute(this.saveEObjectMany(eObject, eFeature, false), eFeature)
                                 break
                             case SaveResourceKind.Same:
-                                this.saveIDRefMany(eObject, eFeature)
+                                this.checkSavedAsAttribute(this.saveIDRefMany(eObject, eFeature), eFeature)
                                 break
                         }
                         continue LOOP
@@ -528,15 +533,16 @@ export class XMLEncoder implements EEncoder {
                         if (!this.isNil(eObject, eFeature)) {
                             switch (this.getSaveResourceKindSingle(eObject, eFeature)) {
                                 case SaveResourceKind.Cross: {
-                                    if (this._useEncodedAttributeStyle) {
-                                        this.saveEObjectSingle(eObject, eFeature, true)
+                                    if (this._useEncodedAttributeStyle && this.saveEObjectSingle(eObject, eFeature, true)) {
                                         continue LOOP
                                     }
                                     break
                                 }
                                 case SaveResourceKind.Same: {
-                                    this.saveIDRefSingle(eObject, eFeature)
-                                    continue LOOP
+                                    if (this.saveIDRefSingle(eObject, eFeature)) {
+                                        continue LOOP
+                                    }
+                                    break
                                 }
                                 default:
                                     continue LOOP
@@ -547,15 +553,16 @@ export class XMLEncoder implements EEncoder {
                     case SaveFeatureKind.ObjectHREFSingle: {
                         switch (this.getSaveResourceKindSingle(eObject, eFeature)) {
                             case SaveResourceKind.Cross: {
-                                if (this._useEncodedAttributeStyle) {
-                                    this.saveEObjectSingle(eObject, eFeature, true)
+                                if (this._useEncodedAttributeStyle && this.saveEObjectSingle(eObject, eFeature, true)) {
                                     continue LOOP
                                 }
                                 break
                             }
                             case SaveResourceKind.Same: {
-                                this.saveIDRefSingle(eObject, eFeature)
-                                continue LOOP
+                                if (this.saveIDRefSingle(eObject, eFeature)) {
+                                    continue LOOP
+                                }
+                                break
                             }
                             default:
                                 continue LOOP
@@ -569,15 +576,16 @@ export class XMLEncoder implements EEncoder {
                         } else {
                             switch (this.getSaveResourceKindMany(eObject, eFeature)) {
                                 case SaveResourceKind.Cross: {
-                                    if (this._useEncodedAttributeStyle) {
-                                        this.saveEObjectMany(eObject, eFeature, true)
+                                    if (this._useEncodedAttributeStyle && this.saveEObjectMany(eObject, eFeature, true)) {
                                         continue LOOP
                                     }
                                     break
                                 }
                                 case SaveResourceKind.Same: {
-                                    this.saveIDRefMany(eObject, eFeature)
-                                    continue LOOP
+                                    if (this.saveIDRefMany(eObject, eFeature)) {
+                                        continue LOOP
+                                    }
+                                    break
                                 }
                                 default:
                                     continue LOOP
@@ -588,15 +596,16 @@ export class XMLEncoder implements EEncoder {
                     case SaveFeatureKind.ObjectHREFMany: {
                         switch (this.getSaveResourceKindMany(eObject, eFeature)) {
                             case SaveResourceKind.Cross: {
-                                if (this._useEncodedAttributeStyle) {
-                                    this.saveEObjectMany(eObject, eFeature, true)
+                                if (this._useEncodedAttributeStyle && this.saveEObjectMany(eObject, eFeature, true)) {
                                     continue LOOP
                                 }
                                 break
                             }
                             case SaveResourceKind.Same: {
-                                this.saveIDRefMany(eObject, eFeature)
-                                continue LOOP
+                                if (this.saveIDRefMany(eObject, eFeature)) {
+                                    continue LOOP
+                                }
+                                break
                             }
                             default:
                                 continue LOOP
@@ -814,26 +823,60 @@ export class XMLEncoder implements EEncoder {
         this._str.addAttribute(this.getFeatureQName(eFeature), "")
     }
 
+    // checkSavedAsAttribute reports an error for a reference of kind="attribute" that could not be
+    // saved: it has no element form to fall back to (soft.ts audit B11)
+    private checkSavedAsAttribute(saved: boolean, eFeature: EStructuralFeature) {
+        if (!saved) {
+            this.error(
+                new EDiagnosticImpl(
+                    `Reference '${eFeature.getName()}' holds white space: it cannot be saved as an attribute.`,
+                    this._resource.getURI()?.toString() ?? "",
+                    0,
+                    0
+                )
+            )
+        }
+    }
+
+    // getAttributeHRef returns the href of eObject in an attribute, prefixed with the class of the
+    // object in the encoded attribute style; null when the href holds white space, which separates
+    // the hrefs of an attribute: the reference is then saved as elements (soft.ts audit B11)
+    private getAttributeHRef(eObject: EObject, eFeature: EStructuralFeature, encoded: boolean): string | null {
+        const href = this.getHRef(eObject)
+        if (hasWhiteSpace(href)) {
+            return null
+        }
+        return encoded ? this.getEncodedHRef(eObject, eFeature, href) : href
+    }
+
     // saveEObjectSingle saves a reference as an attribute holding its href, prefixed with the class of
-    // the object in the encoded attribute style
-    private saveEObjectSingle(eObject: EObject, eFeature: EStructuralFeature, encoded: boolean) {
+    // the object in the encoded attribute style. It returns false, and saves nothing, when the href
+    // holds white space.
+    private saveEObjectSingle(eObject: EObject, eFeature: EStructuralFeature, encoded: boolean): boolean {
         const value = eObject.eGetResolve(eFeature, false)
         if (value && isEObject(value)) {
-            const id = encoded ? this.getEncodedHRef(value, eFeature) : this.getHRef(value)
+            const id = this.getAttributeHRef(value, eFeature, encoded)
+            if (id === null) {
+                return false
+            }
             if (id != "") {
                 this._str.addAttribute(this.getFeatureQName(eFeature), id)
             }
         }
+        return true
     }
 
-    private saveEObjectMany(eObject: EObject, eFeature: EStructuralFeature, encoded: boolean) {
+    private saveEObjectMany(eObject: EObject, eFeature: EStructuralFeature, encoded: boolean): boolean {
         const l = eObject.eGetResolve(eFeature, false) as EList<EObject>
         let failure = false
         let first = true
         let buffer = ""
         for (const value of l) {
             if (value) {
-                const id = encoded ? this.getEncodedHRef(value, eFeature) : this.getHRef(value)
+                const id = this.getAttributeHRef(value, eFeature, encoded)
+                if (id === null) {
+                    return false
+                }
                 if (id == "") {
                     failure = true
                 } else {
@@ -848,13 +891,13 @@ export class XMLEncoder implements EEncoder {
         if (!failure && buffer.length > 0) {
             this._str.addAttribute(this.getFeatureQName(eFeature), buffer)
         }
+        return true
     }
 
     // getEncodedHRef is the href of eObject in the encoded attribute style: prefixed with the
     // qualified name of its class when the type of eFeature does not tell it, as the type attribute
     // of an href element would be.
-    private getEncodedHRef(eObject: EObject, eFeature: EStructuralFeature): string {
-        const href = this.getHRef(eObject)
+    private getEncodedHRef(eObject: EObject, eFeature: EStructuralFeature, href: string): string {
         if (href != "") {
             const eClass = eObject.eClass()
             const eType = eFeature.getEType()
@@ -941,17 +984,23 @@ export class XMLEncoder implements EEncoder {
         }
     }
 
-    private saveIDRefSingle(eObject: EObject, eFeature: EStructuralFeature) {
+    // saveIDRefSingle saves a reference to an object of the document as an attribute holding its
+    // fragment. It returns false, and saves nothing, when the fragment holds white space.
+    private saveIDRefSingle(eObject: EObject, eFeature: EStructuralFeature): boolean {
         const value = eObject.eGetResolve(eFeature, false)
         if (value && isEObject(value)) {
             const id = this.getIDRef(value)
+            if (hasWhiteSpace(id)) {
+                return false
+            }
             if (id != "") {
                 this._str.addAttribute(this.getFeatureQName(eFeature), id)
             }
         }
+        return true
     }
 
-    private saveIDRefMany(eObject: EObject, eFeature: EStructuralFeature) {
+    private saveIDRefMany(eObject: EObject, eFeature: EStructuralFeature): boolean {
         const l = eObject.eGetResolve(eFeature, false) as EList<EObject>
         let failure = false
         let buffer = ""
@@ -959,6 +1008,9 @@ export class XMLEncoder implements EEncoder {
         for (const value of l) {
             if (value) {
                 const id = this.getIDRef(value)
+                if (hasWhiteSpace(id)) {
+                    return false
+                }
                 if (id == "") {
                     failure = true
                 } else {
@@ -973,6 +1025,7 @@ export class XMLEncoder implements EEncoder {
         if (!failure && buffer.length > 0) {
             this._str.addAttribute(this.getFeatureQName(eFeature), buffer)
         }
+        return true
     }
 
     private getSaveResourceKindSingle(eObject: EObject, eFeature: EStructuralFeature): SaveResourceKind {

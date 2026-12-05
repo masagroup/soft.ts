@@ -18,11 +18,20 @@ export function isENamedElement(o: any): o is ENamedElement {
 }
 
 // escapes s as a fragment segment, as go url.PathEscape does: "/", "?", "#", "%" and the
-// characters that are not allowed in a uri are escaped. A trailing ".<digits>" is escaped too,
-// as it would otherwise be read as a count.
+// characters that are not allowed in a uri are escaped, and so are "!", "'", "(", ")" and "*",
+// which encodeURIComponent keeps (soft.ts audit D13). A trailing ".<digits>" is escaped too, as it
+// would otherwise be read as a count.
 function escapeSegment(s: string): string {
-    const escaped = encodeURIComponent(s).replace(/%(24|26|2B|3A|3D|40)/g, (c) => decodeURIComponent(c))
+    const escaped = encodeURIComponent(s)
+        .replace(/%(24|26|2B|3A|3D|40)/g, (c) => decodeURIComponent(c))
+        .replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase())
     return escaped.replace(/\.(\d+)$/, "%2E$1")
+}
+
+// isWellFormed reports whether s has no lone surrogate: such a string has no utf-8 form to escape,
+// encodeURIComponent throws on it (soft.ts audit D13)
+function isWellFormed(s: string): boolean {
+    return !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(s)
 }
 
 function unescapeSegment(s: string): string {
@@ -134,8 +143,10 @@ export class EModelElementExt extends EModelElementImpl {
         return super.eObjectForFragmentSegment(uriFragmentSegment)
     }
 
+    // eURIFragmentSegment names an element by its name, an annotation by its source; one whose name
+    // or source has a lone surrogate gets the segment of its index, which a uri can hold
     eURIFragmentSegment(feature: EStructuralFeature, o: EObject): string {
-        if (isENamedElement(o)) {
+        if (isENamedElement(o) && isWellFormed(o.getName() ?? "")) {
             let count = 0
             let name = o.getName()
             for (const otherObject of (this.eContents() as EObjectList<EObject>).getUnResolvedList()) {
@@ -156,7 +167,7 @@ export class EModelElementExt extends EModelElementImpl {
             }
             return name
         }
-        if (isEAnnotation(o)) {
+        if (isEAnnotation(o) && isWellFormed(o.getSource() ?? "")) {
             let count = 0
             for (const otherObject of this.eContents()) {
                 if (otherObject == o) {
