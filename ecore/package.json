@@ -8,6 +8,11 @@
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
   "types": "./dist/types/index.d.ts",
+  "files": [
+    "dist/cjs",
+    "dist/esm",
+    "dist/types"
+  ],
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
@@ -21,10 +26,13 @@
     "build-types": "tsc -b tsconfig.types.json",
     "build-esm": "tsc -b tsconfig.esm.json",
     "build-cjs": "tsc -b tsconfig.cjs.json && ncp ./package-cjs.json ./dist/cjs/package.json",
-    "pretty": "node scripts/remove-unused-imports.mjs && prettier --write src/**/*.ts",
+    "pretty": "node scripts/remove-unused-imports.mjs && prettier --write \"src/**/*.ts\"",
     "lint": "oxlint src",
+    "prepack": "node scripts/pack-files.mjs copy",
+    "postpack": "node scripts/pack-files.mjs remove",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:package": "node scripts/check-package.mjs"
   },
   "engines": {
     "node": ">=20.16"
@@ -39,18 +47,14 @@
     "ts-mockito": "^2.6.1",
     "tslib": "^2.9.1",
     "typescript": "^7.0.2",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@types/path-browserify": "^1.0.3",
     "@types/sax": "^1.2.7",
     "async-mutex": "^0.5.0",
     "id128": "^1.6.6",
-    "path-browserify": "^1.0.1",
     "sax": "^1.6.1",
     "ts-results-es": "^7.1.0"
-  },
-  "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "4.70.0"
   }
 }

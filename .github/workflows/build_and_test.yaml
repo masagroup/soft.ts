@@ -9,13 +9,18 @@ on:
   workflow_dispatch:
 
 jobs:
+  # the tests need node 22.12 or later, as vitest does
   build_and_test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22.x, 24.21.0]
     steps:
     - name: Install Node
       uses: actions/setup-node@v4
       with:
-        node-version: 24.21.0
+        node-version: ${{ matrix.node-version }}
     - name: Checkout TS
       uses: actions/checkout@v4
       with:
@@ -28,7 +33,7 @@ jobs:
         path: models
     - name: Generate
       working-directory: ts
-      run: make generate
+      run: make generate NPM_INSTALL=ci
     - name: Check Generated Code
       working-directory: ts
       run: |
@@ -43,4 +48,27 @@ jobs:
       run: |
         sudo env "PATH=$PATH" node --version
         sudo env "PATH=$PATH" make ci
-    
+
+  # package loads the built package on the oldest node that the engines field of
+  # package.json accepts: the tests cannot run on it, nor vite (the browser check)
+  package:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Install Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: 24.21.0
+    - name: Checkout TS
+      uses: actions/checkout@v4
+    - name: Build and Pack
+      run: |
+        make ecore.install ecore.build NPM_INSTALL=ci
+        cd ecore && npm pack --pack-destination "$RUNNER_TEMP"
+    - name: Install the Oldest Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20.16.0
+    - name: Load the Package
+      run: |
+        node --version
+        node ecore/scripts/check-package.mjs --no-browser "$RUNNER_TEMP"/masagroup-ecore-*.tgz
