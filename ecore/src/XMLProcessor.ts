@@ -9,6 +9,7 @@
 
 import {
     BufferLike,
+    ECodec,
     EPackage,
     EResource,
     EResourceSet,
@@ -18,6 +19,7 @@ import {
     isEResourceSet,
     ReadableStreamLike,
     URI,
+    XMLCodec,
     XMLOptions
 } from "./internal.js"
 
@@ -58,8 +60,20 @@ export class XMLProcessor {
         return r
     }
 
+    // streamExtension is the extension of the uri of the resources loaded from a stream, which
+    // chooses their codec: xml, xmi for an XMIProcessor (soft.ts audit D21)
+    protected streamExtension(): string {
+        return "xml"
+    }
+
+    // newStreamCodec is the codec of streamExtension, registered in a resource set that has none
+    protected newStreamCodec(): ECodec {
+        return new XMLCodec()
+    }
+
     /**
-     * Loads the document of the stream into a new resource of uri file:///*.xml. A processor of
+     * Loads the document of the stream into a new resource of uri file:///*.xml, file:///*.xmi
+     * for an XMIProcessor, whose codec is registered in the resource set if it has none. A processor of
      * packages loads each stream into a new resource set, as EMF XMLProcessor.load does, so that it
      * does not keep every document it reads (audit B17). A processor of a given resource set loads
      * into that set, where the resource stays, as every resource loaded from a stream, all with the
@@ -67,7 +81,12 @@ export class XMLProcessor {
      */
     async loadFromStream(stream: ReadableStreamLike<BufferLike>, options?: Map<string, any>): Promise<EResource> {
         const rs = this._isGivenResourceSet ? this.getResourceSet() : this.createResourceSet(this._packages)
-        const r = rs.createResource(new URI("file:///*.xml"))
+        const uri = new URI("file:///*." + this.streamExtension())
+        const codecs = rs.getCodecRegistry()
+        if (!codecs.getCodec(uri)) {
+            codecs.getExtensionToCodecMap().set(this.streamExtension(), this.newStreamCodec())
+        }
+        const r = rs.createResource(uri)
         let o = new Map<string, any>([[XMLOptions.EXTENDED_META_DATA, this._extendMetaData]])
         if (options) o = new Map([...Array.from(o.entries()), ...Array.from(options.entries())])
         await r.loadFromStream(stream, o)

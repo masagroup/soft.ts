@@ -7,10 +7,19 @@
 //
 // *****************************************************************************
 
-import { EResourceSet, XMLProcessor } from "./internal.js"
+import { ECodec, EResourceSet, XMICodec, XMLProcessor } from "./internal.js"
 
 export class XMIProcessor extends XMLProcessor {
     constructor(resourceSet?: EResourceSet) {
         super(resourceSet ? resourceSet : [])
+    }
+
+    // a stream is an xmi document (soft.ts audit D21)
+    protected streamExtension(): string {
+        return "xmi"
+    }
+
+    protected newStreamCodec(): ECodec {
+        return new XMICodec()
     }
 }
