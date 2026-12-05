@@ -8,6 +8,11 @@
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
   "types": "./dist/types/index.d.ts",
+  "files": [
+    "dist/cjs",
+    "dist/esm",
+    "dist/types"
+  ],
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
@@ -23,6 +28,8 @@
     "build-cjs": "tsc -b tsconfig.cjs.json && ncp ./package-cjs.json ./dist/cjs/package.json",
     "pretty": "node scripts/remove-unused-imports.mjs && prettier --write src/**/*.ts",
     "lint": "oxlint src",
+    "prepack": "node scripts/pack-files.mjs copy",
+    "postpack": "node scripts/pack-files.mjs remove",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"
   },
@@ -42,15 +49,10 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@types/path-browserify": "^1.0.3",
     "@types/sax": "^1.2.7",
     "async-mutex": "^0.5.0",
     "id128": "^1.6.6",
-    "path-browserify": "^1.0.1",
     "sax": "^1.6.1",
     "ts-results-es": "^7.1.0"
-  },
-  "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "4.70.0"
   }
 }
