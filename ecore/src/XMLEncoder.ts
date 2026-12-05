@@ -103,6 +103,15 @@ function hasWhiteSpace(s: string): boolean {
     return /\s/.test(s)
 }
 
+// isStackOverflow reports whether e is the error of a call stack exhausted: a RangeError in V8 and
+// JavaScriptCore, an InternalError ("too much recursion") in SpiderMonkey
+function isStackOverflow(e: unknown): boolean {
+    return (
+        e instanceof Error &&
+        ((e instanceof RangeError && /call stack/i.test(e.message)) || (e.name == "InternalError" && /recursion/i.test(e.message)))
+    )
+}
+
 export class XMLEncoder implements EEncoder {
     protected _resource: EResource
     protected _str: XMLString = new XMLString()
@@ -252,14 +261,14 @@ export class XMLEncoder implements EEncoder {
         const errorCount = errors.size()
         const topObjectsElement = this.topObjectsElement()
         if (contents.size() > 1 && topObjectsElement != "") {
-            this.encodeTopObjects(topObjectsElement, contents)
+            this.encodeDepthChecked(() => this.encodeTopObjects(topObjectsElement, contents))
         } else {
             if (contents.size() > 1) {
                 const uri = this._resource.getURI()?.toString() ?? ""
                 const message = `The resource has ${contents.size()} root objects: an XML document holds the first one only`
                 this._resource.getWarnings().add(new EDiagnosticImpl(message, uri, 0, 0))
             }
-            this.encodeTopObject(contents.get(0))
+            this.encodeDepthChecked(() => this.encodeTopObject(contents.get(0)))
         }
         const bytes = errors.size() == errorCount ? this.toBytes() : null
 
@@ -279,13 +288,33 @@ export class XMLEncoder implements EEncoder {
             }
         }
         this._topObject = eObject.eResource() ? null : eObject
-        this.encodeTopObject(eObject)
+        this.encodeDepthChecked(() => this.encodeTopObject(eObject))
         const bytes = error ? null : this.toBytes()
         if (error) {
             return Err(error)
         } else {
             // no error: the document is encoded
             return Ok(bytes!)
+        }
+    }
+
+    // encodeDepthChecked runs encode, which saves the objects recursively: a containment too deep for
+    // the stack is an error of the save, not a RangeError out of it (soft.ts audit B13)
+    private encodeDepthChecked(encode: () => void): void {
+        try {
+            encode()
+        } catch (e) {
+            if (!isStackOverflow(e)) {
+                throw e
+            }
+            this.error(
+                new EDiagnosticImpl(
+                    `The containment of the objects is too deep to be saved: ${(e as Error).message}`,
+                    this._resource?.getURI()?.toString() ?? "",
+                    0,
+                    0
+                )
+            )
         }
     }
 

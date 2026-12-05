@@ -111,8 +111,8 @@ export class MemoryStore implements EStore {
         this.calls.push("setContainer")
         this.containers.set(object, [container, feature])
     }
-    getContainer(object: EObject): [EObject, EStructuralFeature] {
-        return this.containers.get(object) ?? [null!, null!]
+    getContainer(object: EObject): [EObject | null, EStructuralFeature | null] {
+        return this.containers.get(object) ?? [null, null]
     }
     toArray(object: EObject, feature: EStructuralFeature): any[] {
         return [...this.list(object, feature)]

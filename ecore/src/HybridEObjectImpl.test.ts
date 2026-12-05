@@ -111,8 +111,8 @@ class CountingStore implements EStore {
         return [...this.list(object, feature)]
     }
     containers = new Map<EObject, [EObject, EStructuralFeature]>()
-    getContainer(object: EObject): [EObject, EStructuralFeature] {
-        return this.containers.get(object) ?? [null!, null!]
+    getContainer(object: EObject): [EObject | null, EStructuralFeature | null] {
+        return this.containers.get(object) ?? [null, null]
     }
     setContainer(object: EObject, container: EObject, feature: EStructuralFeature): void {
         this.containers.set(object, [container, feature])

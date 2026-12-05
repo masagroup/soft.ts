@@ -56,6 +56,10 @@ export function encodeDateToTimeSpec(date: Date): TimeSpec {
 
 export function encodeDateExtension(object: unknown): Uint8Array | null {
     if (object instanceof Date) {
+        // an invalid date has no time: it was written as the epoch (soft.ts audit C14)
+        if (isNaN(object.getTime())) {
+            throw new Error("invalid date")
+        }
         const timeSpec = encodeDateToTimeSpec(object)
         return encodeTimeSpecToTimestamp(timeSpec)
     } else {

@@ -16,6 +16,7 @@ import {
     BinaryOptions,
     EAttribute,
     EClass,
+    EDataType,
     EList,
     EObject,
     EObjectInternal,
@@ -357,5 +358,88 @@ describe("BinaryEncoder null values", () => {
         const eDecoded = eDecodedResource.eContents().get(0)
         expect(eDecoded.eIsSet(feature)).toBeTruthy()
         expect(eDecoded.eGet(feature)).toBeNull()
+    })
+})
+
+// values the msgpack layer changed silently: a byte out of range and an invalid date are errors of the
+// save, a lone surrogate is U+FFFD, a double -0 keeps its sign (soft.ts audit C14)
+describe("BinaryEncoder values", () => {
+    function newModel() {
+        const factory = getEcoreFactory()
+        const ecore = getEcorePackage()
+        const ePackage = factory.createEPackage()
+        ePackage.setName("values")
+        ePackage.setNsURI("urn:values")
+        ePackage.setNsPrefix("values")
+        const eClass = factory.createEClass()
+        eClass.setName("Values")
+        ePackage.getEClassifiers().add(eClass)
+        const attribute = (name: string, type: EDataType) => {
+            const a = factory.createEAttribute()
+            a.setName(name)
+            a.setEType(type)
+            eClass.getEStructuralFeatures().add(a)
+            return a
+        }
+        const unsettable = (a: EAttribute) => {
+            a.setUnsettable(true)
+            return a
+        }
+        const features = {
+            b: attribute("b", ecore.getEByte()),
+            d: attribute("d", ecore.getEDate()),
+            // unsettable: a -0 is set, where it equals the default 0 of a plain attribute
+            x: unsettable(attribute("x", ecore.getEDouble())),
+            i: attribute("i", ecore.getEInt()),
+            s: attribute("s", ecore.getEString())
+        }
+        const rs = new EResourceSetImpl()
+        rs.getPackageRegistry().registerPackage(ePackage)
+        return { rs, ePackage, eClass, features }
+    }
+
+    // saves an object with the value of feature, and reads it back, or returns the save error
+    function roundTrip(name: "b" | "d" | "x" | "i" | "s", value: any): { value?: any; error?: string } {
+        const { rs, ePackage, eClass, features } = newModel()
+        const o = ePackage.getEFactoryInstance()!.create(eClass)
+        o.eSet(features[name], value)
+        const saved = rs.createResource(new URI("a.bin"))
+        saved.eContents().add(o)
+        const bytes = saved.saveToBuffer()
+        if (!bytes) {
+            return { error: saved.getErrors().get(0).message }
+        }
+        const loaded = rs.createResource(new URI("b.bin"))
+        loaded.loadFromBuffer(bytes)
+        expect(loaded.getErrors().isEmpty()).toBe(true)
+        return { value: loaded.eContents().get(0).eGet(features[name]) }
+    }
+
+    test("a byte", () => {
+        expect(roundTrip("b", 255).value).toBe(255)
+        expect(roundTrip("b", 300).error).toMatch(/byte 300 out of the 0\.\.255 range/)
+        expect(roundTrip("b", -1).error).toMatch(/byte -1/)
+        expect(roundTrip("b", 1.5).error).toMatch(/byte 1\.5/)
+    })
+
+    test("a date", () => {
+        const date = new Date(Date.UTC(2026, 11, 5, 10, 30))
+        expect(roundTrip("d", date).value).toEqual(date)
+        expect(roundTrip("d", new Date(NaN)).error).toMatch(/invalid date/)
+    })
+
+    test("a lone surrogate", () => {
+        expect(roundTrip("s", "a\ud800b").value).toBe("a�b")
+        expect(roundTrip("s", "\udc00").value).toBe("�")
+        // a pair is kept, and a long string reads the same as a short one
+        expect(roundTrip("s", "😀").value).toBe("😀")
+        expect(roundTrip("s", "\ud800".repeat(300)).value).toBe("�".repeat(300))
+    })
+
+    test("-0", () => {
+        expect(Object.is(roundTrip("x", -0).value, -0)).toBe(true)
+        expect(roundTrip("x", 1.5).value).toBe(1.5)
+        // an integer stays an integer
+        expect(Object.is(roundTrip("i", -0).value, 0)).toBe(true)
     })
 })

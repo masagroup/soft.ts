@@ -45,6 +45,10 @@ function resize(arr: any[], newSize: number, defaultValue: any) {
     arr.length = newSize
 }
 
+// DynamicEObjectImpl is an object of a class known at run time only. Its values are kept by feature ID:
+// its class must not change once it has instances. A super type added, or a feature added or removed
+// before another one, shifts the IDs, and a value would read under another feature, without error;
+// EMF and soft.go have the same limit (soft.ts audit D16). setEClass only resizes the values.
 export class DynamicEObjectImpl extends EObjectImpl implements EDynamicProperties {
     private _clz: EClass | null
     private _properties: any[]

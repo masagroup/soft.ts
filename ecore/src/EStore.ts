@@ -46,7 +46,9 @@ export interface EStore {
 
     setContainer(object: EObject, container: EObject | null, feature: EStructuralFeature | null): void
 
-    getContainer(object: EObject): [EObject, EStructuralFeature]
+    // getContainer returns the container of object and its containing feature, or [null, null] for
+    // an object without container (soft.ts audit C16)
+    getContainer(object: EObject): [EObject | null, EStructuralFeature | null]
 
     toArray(object: EObject, feature: EStructuralFeature): any[]
 }

@@ -848,3 +848,41 @@ describe("XMLEncoder document root", () => {
         expect(eResource.getErrors().get(0).message).toContain("no root element")
     })
 })
+
+// a containment too deep for the stack is an error of the save: it was a RangeError out of it
+// (soft.ts audit B13)
+describe("XMLEncoder deep containment", () => {
+    function deepResource(depth: number) {
+        const { resourceSet, nodeClass, children } = createModel()
+        const factory = nodeClass.getEPackage()!.getEFactoryInstance()!
+        let node = factory.create(nodeClass)
+        const deepest = node
+        for (let i = 1; i < depth; i++) {
+            const parent = factory.create(nodeClass)
+            ;(parent.eGet(children) as EList<EObject>).add(node)
+            node = parent
+        }
+        const eResource = resourceSet.createResource(new URI("deep.xml"))
+        eResource.eContents().add(node)
+        return { eResource, root: node, deepest }
+    }
+
+    test("a resource", () => {
+        const { eResource } = deepResource(20000)
+        expect(eResource.saveToString()).toBe("")
+        expect(eResource.getErrors().size()).toBe(1)
+        expect(eResource.getErrors().get(0).message).toMatch(/too deep to be saved/)
+    })
+
+    test("an object", () => {
+        const { eResource, root } = deepResource(20000)
+        const r = new XMLEncoder(eResource).encodeObject(root)
+        expect(r.isErr() && r.error.message).toMatch(/too deep to be saved/)
+    })
+
+    test("a shallower one saves", () => {
+        const { eResource } = deepResource(100)
+        expect(eResource.saveToString()).toContain("children")
+        expect(eResource.getErrors().isEmpty()).toBe(true)
+    })
+})
