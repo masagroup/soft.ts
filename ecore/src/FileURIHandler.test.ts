@@ -226,7 +226,7 @@ describe("FileURIHandler sync", () => {
             const uri = createFileURI(path.join(dir, "my file.txt"))!
             handler.writeSync(uri, new Uint8Array([1, 2, 3]))
             expect(Array.from(handler.readSync(uri)!)).toEqual([1, 2, 3])
-            expect(handler.readSync(createFileURI(path.join(dir, "missing.txt"))!)).toBeNull()
+            expect(() => handler.readSync(createFileURI(path.join(dir, "missing.txt"))!)).toThrow(/ENOENT/)
         } finally {
             fs.rmSync(dir, { recursive: true, force: true })
         }
@@ -235,5 +235,37 @@ describe("FileURIHandler sync", () => {
     test("registered", () => {
         const handlers = getURIConverterRegistry().getURIHandlers().toArray()
         expect(handlers.some((h) => h instanceof FileURIHandler)).toBeTruthy()
+    })
+})
+
+// a missing file: the load throws the error of the file system and the resource holds it as its
+// error, loaded, so that a later lookup does not read the file again (soft.ts audit B06)
+describe("a missing file", () => {
+    const missing = createFileURI(path.join(os.tmpdir(), "ecore-missing-" + Date.now() + ".xml"))!
+
+    test("the handler throws", async () => {
+        const handler = new FileURIHandler()
+        await expect(handler.createReadStream(missing)).rejects.toThrow(/ENOENT/)
+        expect(() => handler.readSync(missing)).toThrow(/ENOENT/)
+    })
+
+    test("loaded on demand", () => {
+        const rs = new EResourceSetImpl()
+        expect(() => rs.getResource(missing, true)).toThrow(/ENOENT/)
+        const r = rs.getResource(missing, false)!
+        expect(r.isLoaded()).toBe(true)
+        expect(r.getErrors().size()).toBe(1)
+        expect(r.getErrors().get(0).message).toMatch(/Unable to create reader .*ENOENT/)
+        // loaded: the file is not read again
+        expect(rs.getResource(missing, true)).toBe(r)
+    })
+
+    test("loaded on demand, asynchronously", async () => {
+        const rs = new EResourceSetImpl()
+        await expect(rs.getResourceAsync(missing, true)).rejects.toThrow(/ENOENT/)
+        const r = rs.getResource(missing, false)!
+        expect(r.isLoaded()).toBe(true)
+        expect(r.getErrors().get(0).message).toMatch(/Unable to create reader .*ENOENT/)
+        await expect(rs.getResourceAsync(missing, true)).resolves.toBe(r)
     })
 })

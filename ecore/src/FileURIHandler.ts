@@ -154,10 +154,12 @@ export class FileURIHandler implements EURIHandler {
         return uri.scheme == "file" || (!uri.scheme && !uri.host && !uri.query)
     }
 
+    // a file that cannot be opened, a missing one first, rejects with the error of the file system,
+    // as readSync throws: the resource then holds it as its error (soft.ts audit B06)
     async createReadStream(uri: URI): Promise<ReadableStream<Uint8Array> | null> {
         const fs = await getFS()
-        const path = uriToFilePath(uri)
-        return fs.existsSync(path) ? readableNodeStreamToWebStream(fs.createReadStream(path)) : null
+        const handle = await fs.promises.open(uriToFilePath(uri), "r")
+        return readableNodeStreamToWebStream(handle.createReadStream())
     }
 
     // a stream to a temporary file in the folder of the file: closing it replaces the file, aborting
@@ -195,10 +197,9 @@ export class FileURIHandler implements EURIHandler {
         })
     }
 
+    // a file that cannot be read, a missing one first, throws the error of the file system
     readSync(uri: URI): Uint8Array | null {
-        const fs = getFSSync()
-        const path = uriToFilePath(uri)
-        return fs.existsSync(path) ? fs.readFileSync(path) : null
+        return getFSSync().readFileSync(uriToFilePath(uri))
     }
 
     // written to a temporary file in the folder of the file, which then replaces it: a failed write
