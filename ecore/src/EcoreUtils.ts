@@ -77,15 +77,45 @@ export class EcoreUtils {
         return eResource ? eResource.getEObject(ndxHash != -1 ? proxyURIStr.slice(ndxHash + 1) : "") : null
     }
 
+    // getEObjectInResourceSet returns the object of proxyURI in resourceSet, loading its resource on
+    // demand. A resource that cannot be loaded, as a missing file, resolves nothing, as EMF
+    // EcoreUtil.resolve ignores the failure: the object is looked up without loading, in the part of
+    // the resource that was read, and is null if the lookup fails too.
+    private static getEObjectInResourceSet(proxyURI: URI, resourceSet: EResourceSet): EObject | null {
+        try {
+            return resourceSet.getEObject(proxyURI, true)
+        } catch {
+            try {
+                return resourceSet.getEObject(proxyURI, false)
+            } catch {
+                return null
+            }
+        }
+    }
+
+    // getEObjectInResourceSetAsync is getEObjectInResourceSet, loading the resource asynchronously.
+    private static async getEObjectInResourceSetAsync(proxyURI: URI, resourceSet: EResourceSet): Promise<EObject | null> {
+        try {
+            return await resourceSet.getEObjectAsync(proxyURI, true)
+        } catch {
+            try {
+                return resourceSet.getEObject(proxyURI, false)
+            } catch {
+                return null
+            }
+        }
+    }
+
     // a resolved object may be a proxy too: it is resolved in turn, until a proxy already met, which
-    // would loop forever. A cycle of proxies resolves none of them.
+    // would loop forever. A cycle of proxies resolves none of them. A proxy whose resource cannot be
+    // loaded is not resolved: the last proxy reached is returned, as EMF EcoreUtil.resolve does.
     static resolveInResourceSet(proxy: EObject, resourceSet: EResourceSet | null | undefined): EObject {
         let visited: Set<EObject> | null = null
         let current = proxy
         for (;;) {
             const proxyURI = (current as EObjectInternal).eProxyURI()
             if (!proxyURI) return current
-            const resolved = resourceSet ? resourceSet.getEObject(proxyURI, true) : this.resolveInPackageRegistry(proxyURI)
+            const resolved = resourceSet ? this.getEObjectInResourceSet(proxyURI, resourceSet) : this.resolveInPackageRegistry(proxyURI)
             if (!resolved || resolved == current) return current
             if (!visited) visited = new Set<EObject>()
             visited.add(current)
@@ -100,7 +130,9 @@ export class EcoreUtils {
         for (;;) {
             const proxyURI = (current as EObjectInternal).eProxyURI()
             if (!proxyURI) return current
-            const resolved = resourceSet ? await resourceSet.getEObjectAsync(proxyURI, true) : this.resolveInPackageRegistry(proxyURI)
+            const resolved = resourceSet
+                ? await this.getEObjectInResourceSetAsync(proxyURI, resourceSet)
+                : this.resolveInPackageRegistry(proxyURI)
             if (!resolved || resolved == current) return current
             if (!visited) visited = new Set<EObject>()
             visited.add(current)
