@@ -484,6 +484,45 @@ describe("ecore go parity", () => {
     })
 })
 
+describe("a proxy whose resource cannot be loaded", () => {
+    // newMissingProxy returns a B of a resource of a new resource set that refers, in refs, to a
+    // proxy whose file does not exist.
+    function newMissingProxy(): { m: ReturnType<typeof newMetaModel>; a: EObject; proxy: EObject } {
+        const m = newMetaModel()
+        const rs = new EResourceSetImpl()
+        const resource = rs.createResource(new URI("testdata/r.xmi"))!
+        const a = m.newA()
+        resource.eContents().add(a)
+        const proxy = m.newB()
+        ;(proxy as EObject as EObjectInternal).eSetProxyURI(new URI("testdata/missing.xmi#/0"))
+        list(a, m.Arefs).add(proxy)
+        return { m, a, proxy }
+    }
+
+    test("stays a proxy, as EMF EcoreUtil.resolve", () => {
+        const { a, proxy } = newMissingProxy()
+        const rs = a.eResource()!.eResourceSet()
+        let resolved: EObject | undefined
+        expect(() => (resolved = EcoreUtils.resolveInResourceSet(proxy, rs))).not.toThrow()
+        expect(resolved).toBe(proxy)
+        // the resource that failed to load stays in the set: the file is not read again
+        expect(EcoreUtils.resolveInResourceSet(proxy, rs)).toBe(proxy)
+    })
+
+    test("stays a proxy when resolved asynchronously", async () => {
+        const { a, proxy } = newMissingProxy()
+        await expect(EcoreUtils.resolveInResourceSetAsync(proxy, a.eResource()!.eResourceSet())).resolves.toBe(proxy)
+    })
+
+    test("is read as a proxy by the reference holding it", () => {
+        const { m, a, proxy } = newMissingProxy()
+        let read: EObject | undefined
+        expect(() => (read = list(a, m.Arefs).get(0))).not.toThrow()
+        expect(read).toBe(proxy)
+        expect(read!.eIsProxy()).toBe(true)
+    })
+})
+
 describe("Notifiers", () => {
     test("resolveAllAsync sends only RESOLVE", async () => {
         const m = newMetaModel()
