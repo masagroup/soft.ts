@@ -17,6 +17,19 @@ const hexPattern = /^[0-9a-fA-F]*$/
 const datePattern = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2}|[+-]\d{4})?)?)?$/
 const hexDigits = "0123456789ABCDEF"
 
+/** A string without the characters up to U+0020 at its start and its end, as Java String.trim. */
+function javaTrim(s: string): string {
+    let start = 0
+    let end = s.length
+    while (start < end && s.charCodeAt(start) <= 0x20) {
+        start++
+    }
+    while (end > start && s.charCodeAt(end - 1) <= 0x20) {
+        end--
+    }
+    return start === 0 && end === s.length ? s : s.substring(start, end)
+}
+
 /**
  * The conversions of the values of the data types to and from strings, as the generated factories use them.
  * They are the formats of EMF and soft.go: a value converts to the same string in Go and TypeScript, and an
@@ -73,21 +86,34 @@ export class DataTypeConversions {
 
     /**
      * A decimal number, Infinity, Inf or NaN, as Go strconv.ParseFloat reads them; a float (float32) out of the
-     * range of a float is invalid.
+     * range of a float is invalid. The whitespace around the number is ignored, as EMF Double.valueOf and
+     * Float.valueOf trim it (Java String.trim: the characters up to U+0020); the one of an integer is not.
      */
     static floatFromString(literalValue: string, dataTypeName: string, float32: boolean = false): number {
-        if (floatPattern.test(literalValue)) {
-            const value = Number(literalValue)
-            if (float32 ? Math.abs(Math.fround(value)) === Infinity : !isFinite(value)) {
+        return DataTypeConversions.parseFloat(javaTrim(literalValue), literalValue, dataTypeName, float32)
+    }
+
+    /**
+     * A decimal number, Infinity, Inf or NaN, as floatFromString but without whitespace around it, as EMF
+     * new BigDecimal does not trim it.
+     */
+    static decimalFromString(literalValue: string, dataTypeName: string): number {
+        return DataTypeConversions.parseFloat(literalValue, literalValue, dataTypeName, false)
+    }
+
+    private static parseFloat(value: string, literalValue: string, dataTypeName: string, float32: boolean): number {
+        if (floatPattern.test(value)) {
+            const result = Number(value)
+            if (float32 ? Math.abs(Math.fround(result)) === Infinity : !isFinite(result)) {
                 throw DataTypeConversions.invalidLiteral(literalValue, dataTypeName)
             }
-            return value
+            return result
         }
-        const infinity = infinityPattern.exec(literalValue)
+        const infinity = infinityPattern.exec(value)
         if (infinity) {
             return infinity[1] === "-" ? -Infinity : Infinity
         }
-        if (nanPattern.test(literalValue)) {
+        if (nanPattern.test(value)) {
             return NaN
         }
         throw DataTypeConversions.invalidLiteral(literalValue, dataTypeName)
