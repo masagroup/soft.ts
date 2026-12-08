@@ -3,6 +3,7 @@ export {
     AbstractEList,
     AbstractNotification,
     AbstractNotifyingList,
+    AsyncAdapter,
     BasicEList,
     BasicEMap,
     BasicEDataTypeList,
