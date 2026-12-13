@@ -619,4 +619,57 @@ describe("EStoreEObjectImpl setEStore", () => {
         // a feature the store does not hold stays unset
         expect(o.eIsSet(m.count)).toBeFalsy()
     })
+
+    test("cachedValuesOfItsOwn", () => {
+        // an object caching no value has no map of its own; the values an object caches are its
+        // own, and every way of dropping values leaves the other objects theirs
+        const m = createModel()
+        const cachedValues = (o: TestObject): unknown => (o as unknown as { _cachedValues: unknown })._cachedValues
+        const a = newObject(m.parent, null)
+        const b = newObject(m.parent, null)
+        const c = newObject(m.parent, new MemoryStore())
+        expect(cachedValues(a)).toBe(cachedValues(b))
+        expect(cachedValues(a)).toBe(cachedValues(c))
+
+        // reading a value not set, unsetting and clearing make no map
+        expect(a.eGet(m.name)).toBe("")
+        expect(a.eIsSet(m.name)).toBeFalsy()
+        a.eUnset(m.name)
+        a.clearCache()
+        a.setCache(false)
+        a.setCache(true)
+        expect(cachedValues(a)).toBe(cachedValues(b))
+
+        a.eSet(m.name, "a")
+        expect(cachedValues(a)).not.toBe(cachedValues(b))
+        expect(a.isCachedValue(a.eClass().getFeatureID(m.name))).toBeTruthy()
+        expect(b.isCachedValue(b.eClass().getFeatureID(m.name))).toBeFalsy()
+        expect(b.eIsSet(m.name)).toBeFalsy()
+        expect(b.eGet(m.name)).toBe("")
+        expect(c.eIsSet(m.name)).toBeFalsy()
+
+        // a list is cached at its first read
+        const tags = b.eGet(m.tags) as EList<string>
+        tags.add("x")
+        expect(cachedValues(b)).not.toBe(cachedValues(c))
+        expect((a.eGet(m.tags) as EList<string>).toArray()).toEqual([])
+        expect((c.eGet(m.tags) as EList<string>).toArray()).toEqual([])
+
+        // a value read from a store is cached by its object only
+        const d = newObject(m.parent, new MemoryStore())
+        c.eSet(m.count, 7)
+        expect(c.eGet(m.count)).toBe(7)
+        expect(d.eGet(m.count)).toBe(5)
+        expect(d.eIsSet(m.count)).toBeFalsy()
+
+        // an object detached from its store keeps the values of the store, in its own map
+        const e = newObject(m.parent, new MemoryStore())
+        const g = newObject(m.parent, null)
+        e.setCache(false)
+        e.eSet(m.name, "e")
+        e.setEStore(null)
+        expect(e.eGet(m.name)).toBe("e")
+        expect(g.eGet(m.name)).toBe("")
+        expect(g.eIsSet(m.name)).toBeFalsy()
+    })
 })

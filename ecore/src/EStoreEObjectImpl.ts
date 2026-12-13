@@ -29,6 +29,9 @@ import {
     NO_INDEX
 } from "./internal.js"
 
+// noCachedValues is the cache of the objects caching no value.
+const noCachedValues: Map<number, any> = new Map()
+
 // EStoreEObjectImpl is an object whose features are all reflective, and whose values are held by
 // a store, when it has one: generated classes with reflective feature delegation extend it. It
 // caches the values it reads from its store, until clearCache is called.
@@ -36,7 +39,11 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
     private _store: EStore | null = null
     private _clz: EClass | null = null
     private _cache: boolean = true
-    private _cachedValues: Map<number, any> = new Map()
+    // The cached values by feature ID. An object caching none shares noCachedValues, never
+    // written: its own map is made at its first cached value. An empty map for each object is
+    // 185 bytes, as much as the object, for the many objects whose features are fields of their
+    // generated class or are never read.
+    private _cachedValues: Map<number, any> = noCachedValues
     private _containerInitialized: boolean = false
 
     constructor() {
@@ -97,14 +104,14 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
                     continue
                 }
                 if (feature.isMany()) {
-                    this._cachedValues.set(
+                    this.ownCachedValues().set(
                         id,
                         isMapType(feature) ? this.eCreateMap(feature, oldStore) : this.eCreateList(feature, oldStore)
                     )
                 } else if (oldStore.isSet(this, feature)) {
                     const value = oldStore.get(this, feature, NO_INDEX)
                     if (value !== undefined && value !== null) {
-                        this._cachedValues.set(id, value)
+                        this.ownCachedValues().set(id, value)
                     }
                 }
             }
@@ -147,6 +154,14 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
         }
     }
 
+    // ownCachedValues returns the map of the cached values of the object, to write to: its own.
+    private ownCachedValues(): Map<number, any> {
+        if (this._cachedValues === noCachedValues) {
+            this._cachedValues = new Map()
+        }
+        return this._cachedValues
+    }
+
     // dropCachedValues drops the cached values of the features keep does not report.
     private dropCachedValues(keep: (feature: EStructuralFeature) => boolean): void {
         for (const id of [...this._cachedValues.keys()]) {
@@ -183,7 +198,7 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
                 shouldCache = this._cache
             }
             if (shouldCache && result !== undefined && result !== null) {
-                this._cachedValues.set(dynamicFeatureID, result)
+                this.ownCachedValues().set(dynamicFeatureID, result)
             }
         }
         return result ?? null
@@ -198,7 +213,7 @@ export class EStoreEObjectImpl extends EObjectImpl implements EDynamicProperties
             }
         }
         if (this._cache || !this.getEStore() || feature.isTransient()) {
-            this._cachedValues.set(dynamicFeatureID, newValue)
+            this.ownCachedValues().set(dynamicFeatureID, newValue)
         }
     }
 
